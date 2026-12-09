@@ -11,5 +11,7 @@ return array(
     'QQPay\\' => array($vendorDir . '/cccyun/qqpay-sdk/src'),
     'Mdanter\\Ecc\\' => array($vendorDir . '/paragonie/ecc/src'),
     'FG\\' => array($vendorDir . '/genkgo/php-asn1/lib'),
+    'DASPRiD\\Enum\\' => array($vendorDir . '/dasprid/enum/src'),
+    'BaconQrCode\\' => array($vendorDir . '/bacon/bacon-qr-code/src'),
     'Alipay\\' => array($vendorDir . '/cccyun/alipay-sdk/src'),
 );

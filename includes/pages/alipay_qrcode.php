@@ -2,6 +2,13 @@
 // 支付宝扫码支付页面
 
 if(!defined('IN_PLUGIN'))exit();
+$qrSvg = null;
+if (($GLOBALS['channel']['plugin'] ?? '') === 'alipay' && ($result['type'] ?? '') === 'qrcode') {
+    header('Cache-Control: private, no-store, max-age=0');
+    $qrSvg = \lib\AlipayInlineQr::render((string)$code_url, (string)($order['trade_no'] ?? ''), [
+        $GLOBALS['siteurl'] ?? '', $conf['localurl_alipay'] ?? ''
+    ]);
+}
 ?>
 <!DOCTYPE html>
 <html>
@@ -25,6 +32,7 @@ if(!defined('IN_PLUGIN'))exit();
 </div>
 <div class="amount">￥<?php echo $order['realmoney']?></div>
 <div class="qr-image" id="qrcode">
+<?php if ($qrSvg !== null) echo $qrSvg; ?>
 </div>
 <div class="open_app" style="display: none;">
     <a class="btn-open-app">打开支付宝APP继续付款</a><br/><br/><br/>
@@ -55,12 +63,13 @@ if(!defined('IN_PLUGIN'))exit();
 </div>
 <script src="<?php echo $cdnpublic?>jquery/1.12.4/jquery.min.js"></script>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
-<script src="<?php echo $cdnpublic?>jquery.qrcode/1.0/jquery.qrcode.min.js"></script>
+<?php if ($qrSvg === null) { ?><script src="<?php echo $cdnpublic?>jquery.qrcode/1.0/jquery.qrcode.min.js"></script><?php } ?>
 <script>
-	var code_url = '<?php echo $code_url?>';
-    var code_type = code_url.indexOf('data:image/')>-1?1:0;
+	var code_url = <?php echo json_encode((string)$code_url, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;
+    var code_type = code_url.indexOf('data:image/')===0?1:0;
     if(code_type == 0){
         var url_scheme = 'alipays://platformapi/startapp?appId=20000067&url=' + encodeURIComponent(code_url);
+<?php if ($qrSvg === null) { ?>
         $('#qrcode').qrcode({
             text: code_url,
             width: 230,
@@ -69,8 +78,9 @@ if(!defined('IN_PLUGIN'))exit();
             background: "#ffffff",
             typeNumber: -1
         });
+<?php } ?>
     }else{
-        $('#qrcode').html('<img src="'+code_url+'"/>');
+        $('#qrcode').empty().append($('<img>').attr('src', code_url));
     }
     // 订单详情
     $('#orderDetail .arrow').click(function (event) {

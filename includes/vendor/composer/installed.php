@@ -3,13 +3,22 @@
         'name' => 'lulu-grant/epay',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => 'd3c66ee1bc802d210c22bba3f68e4c45ed6bfa41',
+        'reference' => null,
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
         'dev' => false,
     ),
     'versions' => array(
+        'bacon/bacon-qr-code' => array(
+            'pretty_version' => 'v3.1.1',
+            'version' => '3.1.1.0',
+            'reference' => '4da2233e72eeecd9be3b62e0dc2cc9ed8e2e31c2',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../bacon/bacon-qr-code',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
         'cccyun/alipay-sdk' => array(
             'pretty_version' => '1.10',
             'version' => '1.10.0.0',
@@ -37,6 +46,15 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
+        'dasprid/enum' => array(
+            'pretty_version' => '1.0.7',
+            'version' => '1.0.7.0',
+            'reference' => 'b5874fa9ed0043116c72162ec7f4fb50e02e7cce',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../dasprid/enum',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
         'genkgo/php-asn1' => array(
             'pretty_version' => 'v2.5.0',
             'version' => '2.5.0.0',
@@ -58,7 +76,7 @@
         'lulu-grant/epay' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => 'd3c66ee1bc802d210c22bba3f68e4c45ed6bfa41',
+            'reference' => null,
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

@@ -7,6 +7,7 @@ const root = path.resolve(__dirname, '..');
 const fixture = path.join(__dirname, 'fixtures/merchant-defense-browser-router.php');
 const php = process.env.EPAY_PHP_TEST_BIN || 'php';
 const authMode = process.argv.includes('--origin-auth');
+const inlineQr = process.argv.includes('--inline-qr');
 const flags = process.env.EPAY_PHP_TEST_EXT_DIR ? ['-d', 'extension_dir=' + process.env.EPAY_PHP_TEST_EXT_DIR, '-d', 'extension=pdo_mysql'] : [];
 const html = { 'User-Agent': 'Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36', Accept: 'text/html', 'Ali-Cdn-Real-Ip': '9.9.9.9', 'Sec-Fetch-Dest': 'document' };
 function cli(args) {
@@ -26,7 +27,7 @@ async function freePort() {
         database = JSON.parse(cli(['--setup'])).database;
         const port = await freePort(); const origin = 'http://127.0.0.1:' + port;
         server = spawn(php, [...flags, '-S', '127.0.0.1:' + port, fixture], { cwd: root, windowsHide: true,
-            env: { ...process.env, EPAY_DEFENSE_TEST_DATABASE: database, EPAY_PAYER_IP_FIXTURE: '1', EPAY_PAYER_IP_AUTH_FIXTURE: authMode ? '1' : '0' }, stdio: ['ignore', 'ignore', 'pipe'] });
+            env: { ...process.env, EPAY_DEFENSE_TEST_DATABASE: database, EPAY_PAYER_IP_FIXTURE: '1', EPAY_INLINE_QR_FIXTURE: inlineQr ? '1' : '0', EPAY_PAYER_IP_AUTH_FIXTURE: authMode ? '1' : '0' }, stdio: ['ignore', 'ignore', 'pipe'] });
         server.stderr.on('data', data => { log = (log + data).slice(-16000); });
         for (let attempt = 0; attempt < 80; attempt++) {
             try { if ((await fetch(origin + '/__fixture/ready')).ok) break; } catch (ignore) {}
@@ -48,6 +49,12 @@ async function freePort() {
             try { result = JSON.parse(text); } catch (error) { throw new Error('MAPI response not JSON: ' + text.slice(0, 200)); }
             check(result.code === 1 && result.qrcode === 'https://qr.alipay.com/fixture', 'MAPI retains original payment response');
             const order = await row(number); check(order && order.ip === '127.0.0.1' && order.payer_ip === null, 'MAPI preserves merchant IP, no payer observation'); return order;
+        }
+        if (inlineQr) {
+            await require('./fixtures/alipay-inline-qr-browser.cjs')({origin, fields, row, state, html, check});
+            check(!/Fatal error|Uncaught/.test(log), 'No runtime failures');
+            console.log('Alipay inline QR browser regression: ' + checks + ' checks passed.');
+            return;
         }
         let number = 1;
         for (const entry of ['submit', 'qrcode', 'cashier', 'submit2']) {

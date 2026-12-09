@@ -9,7 +9,13 @@ namespace Alipay {
         public function __construct($config){}
         public function qrPay($params){
             $GLOBALS['DB']->query("INSERT INTO pre_config (k,v) VALUES ('fixture_upstream_calls','1') ON DUPLICATE KEY UPDATE v=CAST(v AS UNSIGNED)+1",[]);
-            return ['out_trade_no'=>$params['out_trade_no'],'qr_code'=>'https://qr.alipay.com/fixture'];
+            $url = getenv('EPAY_INLINE_QR_FIXTURE') === '1'
+                ? 'https://qr.alipay.com/'.$params['out_trade_no'].'?a=1&b=%2F'
+                : 'https://qr.alipay.com/fixture';
+            if (getenv('EPAY_INLINE_QR_FIXTURE') === '1' && ($GLOBALS['order']['out_trade_no'] ?? '') === 'PAYER-long') {
+                $url .= str_repeat('a', 96);
+            }
+            return ['out_trade_no'=>$params['out_trade_no'],'qr_code'=>$url];
         }
         public function wapPay($params){
             $GLOBALS['DB']->query("INSERT INTO pre_config (k,v) VALUES ('fixture_upstream_calls','1') ON DUPLICATE KEY UPDATE v=CAST(v AS UNSIGNED)+1",[]);
@@ -59,6 +65,7 @@ namespace {
     define('SYS_KEY','fixture-only-system-key');
     error_reporting(E_ERROR|E_PARSE|E_COMPILE_ERROR);
     require_once SYSTEM_ROOT.'functions.php';
+    require_once SYSTEM_ROOT.'vendor/autoload.php';
     $siteurl='http://'.$_SERVER['HTTP_HOST'].'/';$cdnpublic='/assets/cdn/';
     $conf=['merchant_defense_ip_mode'=>'direct','merchant_defense_net_verified'=>'1','payurl'=>'https://'.$_SERVER['HTTP_HOST'].'/',
         'localurl'=>$siteurl,'sitename'=>'Defense fixture','admin_user'=>'fixture-admin','pay_verify'=>0,'pay_maxmoney'=>0,'pay_minmoney'=>0,'blockname'=>'',
@@ -90,7 +97,7 @@ namespace {
     }
     if($path==='/getshop.php'){header('Content-Type: application/json');echo '{"code":0}';return;}
     if(str_starts_with($path,'/assets/') && preg_match('/\.(?:css|js|png|jpg|gif|svg|woff2?|ttf|ico)$/i',$path))return false;
-    if(in_array($path,['/defense.php','/submit2.php','/cashier.php','/pay.php'],true)){require $root.$path;return;}
+    if(in_array($path,['/submit.php','/mapi.php','/defense.php','/submit2.php','/cashier.php','/pay.php'],true)){require $root.$path;return;}
     if(in_array($path,['/admin/ulist.php','/admin/merchant_defense.php','/admin/ajax_user.php'],true)){
         session_start();$islogin=($_COOKIE['fixture_admin']??'')==='1'?1:0;
         chdir($root.'/admin');require $root.$path;return;

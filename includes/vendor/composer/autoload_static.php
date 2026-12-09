@@ -32,6 +32,14 @@ class ComposerStaticInita012aca486d6abc048243f4697c6ac40
         array (
             'FG\\' => 3,
         ),
+        'D' =>
+        array (
+            'DASPRiD\\Enum\\' => 13,
+        ),
+        'B' =>
+        array (
+            'BaconQrCode\\' => 12,
+        ),
         'A' =>
         array (
             'Alipay\\' => 7,
@@ -58,6 +66,14 @@ class ComposerStaticInita012aca486d6abc048243f4697c6ac40
         'FG\\' =>
         array (
             0 => __DIR__ . '/..' . '/genkgo/php-asn1/lib',
+        ),
+        'DASPRiD\\Enum\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/dasprid/enum/src',
+        ),
+        'BaconQrCode\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/bacon/bacon-qr-code/src',
         ),
         'Alipay\\' =>
         array (
