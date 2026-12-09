@@ -44,7 +44,16 @@ final class NoticeInstaller
                  AND (OLD.edittime IS NULL OR NEW.edittime IS NULL OR NEW.edittime>=OLD.edittime)'));
         self::trigger($db, 'pre_complain_notice_message', 'AFTER INSERT ON pre_complain_notice_reply FOR EACH ROW '.
             self::enqueue('c', 'reply', 'NULL', 'NEW.occurred_at', 'pre_complain c JOIN pre_order o ON o.trade_no=c.trade_no', 'c.id=NEW.complaint_id'));
-        self::execute($db, "INSERT INTO pre_config (k,v) VALUES ('telegram_complaint_events_installed','1')
+        // Older permissive databases silently stored only the first 32 characters.
+        foreach (['telegram_complaint_history_cursor'=>'tg_complaint_history_cursor',
+                  'telegram_complaint_events_installed'=>'tg_complaint_installed'] as $old => $short) {
+            $truncated = substr($old, 0, 32);
+            if (!$db->getRow("SELECT k FROM pre_config WHERE k='{$short}'")) {
+                self::execute($db, "UPDATE pre_config SET k='{$short}' WHERE k IN ('{$old}','{$truncated}')
+                    ORDER BY CHAR_LENGTH(k) DESC LIMIT 1");
+            }
+        }
+        self::execute($db, "INSERT INTO pre_config (k,v) VALUES ('tg_complaint_installed','1')
             ON DUPLICATE KEY UPDATE v=VALUES(v)");
         // This is the cutover: pre-existing cases and upstream history do not produce a backlog.
         self::execute($db, "INSERT INTO pre_config (k,v) VALUES ('telegram_complaint_events_since',CURRENT_TIMESTAMP(6))

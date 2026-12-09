@@ -33,7 +33,7 @@ try {
     $pdo->exec("USE {$database}");
     $DB = defenseFixtureWrapper($pdo);
     $CACHE = new class { function save(...$args) {} };
-    $pdo->exec("CREATE TABLE pay_config (k VARCHAR(64) PRIMARY KEY,v TEXT) ENGINE=InnoDB");
+    $pdo->exec("CREATE TABLE pay_config (k VARCHAR(32) PRIMARY KEY,v TEXT) ENGINE=InnoDB");
     $pdo->exec("CREATE TABLE pay_order (trade_no VARCHAR(32) PRIMARY KEY,uid INT,out_trade_no VARCHAR(64),money DECIMAL(10,2)) ENGINE=InnoDB");
     $pdo->exec("CREATE TABLE pay_complain (id INT UNSIGNED PRIMARY KEY,uid INT,trade_no VARCHAR(32),status VARCHAR(30),paytype INT,
         addtime DATETIME,edittime DATETIME,source INT DEFAULT 0,channel INT DEFAULT 0,subchannel INT DEFAULT 0,
@@ -51,10 +51,14 @@ try {
         return (int)$pdo->query('SELECT COUNT(*) FROM pay_telegram_notify_queue')->fetchColumn();
     }
     createComplaint(1,10,'a',"NOW()-INTERVAL 2 DAY");
+    $pdo->exec("INSERT INTO pay_config VALUES ('telegram_complaint_history_curso','0'),('telegram_complaint_events_instal','1')");
     NoticeInstaller::install($DB);
     $cutover=$pdo->query("SELECT v FROM pay_config WHERE k='telegram_complaint_events_since'")->fetchColumn();
     NoticeInstaller::install($DB);
     verify($cutover===$pdo->query("SELECT v FROM pay_config WHERE k='telegram_complaint_events_since'")->fetchColumn(), 'Reinstall reset cutover');
+    verify((int)$pdo->query("SELECT COUNT(*) FROM pay_config WHERE k IN ('tg_complaint_history_cursor','tg_complaint_installed')")->fetchColumn()===2 &&
+        !(int)$pdo->query("SELECT COUNT(*) FROM pay_config WHERE k IN ('telegram_complaint_history_curso','telegram_complaint_events_instal')")->fetchColumn(),
+        'Upgrade migrates truncated config keys on a 32-character schema');
     $conf=['telegram_notice'=>1,'telegram_bot_token'=>'fixture','telegram_complaint_events_since'=>$cutover,
         'admin_sso_merchant_origin'=>'https://merchant.invalid'];
     // Advance the fixture clock past baseline; keep PHP and database in the same zone.
@@ -166,6 +170,11 @@ try {
     verify(countQueue()===$before+1 && !(int)$pdo->query('SELECT COUNT(*) FROM pay_complain_notice_pending')->fetchColumn(),
         'Cron captures the new reply and acknowledges the pending check');
     verify(NoticeHistory::poll(20)===0 && countQueue()===$before+1,'Repeated sweep is idempotent');
+    $readCursor = fn() => (int)$pdo->query("SELECT v FROM pay_config WHERE k='tg_complaint_history_cursor'")->fetchColumn();
+    NoticeHistory::poll(1);
+    $pageOne = $readCursor();
+    NoticeHistory::poll(1);
+    verify($pageOne>0 && $readCursor()>$pageOne, 'Consecutive batches advance the persisted cursor');
     $pdo->exec("CREATE TABLE pay_user(uid INT PRIMARY KEY,status INT)");
     $pdo->exec("INSERT INTO pay_user VALUES (30,1),(40,1)");
     $pdo->exec("INSERT INTO pay_telegram_bind_code(uid,code,status,addtime,expiretime) VALUES

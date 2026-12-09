@@ -100,7 +100,7 @@ final class NoticeHistory
         $lock = 'epay_complaint_history_'.substr(hash('sha256', $DB->getColumn('SELECT DATABASE()').':'.DBQZ), 0, 20);
         if (!$DB->getColumn('SELECT GET_LOCK(:name,0)', [':name'=>$lock])) return 0;
         try {
-            $cursor = (int)$DB->getColumn("SELECT v FROM pre_config WHERE k='telegram_complaint_history_cursor'");
+            $cursor = (int)$DB->getColumn("SELECT v FROM pre_config WHERE k='tg_complaint_history_cursor'");
             $limit = max(1, min(20, $limit));
             $eligible = "FROM pre_complain c JOIN pre_order o ON o.trade_no=c.trade_no AND o.uid=c.uid
                 WHERE c.uid>0 AND EXISTS (SELECT 1 FROM pre_telegram_bind b WHERE b.uid=c.uid AND b.status=1 AND b.notify_complain=1)";
@@ -136,7 +136,7 @@ final class NoticeHistory
                 }
             }
             $next = count($rows) === $limit ? $cursor : 0;
-            if ($DB->exec("INSERT INTO pre_config (k,v) VALUES ('telegram_complaint_history_cursor',:v)
+            if ($DB->exec("INSERT INTO pre_config (k,v) VALUES ('tg_complaint_history_cursor',:v)
                 ON DUPLICATE KEY UPDATE v=VALUES(v)", [':v'=>$next]) === false) throw new \RuntimeException('投诉留言扫描进度保存失败');
             return $failures;
         } finally {

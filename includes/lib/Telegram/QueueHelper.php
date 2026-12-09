@@ -91,7 +91,7 @@ class QueueHelper
             return ['success'=>0, 'failed'=>$healthError ? 1 : 0, 'message'=>$message];
         }
 
-        $complaintsInstalled = !empty($conf['telegram_complaint_events_installed']) || !empty($conf['telegram_complaint_events_since']);
+        $complaintsInstalled = !empty($conf['tg_complaint_installed']) || !empty($conf['telegram_complaint_events_since']);
         if ($complaintsInstalled) {
             // A crashed worker may safely retry only when it never began the network call.
             if ($DB->exec("UPDATE pre_telegram_notify_queue SET
