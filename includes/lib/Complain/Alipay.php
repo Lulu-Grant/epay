@@ -3,7 +3,7 @@ namespace lib\Complain;
 
 use Exception;
 
-class Alipay implements IComplain
+class Alipay implements IComplain, HistorySource
 {
 
     static $paytype = 'alipay';
@@ -43,7 +43,10 @@ class Alipay implements IComplain
 
             foreach($result['trade_complain_infos'] as $info){
 				$count_fetched++;
-				try { $rescode = $this->updateInfo($info); }
+				try {
+                    $rescode = $this->updateInfo($info);
+                    $this->observeReplies($info);
+                }
 				catch (SyncActionException $e) {
 					if($e->persistedCode() == 1) $count_add++;
 					else $count_update++;
@@ -70,8 +73,9 @@ class Alipay implements IComplain
         } catch (Exception $e) {
             return false;
         }
-        $user_last_reply = $info['reply_detail_infos'][0]['replier_role']=='USER';
-        $retcode = $this->updateInfo($info, true);
+        $user_last_reply = ($info['reply_detail_infos'][0]['replier_role'] ?? '') === 'USER';
+        $retcode = $this->updateInfo($info);
+        $this->observeReplies($info);
 
         //发送消息通知
         $msgtype = null;
@@ -92,7 +96,7 @@ class Alipay implements IComplain
     }
 
     //获取单条投诉记录
-    public function getNewInfo($id){
+    public function getNewInfo($id, bool $historyOnly = false){
         global $DB;
         $data = $DB->find('complain', '*', ['id'=>$id]);
         try{
@@ -101,7 +105,7 @@ class Alipay implements IComplain
             return ['code'=>-1, 'msg'=>$e->getMessage()];
         }
 
-        if($data['edittime'] != $info['gmt_modified']){
+        if(!$historyOnly && $data['edittime'] != $info['gmt_modified']){
             $status = self::getStatus($info['status']);
             $data['edittime'] = $info['gmt_modified'];
             $DB->update('complain', ['status'=>$status, 'edittime'=>$data['edittime']], ['id'=>$data['id']]);
@@ -114,20 +118,43 @@ class Alipay implements IComplain
         $data['money'] = $info['trade_amount'];
         $data['images'] = $info['images'];
         $data['status_text'] = self::$status_text[$info['status']]; //投诉单明细状态
-        $data['reply_detail_infos'] = []; //协商记录
+        $data['reply_detail_infos'] = self::replies($info, $data['status']);
+        NoticeHistory::observeDetail($data, $historyOnly);
+        return ['code'=>0, 'showtype'=>self::$paytype, 'data'=>$data];
+    }
+
+    private function observeReplies(array $info): void
+    {
+        global $DB, $conf;
+        if (empty($conf['telegram_complaint_events_since']) || empty($info['reply_detail_infos'])) return;
+        try {
+            $id = $DB->findColumn('complain', 'id', ['thirdid'=>$info['complain_event_id'], 'channel'=>$this->channel['id'],
+                'trade_no'=>$info['merchant_order_no']]);
+            if (!$id) return;
+            $data = ['id'=>$id, 'reply_detail_infos'=>self::replies($info, self::getStatus($info['status']))];
+            NoticeHistory::observe($data);
+        } catch (\Throwable $e) {
+            error_log('Alipay complaint history capture deferred');
+        }
+    }
+
+    private static function replies(array $info, $status): array
+    {
+        $replies = []; //协商记录
         $i = 0;
-        foreach($info['reply_detail_infos'] as $row){
+        foreach($info['reply_detail_infos'] ?? [] as $row){
             $i++;
-            if(!isset($row['content']) && $i == 1 && $data['status']==2) $row['content'] = '投诉完结';
+            if(!isset($row['content']) && $i == 1 && $status==2) $row['content'] = '投诉完结';
             $role = self::$role_text[$row['replier_role']];
             if($row['replier_role']=='USER' && $i == count($info['reply_detail_infos'])){
-                $data['reply_detail_infos'][] = ['type'=>self::getUserType($row['replier_role']), 'name'=>$row['replier_name'].'（'.$role.'）', 'time'=>$row['gmt_create'], 'content'=>'发起投诉', 'images'=>[]];
+                $replies[] = ['_notice'=>NoticeHistory::source($row), 'type'=>self::getUserType($row['replier_role']), 'name'=>$row['replier_name'].'（'.$role.'）', 'time'=>$row['gmt_create'], 'content'=>'发起投诉', 'images'=>[]];
             }else{
-                $data['reply_detail_infos'][] = ['type'=>self::getUserType($row['replier_role']), 'name'=>$row['replier_name'].'（'.$role.'）', 'time'=>$row['gmt_create'], 'content'=>$row['content'], 'images'=>$row['images']];
+                $replies[] = ['_notice'=>NoticeHistory::source($row),
+                    'type'=>self::getUserType($row['replier_role']), 'name'=>$row['replier_name'].'（'.$role.'）', 'time'=>$row['gmt_create'], 'content'=>$row['content'], 'images'=>$row['images']];
             }
         }
 
-        return ['code'=>0, 'showtype'=>self::$paytype, 'data'=>$data];
+        return $replies;
     }
 
     private function updateInfo($info){

@@ -3,7 +3,7 @@ namespace lib\Complain;
 
 use Exception;
 
-class Wxpay implements IComplain
+class Wxpay implements IComplain, HistorySource
 {
 
     static $paytype = 'wxpay';
@@ -86,7 +86,7 @@ class Wxpay implements IComplain
     }
 
     //获取单条投诉记录
-    public function getNewInfo($id){
+    public function getNewInfo($id, bool $historyOnly = false){
         global $DB;
         $data = $DB->find('complain', '*', ['id'=>$id]);
         try{
@@ -97,7 +97,7 @@ class Wxpay implements IComplain
         }
 
         $status = self::getStatus($info['complaint_state']);
-        if($status != $data['status']){
+        if(!$historyOnly && $status != $data['status']){
             $data['status'] = $status;
             $data['edittime'] = date('Y-m-d H:i:s');
             $DB->update('complain', ['status'=>$data['status'], 'edittime'=>$data['edittime']], ['id'=>$data['id']]);
@@ -124,7 +124,8 @@ class Wxpay implements IComplain
         $i = 0;
         foreach($replys['data'] as $row){
             $i++;
-            if(empty($row['operate_details'])) continue;
+            if(empty($row['operate_details']) && empty($row['complaint_media_list'])) continue;
+            $row['operate_details'] ??= '';
             $time = date('Y-m-d H:i:s', strtotime($row['operate_time']));
             $images = [];
             if(!empty($row['complaint_media_list'])){
@@ -133,13 +134,15 @@ class Wxpay implements IComplain
                 }
             }
             if($row['operator']=='投诉人' && $i == 1){
-                $data['reply_detail_infos'][] = ['type'=>self::getUserType($row['operator']), 'name'=>$row['operator'], 'time'=>$time, 'content'=>'发起投诉', 'images'=>[]];
+                $data['reply_detail_infos'][] = ['_notice'=>NoticeHistory::source($row), 'type'=>self::getUserType($row['operator']), 'name'=>$row['operator'], 'time'=>$time, 'content'=>'发起投诉', 'images'=>[]];
             }else{
-                $data['reply_detail_infos'][] = ['type'=>self::getUserType($row['operator']), 'name'=>$row['operator'], 'time'=>$time, 'content'=>$row['operate_details'], 'images'=>$images];
+                $data['reply_detail_infos'][] = ['_notice'=>NoticeHistory::source($row),
+                    'type'=>self::getUserType($row['operator']), 'name'=>$row['operator'], 'time'=>$time, 'content'=>$row['operate_details'], 'images'=>$images];
             }
         }
         $data['reply_detail_infos'] = array_reverse($data['reply_detail_infos']);
 
+        NoticeHistory::observeDetail($data, $historyOnly);
         return ['code'=>0, 'showtype'=>self::$paytype, 'data'=>$data];
     }
     

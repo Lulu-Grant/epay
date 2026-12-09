@@ -5,7 +5,7 @@ use Exception;
 
 require_once PLUGIN_ROOT.'yeepay/inc/YopClient.php';
 
-class YeepayWxpay implements IComplain
+class YeepayWxpay implements IComplain, HistorySource
 {
 
     static $paytype = 'wxpay';
@@ -69,7 +69,7 @@ class YeepayWxpay implements IComplain
     }
 
     //获取单条投诉记录
-    public function getNewInfo($id){
+    public function getNewInfo($id, bool $historyOnly = false){
         global $DB;
         $data = $DB->find('complain', '*', ['id'=>$id]);
         try{
@@ -83,7 +83,7 @@ class YeepayWxpay implements IComplain
         }
 
         $status = self::getStatus($info['complaintState']);
-        if($status != $data['status']){
+        if(!$historyOnly && $status != $data['status']){
             $data['status'] = $status;
             $data['edittime'] = date('Y-m-d H:i:s');
             $DB->update('complain', ['status'=>$data['status'], 'edittime'=>$data['edittime']], ['id'=>$data['id']]);
@@ -107,7 +107,8 @@ class YeepayWxpay implements IComplain
         $i = 0;
         foreach($replys as $row){
             $i++;
-            if(empty($row['operateDetails'])) continue;
+            if(empty($row['operateDetails']) && empty($row['complaintMediaDTO'])) continue;
+            $row['operateDetails'] ??= '';
             $time = strtotime($row['operateTime']);
             $images = [];
             if(!empty($row['complaintMediaDTO'])){
@@ -117,13 +118,15 @@ class YeepayWxpay implements IComplain
                 }
             }
             if($row['operator']=='投诉人' && $i == 1){
-                $data['reply_detail_infos'][] = ['type'=>self::getUserType($row['operator']), 'name'=>$row['operator'], 'time'=>$time, 'content'=>'发起投诉', 'images'=>[]];
+                $data['reply_detail_infos'][] = ['_notice'=>NoticeHistory::source($row), 'type'=>self::getUserType($row['operator']), 'name'=>$row['operator'], 'time'=>$time, 'content'=>'发起投诉', 'images'=>[]];
             }else{
-                $data['reply_detail_infos'][] = ['type'=>self::getUserType($row['operator']), 'name'=>$row['operator'], 'time'=>$time, 'content'=>$row['operateDetails'], 'images'=>$images];
+                $data['reply_detail_infos'][] = ['_notice'=>NoticeHistory::source($row),
+                    'type'=>self::getUserType($row['operator']), 'name'=>$row['operator'], 'time'=>$time, 'content'=>$row['operateDetails'], 'images'=>$images];
             }
         }
         $data['reply_detail_infos'] = $data['reply_detail_infos'];
 
+        NoticeHistory::observeDetail($data, $historyOnly);
         return ['code'=>0, 'showtype'=>self::$paytype, 'data'=>$data];
     }
     

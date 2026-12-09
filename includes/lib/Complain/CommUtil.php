@@ -119,8 +119,16 @@ class CommUtil
     }
 
     public static function sendmsg($msgtype, $thirdid){
-        global $DB;
-        $row = $DB->getRow("SELECT A.uid,A.trade_no,A.title,A.content,A.addtime,B.name ordername,B.money FROM pre_complain A LEFT JOIN pre_order B ON A.trade_no=B.trade_no WHERE thirdid=:thirdid", [':thirdid'=>$thirdid]);
+        global $DB, $conf;
+        $row = $DB->getRow("SELECT A.id,A.uid,A.trade_no,A.title,A.content,A.addtime,B.name ordername,B.money FROM pre_complain A LEFT JOIN pre_order B ON A.trade_no=B.trade_no WHERE thirdid=:thirdid", [':thirdid'=>$thirdid]);
+        if (!$row) return;
+        if (!empty($conf['telegram_complaint_events_since']) && !empty($conf['telegram_notice']) && $row['uid'] > 0) {
+            try {
+                NoticeHistory::request((int)$row['id']);
+            } catch (\Throwable $e) {
+                error_log('Complaint history check deferred for '.(int)$row['id']);
+            }
+        }
         \lib\MsgNotice::send('complain', $row['uid'], ['trade_no'=>$row['trade_no'], 'title'=>$row['title'], 'content'=>$row['content'], 'type'=>$msgtype, 'name'=>$row['ordername'], 'money'=>$row['money'], 'time'=>$row['addtime']]);
     }
 }

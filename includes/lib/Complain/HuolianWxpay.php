@@ -5,7 +5,7 @@ use Exception;
 
 require_once PLUGIN_ROOT.'huolian/inc/HuolianClient.class.php';
 
-class HuolianWxpay implements IComplain
+class HuolianWxpay implements IComplain, HistorySource
 {
 
     static $paytype = 'wxpay';
@@ -72,7 +72,7 @@ class HuolianWxpay implements IComplain
     }
 
     //获取单条投诉记录
-    public function getNewInfo($id){
+    public function getNewInfo($id, bool $historyOnly = false){
         global $DB;
         $data = $DB->find('complain', '*', ['id'=>$id]);
         try{
@@ -86,7 +86,7 @@ class HuolianWxpay implements IComplain
         }
 
         $status = self::getStatus($info['complaintStatus']);
-        if($status != $data['status']){
+        if(!$historyOnly && $status != $data['status']){
             $data['status'] = $status;
             $data['edittime'] = date('Y-m-d H:i:s');
             $DB->update('complain', ['status'=>$data['status'], 'edittime'=>$data['edittime']], ['id'=>$data['id']]);
@@ -101,7 +101,8 @@ class HuolianWxpay implements IComplain
         $i = 0;
         foreach($replys as $row){
             $i++;
-            if(empty($row['replyContent'])) continue;
+            if(empty($row['replyContent']) && empty($row['replyImage'])) continue;
+            $row['replyContent'] ??= '';
             $time = $row['operateTime'];
             $images = [];
             if(!empty($row['replyImage'])){
@@ -113,10 +114,12 @@ class HuolianWxpay implements IComplain
             $type = self::getUserType($row['operateType']);
             $typename = self::$user_type_text[$type];
             if(empty($row['replyContent'])) $row['replyContent'] = self::$operator_type_text[$row['operateType']] ?? '';
-            $data['reply_detail_infos'][] = ['type'=>$type, 'name'=>$typename, 'time'=>$time, 'content'=>$row['replyContent'], 'images'=>$images];
+            $data['reply_detail_infos'][] = ['_notice'=>NoticeHistory::source($row),
+                'type'=>$type, 'name'=>$typename, 'time'=>$time, 'content'=>$row['replyContent'], 'images'=>$images];
         }
         $data['reply_detail_infos'] = $data['reply_detail_infos'];
 
+        NoticeHistory::observeDetail($data, $historyOnly);
         return ['code'=>0, 'showtype'=>self::$paytype, 'data'=>$data];
     }
     

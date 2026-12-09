@@ -5,7 +5,7 @@ use Exception;
 
 require_once PLUGIN_ROOT.'dinpay/inc/DinpayClient.php';
 
-class DinpayWxpay implements IComplain
+class DinpayWxpay implements IComplain, HistorySource
 {
 
     static $paytype = 'wxpay';
@@ -83,7 +83,7 @@ class DinpayWxpay implements IComplain
     }
 
     //获取单条投诉记录
-    public function getNewInfo($id){
+    public function getNewInfo($id, bool $historyOnly = false){
         global $DB;
         $data = $DB->find('complain', '*', ['id'=>$id]);
         $params = [
@@ -102,7 +102,7 @@ class DinpayWxpay implements IComplain
         $info = $result['wxComplaintList'][0];
 
         $status = self::getStatus($info['complaintState']);
-        if($status != $data['status']){
+        if(!$historyOnly && $status != $data['status']){
             $data['status'] = $status;
             $data['edittime'] = date('Y-m-d H:i:s');
             $DB->update('complain', ['status'=>$data['status'], 'edittime'=>$data['edittime']], ['id'=>$data['id']]);
@@ -122,7 +122,8 @@ class DinpayWxpay implements IComplain
         $i = 0;
         foreach($replys['queryResponses'] as $row){
             $i++;
-            if(empty($row['operateDetails'])) continue;
+            if(empty($row['operateDetails']) && empty($row['imgFileId'])) continue;
+            $row['operateDetails'] ??= '';
             $images = [];
             $imgList = json_decode($row['imgFileId'], true);
             if(!empty($imgList)){
@@ -130,7 +131,8 @@ class DinpayWxpay implements IComplain
                     $images[] = $this->getImageUrl($img_id);
                 }
             }
-            $data['reply_detail_infos'][] = ['type'=>self::getUserType($row['operator']), 'name'=>$row['operator'], 'time'=>$row['operateTime'], 'content'=>$row['operateDetails'], 'images'=>$images];
+            $data['reply_detail_infos'][] = ['_notice'=>NoticeHistory::source($row),
+                'type'=>self::getUserType($row['operator']), 'name'=>$row['operator'], 'time'=>$row['operateTime'], 'content'=>$row['operateDetails'], 'images'=>$images];
         }
         if(!empty($data['reply_detail_infos'])) {
             array_multisort(array_column($data['reply_detail_infos'], 'time'), SORT_DESC, $data['reply_detail_infos']);
@@ -140,6 +142,7 @@ class DinpayWxpay implements IComplain
             }
         }
 
+        NoticeHistory::observeDetail($data, $historyOnly);
         return ['code'=>0, 'showtype'=>self::$paytype, 'data'=>$data];
     }
     

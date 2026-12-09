@@ -134,7 +134,12 @@ class BotService
 
         $this->DB->beginTransaction();
         try{
-            $this->DB->update('telegram_bind', ['status'=>0], ['uid'=>$uid]);
+            $prior = $this->DB->query("SELECT notify_complain FROM pre_telegram_bind WHERE uid=:uid
+                ORDER BY status DESC,bindtime DESC,id DESC LIMIT 1 FOR UPDATE", [':uid'=>$uid]);
+            if ($prior === false) throw new \Exception('读取投诉提醒设置失败');
+            $preference = $prior->fetchColumn();
+            if ($preference !== false) $data['notify_complain'] = (int)$preference;
+            if ($this->DB->update('telegram_bind', ['status'=>0], ['uid'=>$uid]) === false) throw new \Exception('更新商户绑定失败');
             $exist = $this->DB->find('telegram_bind', '*', ['chat_id'=>$chatId], null, 1);
             if($exist){
                 $ok = $this->DB->update('telegram_bind', $data, ['chat_id'=>$chatId]);

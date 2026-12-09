@@ -5,7 +5,7 @@ use Exception;
 
 require_once PLUGIN_ROOT.'epayn/inc/EpayCore.class.php';
 
-class EpayWxpay implements IComplain
+class EpayWxpay implements IComplain, HistorySource
 {
 
     private $channel;
@@ -70,7 +70,7 @@ class EpayWxpay implements IComplain
     }
 
     //获取单条投诉记录
-    public function getNewInfo($id){
+    public function getNewInfo($id, bool $historyOnly = false){
         global $DB;
         $data = $DB->find('complain', '*', ['id'=>$id]);
         $params = [
@@ -85,7 +85,7 @@ class EpayWxpay implements IComplain
         }
 
         $status = $info['status'];
-        if($status != $data['status']){
+        if(!$historyOnly && $status != $data['status']){
             $data['status'] = $status;
             $data['edittime'] = $info['edittime'];
             $DB->update('complain', ['status'=>$data['status'], 'edittime'=>$data['edittime']], ['id'=>$data['id']]);
@@ -102,6 +102,7 @@ class EpayWxpay implements IComplain
         }
         $data['reply_detail_infos'] = $info['reply_detail_infos']; //协商记录
 
+        NoticeHistory::observeDetail($data, $historyOnly);
         return ['code'=>0, 'showtype'=>$showtype, 'data'=>$data];
     }
     

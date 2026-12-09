@@ -30,6 +30,16 @@ if(empty($conf['telegram_bot_token'])){
 }
 
 $result = \lib\Telegram\QueueHelper::processQueue(100);
+$historyFailures = 0;
+try {
+    $historyFailures = \lib\Complain\NoticeHistory::poll();
+} catch (\Throwable $e) {
+    $historyFailures = 1;
+}
+if ($historyFailures) {
+    $result['failed'] += $historyFailures;
+    $result['message'] .= '; complaint history checks failed: '.$historyFailures;
+}
 $cleaned = \lib\Telegram\QueueHelper::cleanOldNotifications(7);
 if($cleaned === false && intval($result['failed']) === 0){
 	$result['failed'] = 1;

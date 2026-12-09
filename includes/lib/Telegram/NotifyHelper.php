@@ -44,6 +44,23 @@ class NotifyHelper
                 "登录IP：".self::e($param['clientip'])."\n".
                 "IP归属地：".self::e(isset($param['ipinfo']) ? $param['ipinfo'] : '')."\n".
                 "登录时间：".self::e($param['time']);
+        }elseif($scene === 'complaint_event'){
+            $status = \lib\Complain\MerchantViewService::statusText($param['to']);
+            $head = match ($param['kind']) {
+                'created' => '收到新投诉',
+                'reply' => '客户追加留言',
+                'status' => '投诉状态变化',
+                default => null,
+            };
+            if ($head === null) return false;
+            if ($param['kind'] === 'status') {
+                $status = \lib\Complain\MerchantViewService::statusText($param['from']).' → '.$status;
+            }
+            $method = [1=>'支付宝', 2=>'微信支付'][(int)$param['paytype']] ?? '其他支付方式';
+            $url = \lib\AdminSso::origin($conf, 'merchant').'/user/complain_info.php?id='.(int)$param['id'];
+            return '<b>'.$head.'</b> · '.self::e($status)."\n".
+                $method.'｜'.self::money($param['money']).'｜商户订单尾号 '.self::e($param['tail'])."\n".
+                self::e($param['time'])."\n".'<a href="'.self::e($url).'">查看投诉详情</a>';
         }elseif($scene == 'complain'){
             return "<b>支付交易投诉通知 - {$siteName}</b>\n\n".
                 "系统订单号：".self::e($param['trade_no'])."\n".

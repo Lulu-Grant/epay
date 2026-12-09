@@ -3,6 +3,7 @@
 if (PHP_SAPI !== 'cli') exit(1);
 $root = dirname(__DIR__);
 require $root.'/includes/lib/Complain/IComplain.php';
+require $root.'/includes/lib/Complain/HistorySource.php';
 require $root.'/includes/lib/Complain/CommUtil.php';
 require $root.'/includes/lib/Complain/AdminFetch.php';
 require $root.'/includes/lib/Complain/SyncActionException.php';

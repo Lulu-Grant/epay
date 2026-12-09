@@ -9,6 +9,8 @@ class QueueHelper
 
         if(empty($conf['telegram_notice']) || empty($conf['telegram_bot_token'])) return false;
         if(!self::isSupportedScene($scene)) return false;
+        // After cutover the complaint triggers enqueue the event; email/WeChat retain their original entry point.
+        if ($scene === 'complain' && ($uid <= 0 || !empty($conf['telegram_complaint_events_since']))) return false;
 
         if($uid > 0){
             $bind = $DB->find('telegram_bind', '*', ['uid'=>$uid, 'status'=>1], null, 1);
@@ -89,6 +91,17 @@ class QueueHelper
             return ['success'=>0, 'failed'=>$healthError ? 1 : 0, 'message'=>$message];
         }
 
+        $complaintsInstalled = !empty($conf['telegram_complaint_events_installed']) || !empty($conf['telegram_complaint_events_since']);
+        if ($complaintsInstalled) {
+            // A crashed worker may safely retry only when it never began the network call.
+            if ($DB->exec("UPDATE pre_telegram_notify_queue SET
+                status=IF(sendstarttime IS NULL,0,2),
+                error_msg=IF(sendstarttime IS NULL,NULL,'Complaint delivery unknown after interruption'),
+                claimtime=NULL,next_attempt=NOW()
+                WHERE scene='complaint_event' AND status=3 AND claimtime<DATE_SUB(NOW(),INTERVAL 10 MINUTE)") === false) {
+                return ['success'=>0, 'failed'=>1, 'message'=>'Complaint worker recovery failed'];
+            }
+        }
         $rows = [];
         if($healthInstalled && $healthEnabled){
             $healthLimit = min(10, $limit > 1 ? $limit - 1 : 1);
@@ -98,7 +111,8 @@ class QueueHelper
         }
         $legacyLimit = $limit - count($rows);
         if($legacyLimit > 0){
-            $legacyRows = $DB->getAll("SELECT * FROM pre_telegram_notify_queue WHERE scene<>'daily_health' AND status=0 ORDER BY addtime ASC LIMIT {$legacyLimit}");
+            $ready = $complaintsInstalled ? " AND (scene<>'complaint_event' OR next_attempt IS NULL OR next_attempt<=NOW())" : '';
+            $legacyRows = $DB->getAll("SELECT * FROM pre_telegram_notify_queue WHERE scene<>'daily_health' AND status=0{$ready} ORDER BY addtime ASC,id ASC LIMIT {$legacyLimit}");
             if($legacyRows === false) return ['success'=>0, 'failed'=>1, 'message'=>'Telegram legacy queue read failed'.($healthError ? '; '.$healthError : '')];
             if($legacyRows) $rows = array_merge($rows, $legacyRows);
         }
@@ -111,9 +125,12 @@ class QueueHelper
         $failed = $healthError ? 1 : 0;
         foreach($rows as $row){
             $id = intval($row['id']);
-            if($row['scene'] !== 'daily_health'){
+            if(!in_array($row['scene'], ['daily_health','complaint_event'], true)){
                 $result = self::sendNotification($row, $bot, false);
-                if($result['success']){
+                if (!empty($result['skipped'])) {
+                    if ($DB->exec("UPDATE pre_telegram_notify_queue SET status=4,error_msg='Legacy complaint superseded'
+                        WHERE id={$id} AND status=0") !== 1) $failed++;
+                }elseif($result['success']){
                     $updated = $DB->update('telegram_notify_queue', ['status'=>1, 'sendtime'=>'NOW()', 'error_msg'=>null], ['id'=>$id, 'status'=>0]);
                     if($updated === false){
                         error_log('Telegram legacy queue success update failed: '.$DB->error());
@@ -129,7 +146,12 @@ class QueueHelper
             $claimed = $DB->exec("UPDATE pre_telegram_notify_queue SET status=3,claimtime=NOW(),sendstarttime=NULL WHERE id={$id} AND status=0 AND (next_attempt IS NULL OR next_attempt<=NOW())");
             if($claimed !== 1) continue;
             $row['status'] = 3;
-            $result = self::sendNotification($row, $bot, true);
+            $result = self::sendNotification($row, $bot, $row['scene'] === 'daily_health');
+            if (!empty($result['skipped'])) {
+                if ($DB->exec("UPDATE pre_telegram_notify_queue SET status=4,claimtime=NULL,next_attempt=NULL,
+                    error_msg='Complaint recipient no longer eligible' WHERE id={$id} AND status=3") !== 1) $failed++;
+                continue;
+            }
             if($result['success']){
                 $updated = $DB->exec("UPDATE pre_telegram_notify_queue SET status=1,sendtime=NOW(),error_msg=NULL,claimtime=NULL,next_attempt=NULL WHERE id={$id} AND status=3");
                 if($updated === 1){
@@ -165,7 +187,7 @@ class QueueHelper
         if(!self::reconcileHealthReports()) return false;
         $success = $DB->exec("DELETE FROM pre_telegram_notify_queue WHERE status=1 AND addtime < DATE_SUB(NOW(), INTERVAL {$days} DAY)");
         if($success === false) return false;
-        if($DB->exec("DELETE FROM pre_telegram_notify_queue WHERE status=2 AND addtime < DATE_SUB(NOW(), INTERVAL 30 DAY)") === false) return false;
+        if($DB->exec("DELETE FROM pre_telegram_notify_queue WHERE (status=2 OR status=4) AND addtime < DATE_SUB(NOW(), INTERVAL 30 DAY)") === false) return false;
         return $success;
     }
 
@@ -201,7 +223,23 @@ class QueueHelper
         $scene = $row['scene'];
         $param = json_decode($row['param'], true);
         if(!is_array($param)) return ['success'=>false, 'terminal'=>true, 'message'=>'Invalid notification payload'];
-        if($uid > 0){
+        $complaint = $scene === 'complaint_event';
+        if ($scene === 'complain' && ($uid <= 0 || !empty($conf['telegram_complaint_events_since']))) {
+            return ['skipped'=>true];
+        }
+        if ($complaint) {
+            if ($uid <= 0 || empty($conf['telegram_notice']) || empty($conf['telegram_complaint_events_since'])) return ['skipped'=>true];
+            $recipientSql = "SELECT b.chat_id FROM pre_telegram_bind b
+                JOIN pre_complain c ON c.uid=b.uid JOIN pre_order o ON o.trade_no=c.trade_no AND o.uid=b.uid
+                WHERE c.id=:complaint AND b.uid=:uid AND b.id=:binding AND b.complain_since=:epoch
+                  AND b.status=1 AND b.notify_complain=1
+                  AND NOT EXISTS (SELECT 1 FROM pre_telegram_bind other WHERE other.uid=b.uid AND other.status=1 AND other.id<>b.id)";
+            $recipientParams = [':complaint'=>(int)$param['id'], ':uid'=>$uid, ':binding'=>(int)$param['bind_id'], ':epoch'=>$param['epoch']];
+            $statement = $DB->query($recipientSql, $recipientParams);
+            if ($statement === false) return ['success'=>false, 'message'=>'Complaint recipient lookup failed'];
+            $chatId = $statement->fetchColumn();
+            if ($chatId === false) return ['skipped'=>true];
+        }elseif($uid > 0){
             $bind = $DB->find('telegram_bind', '*', ['uid'=>$uid, 'status'=>1], null, 1);
             if(!$bind) return ['success'=>true, 'message'=>'Merchant not bound'];
             $field = 'notify_'.$scene;
@@ -219,12 +257,25 @@ class QueueHelper
             }
         }
 
-        $message = NotifyHelper::getTelegramMessage($scene, $param);
+        try {
+            $message = NotifyHelper::getTelegramMessage($scene, $param);
+        } catch (\lib\AdminSsoException $e) {
+            return ['success'=>false,'message'=>'Merchant portal origin unavailable'];
+        }
         if(empty($message)) return ['success'=>false, 'terminal'=>true, 'message'=>'Unsupported notification scene'];
 
-        if($healthDelivery){
+        if($healthDelivery || $complaint){
             $id = intval($row['id']);
-            $deliveryStarted = $DB->exec("UPDATE pre_telegram_notify_queue SET sendstarttime=NOW() WHERE id={$id} AND scene='daily_health' AND status=3 AND sendstarttime IS NULL");
+            $startSql = "UPDATE pre_telegram_notify_queue SET sendstarttime=NOW() WHERE id={$id} AND status=3 AND sendstarttime IS NULL";
+            if ($complaint) {
+                // Revalidate the same chat in the write that authorizes the outbound call.
+                $start = $DB->query($startSql." AND EXISTS ({$recipientSql} AND b.chat_id=:chat)", $recipientParams + [':chat'=>$chatId]);
+                if ($start === false) return ['success'=>false,'message'=>'Complaint delivery start failed'];
+                if ($start->rowCount() !== 1) return ['skipped'=>true];
+                $deliveryStarted = 1;
+            } else {
+                $deliveryStarted = $DB->exec($startSql);
+            }
             if($deliveryStarted !== 1) return ['success'=>false, 'terminal'=>true, 'message'=>'Unable to record delivery start'];
         }
 
@@ -234,7 +285,10 @@ class QueueHelper
             if($plain !== '') $send = $bot->sendMessage($chatId, $plain, ['parse_mode'=>null]);
         }
         if($send === false){
-            return ['success'=>false, 'terminal'=>$healthDelivery && $bot->isDeliveryUncertain(), 'message'=>$bot->getLastError()];
+            $uncertain = ($healthDelivery || $complaint) && $bot->isDeliveryUncertain();
+            return ['success'=>false, 'terminal'=>$uncertain, 'message'=>$complaint
+                ? ($uncertain ? 'Complaint delivery unknown; manual review required' : 'Telegram rejected complaint delivery')
+                : $bot->getLastError()];
         }
         return ['success'=>true, 'message'=>'Sent'];
     }
