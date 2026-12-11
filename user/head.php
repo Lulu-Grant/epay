@@ -1,7 +1,7 @@
 <?php
 @header('Content-Type: text/html; charset=UTF-8');
 if($userrow['status']==0){
-	sysmsg('你的商户由于违反相关法律法规与《<a href="/?mod=agreement">'.$conf['sitename'].'用户协议</a>》，已被禁用！');
+	sysmsg('该商户账户已停用，请联系平台管理员。');
 }
 switch($conf['user_style']){
 	case 1: $style=['bg-black','bg-black','bg-white']; break;
@@ -15,13 +15,18 @@ switch($conf['user_style']){
 }
 $groupconfig = getGroupConfig($userrow['gid']);
 $conf = array_merge($conf, $groupconfig);
+if(!empty($admin_sso_session)){
+	if(empty($_SESSION['admin_sso_logout_csrf'])) $_SESSION['admin_sso_logout_csrf'] = bin2hex(random_bytes(32));
+	$adminSsoExpires = strtotime((string)$admin_sso_session['expires_at']);
+}
 ?>
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="lp-dark" data-lp-theme="merchant">
 <head>
   <meta charset="utf-8" />
   <title><?php echo $title?> | <?php echo $conf['sitename']?></title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <style id="lp-dark-boot">html.lp-dark,html.lp-dark body{background:#0B0F14!important;color:#E8EEF5}</style>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
   <link rel="stylesheet" href="<?php echo $cdnpublic?>twitter-bootstrap/3.3.7/css/bootstrap.min.css" type="text/css" />
   <link rel="stylesheet" href="<?php echo $cdnpublic?>animate.css/3.5.2/animate.min.css" type="text/css" />
@@ -30,30 +35,35 @@ $conf = array_merge($conf, $groupconfig);
   <link rel="stylesheet" href="./assets/css/font.css" type="text/css" />
   <link rel="stylesheet" href="./assets/css/app.css" type="text/css" />
   <link rel="stylesheet" href="../assets/css/bootstrap-table.css?v=1"/>
+  <link rel="stylesheet" href="../assets/css/dashboard-responsive.css?v=2"/>
+
+  <link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=lp18">
+  <link rel="stylesheet" href="/assets/css/lp-dark/bootstrap3.css?v=lp18">
+  <link rel="stylesheet" href="/assets/css/lp-dark/plugins.css?v=lp18">
+  <link rel="stylesheet" href="/assets/css/lp-dark/merchant.css?v=lp18">
+  <link rel="stylesheet" href="/assets/css/lp-dark/print.css?v=lp18">
+  <style>.admin-sso-indicator{display:flex!important;align-items:center;gap:10px;padding:7px 12px}.admin-sso-indicator form{margin:0}.admin-sso-indicator__exit{border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit;font-weight:600;padding:4px 9px}.admin-sso-indicator__exit:focus-visible{outline:3px solid #fff;outline-offset:2px}@media(max-width:767px){.admin-sso-indicator{flex-wrap:wrap;font-size:12px}}</style>
 </head>
-<body>
+<body class="dashboard-responsive">
 <div class="app app-header-fixed  ">
   <!-- header -->
   <header id="header" class="app-header navbar" role="menu">
           <!-- navbar header -->
       <div class="navbar-header <?php echo $style[0]?>">
-        <button class="pull-right visible-xs dk" ui-toggle="show" target=".navbar-collapse">
-          <i class="glyphicon glyphicon-cog"></i>
+        <button type="button" id="merchant-account-toggle" class="pull-right visible-xs dk" ui-toggle="show" target="#merchant-account-menu" aria-label="账户菜单" aria-controls="merchant-account-menu" aria-expanded="false">
+          <i class="glyphicon glyphicon-cog" aria-hidden="true"></i>
         </button>
-        <button class="pull-right visible-xs" ui-toggle="off-screen" target=".app-aside" ui-scroll="app">
-          <i class="glyphicon glyphicon-align-justify"></i>
+        <button type="button" id="merchant-nav-toggle" class="pull-right visible-xs" ui-toggle="off-screen" target="#merchant-primary-nav" aria-label="主导航" aria-controls="merchant-primary-nav" aria-expanded="false">
+          <i class="glyphicon glyphicon-align-justify" aria-hidden="true"></i>
         </button>
         <!-- brand -->
-        <a href="./" class="navbar-brand text-lt">
-          <i class="fa fa-btc"></i>
-          <span class="hidden-folded m-l-xs"><?php echo $conf['sitename']?></span>
-        </a>
+        <a href="./" class="navbar-brand text-lt"><img src="/assets/img/lp-brand/lpao-logo-sm.webp" srcset="/assets/img/lp-brand/lpao-logo-sm.webp 1x, /assets/img/lp-brand/lpao-logo.webp 2x" alt="乐跑" class="lp-brand-logo lp-brand-logo--nav" width="110" height="49"></a>
         <!-- / brand -->
       </div>
       <!-- / navbar header -->
 
       <!-- navbar collapse -->
-      <div class="collapse pos-rlt navbar-collapse box-shadow <?php echo $style[1]?>">
+      <div id="merchant-account-menu" class="collapse pos-rlt navbar-collapse box-shadow <?php echo $style[1]?>">
         <!-- buttons -->
         <div class="nav navbar-nav hidden-xs">
           <a href="#" class="btn no-shadow navbar-btn" ui-toggle="app-aside-folded" target=".app">
@@ -65,10 +75,20 @@ $conf = array_merge($conf, $groupconfig);
 
         <!-- nabar right -->
         <ul class="nav navbar-nav navbar-right">
+          <?php if(!empty($admin_sso_session)){?>
+          <li class="admin-sso-indicator" role="status">
+            <span>管理员代登录：UID <?php echo intval($uid)?>，有效至 <?php echo date('H:i', $adminSsoExpires)?></span>
+            <form id="admin-sso-exit-menu" method="post" action="<?php echo htmlspecialchars(\lib\AdminSso::endpoint($conf, 'merchant'), ENT_QUOTES, 'UTF-8')?>">
+              <input type="hidden" name="action" value="logout">
+              <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['admin_sso_logout_csrf'], ENT_QUOTES, 'UTF-8')?>">
+              <button type="submit" class="admin-sso-indicator__exit">退出代登录</button>
+            </form>
+          </li>
+          <?php }?>
           <li class="dropdown">
-            <a href="#" data-toggle="dropdown" class="dropdown-toggle clear" data-toggle="dropdown">
+            <a href="#" data-toggle="dropdown" class="dropdown-toggle clear" aria-label="打开商户账户菜单">
               <span class="thumb-sm avatar pull-right m-t-n-sm m-b-n-sm m-l-sm">
-                <img src="<?php echo ($userrow['qq'])?'//q2.qlogo.cn/headimg_dl?bs=qq&dst_uin='.$userrow['qq'].'&src_uin='.$userrow['qq'].'&fid='.$userrow['qq'].'&spec=100&url_enc=0&referer=bu_interface&term_type=PC':'assets/img/user.png'?>">
+                <img src="<?php echo ($userrow['qq'])?'//q2.qlogo.cn/headimg_dl?bs=qq&dst_uin='.$userrow['qq'].'&src_uin='.$userrow['qq'].'&fid='.$userrow['qq'].'&spec=100&url_enc=0&referer=bu_interface&term_type=PC':'assets/img/user.png'?>" alt="商户头像">
                 <i class="on md b-white bottom"></i>
               </span>
               <span class="hidden-sm hidden-md" style="text-transform:uppercase;"><?php echo $uid?></span> <b class="caret"></b>
@@ -92,7 +112,11 @@ $conf = array_merge($conf, $groupconfig);
               </li>
               <li class="divider"></li>
               <li>
+                <?php if(!empty($admin_sso_session)){?>
+                <button type="submit" form="admin-sso-exit-menu" class="btn btn-link">退出代登录</button>
+                <?php }else{?>
                 <a ui-sref="access.signin" href="login.php?logout">退出登录</a>
+                <?php }?>
               </li>
             </ul>
             <!-- / dropdown -->
@@ -104,7 +128,7 @@ $conf = array_merge($conf, $groupconfig);
   </header>
   <!-- / header -->
   <!-- aside -->
-  <aside id="aside" class="app-aside hidden-xs <?php echo $style[2]?>">
+  <aside id="merchant-primary-nav" class="app-aside hidden-xs <?php echo $style[2]?>">
       <div class="aside-wrap">
         <div class="navi-wrap">
 
@@ -121,7 +145,7 @@ $conf = array_merge($conf, $groupconfig);
                   <span class="font-bold">用户中心</span>
                 </a>
               </li>
-              <li class="<?php echo checkIfActive('userinfo,editinfo,certificate')?>">
+              <li class="<?php echo checkIfActive('userinfo,editinfo,certificate,telegram')?>">
                 <a href class="auto">      
                   <span class="pull-right text-muted">
                     <i class="fa fa-fw fa-angle-right text"></i>
@@ -144,6 +168,11 @@ $conf = array_merge($conf, $groupconfig);
 				  <li>
                     <a href="userinfo.php?mod=account">
                       <span>修改密码</span>
+                    </a>
+                  </li>
+				  <li>
+                    <a href="telegram.php">
+                      <span>Telegram通知</span>
                     </a>
                   </li>
 				  <?php if($conf['cert_open']>0){?>
@@ -181,7 +210,7 @@ $conf = array_merge($conf, $groupconfig);
 			  <li class="<?php echo checkIfActive('apply')?>">
                 <a href="apply.php">
                   <i class="glyphicon glyphicon-edit"></i>
-                  <span>申请提现</span>
+                  <span>申请提现<?php if((int)$userrow['settle']!==1){?> <small class="text-warning">结算受限</small><?php }?></span>
                 </a>
               </li>
 			  <?php }?>
@@ -209,10 +238,21 @@ $conf = array_merge($conf, $groupconfig);
                 </a>
               </li>
 			  <?php }?>
-        <?php if($conf['complain_open']==1){?>
+              <li class="<?php echo checkIfActive('defense')?>">
+                <a href="defense.php"><i class="glyphicon glyphicon-shield"></i><span>支付防御</span></a>
+              </li>
+        <?php if(!empty($conf['merchant_complain_view_enabled'])){?>
               <li class="<?php echo checkIfActive('complain,complain_info')?>">
                 <a href="complain.php">
-                  <?php $complain_total = $DB->getColumn("SELECT count(*) from pre_complain WHERE uid=$uid AND status=0"); if($complain_total>0){echo '<b class="label bg-danger pull-right">'.$complain_total.'</b>';}?>
+                  <?php
+                  $complain_total = 0;
+                  try{
+                    $complain_total = (new \lib\Complain\MerchantViewService($DB, $conf))->pendingCount($uid);
+                  }catch(Throwable $e){
+                    error_log('Merchant complaint menu count failed: '.$e->getMessage());
+                  }
+                  if($complain_total>0) echo '<b class="label bg-danger pull-right">'.intval($complain_total).'</b>';
+                  ?>
                   <i class="fa fa-commenting fa-fw"></i>
                   <span>交易投诉</span>
                 </a>
@@ -251,6 +291,12 @@ $conf = array_merge($conf, $groupconfig);
                 <a href="/doc.html" target="_blank">
                   <i class="fa fa-book"></i>
                   <span>开发文档</span>
+                </a>
+              </li>
+              <li>
+                <a href="help_center.php?doc=merchant-quickstart" target="_blank">
+                  <i class="fa fa-question-circle"></i>
+                  <span>使用帮助</span>
                 </a>
               </li>
 			  <?php if(!empty($conf['qqqun'])){?>

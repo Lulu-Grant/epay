@@ -6,6 +6,9 @@ include("../includes/common.php");
 $title='商户列表';
 include './head.php';
 if($islogin==1){}else exit("<script language='javascript'>window.location.href='./login.php';</script>");
+if(empty($_SESSION['merchant_defense_csrf']))$_SESSION['merchant_defense_csrf']=bin2hex(random_bytes(32));
+echo '<meta name="merchant-defense-csrf" content="'.htmlspecialchars($_SESSION['merchant_defense_csrf'],ENT_QUOTES,'UTF-8').'">';
+echo '<script src="/assets/js/merchant-defense-admin.js?v=5" defer></script>';
 
 $select = '';
 $rs = $DB->getAll("SELECT * FROM pre_group");
@@ -165,10 +168,19 @@ $(document).ready(function(){
 				}
 			},
 			{
+				field: 'defense_mode',
+				title: '防御模式',
+				formatter: function(value, row) {
+					if(typeof value === 'undefined')return '<span class="text-muted">尚未安装</span>';
+					var enabled = Number(value) === 1;
+					return '<button type="button" class="btn btn-xs '+(enabled?'btn-success':'btn-default')+' merchant-defense-toggle" data-uid="'+Number(row.uid)+'" data-target="'+(enabled?0:1)+'" data-revision="'+Number(row.defense_revision)+'">'+(enabled?'防御开启':'防御关闭')+'</button><br/><a href="./merchant_defense.php?uid='+Number(row.uid)+'">规则与记录</a>';
+				}
+			},
+			{
 				field: '',
 				title: '操作',
 				formatter: function(value, row, index) {
-					return '<a href="./uset.php?my=edit&uid='+row.uid+'" class="btn btn-xs btn-info">编辑</a>&nbsp;<a href="./sso.php?uid='+row.uid+'" target="_blank" class="btn btn-xs btn-success">登录</a>&nbsp;<a href="javascript:delUser('+row.uid+')" class="btn btn-xs btn-danger">删除</a><br/><a href="./order.php?uid='+row.uid+'" target="_blank" class="btn btn-xs btn-default">订单</a>&nbsp;<a href="./slist.php?uid='+row.uid+'" target="_blank" class="btn btn-xs btn-default">结算</a>&nbsp;<a href="./record.php?column=uid&value='+row.uid+'" target="_blank" class="btn btn-xs btn-default">明细</a>';
+					return '<a href="./uset.php?my=edit&uid='+row.uid+'" class="btn btn-xs btn-info">编辑</a>&nbsp;<a href="./sso.php?uid='+row.uid+'" target="_blank" rel="noopener" class="btn btn-xs btn-success">代登录</a>&nbsp;<a href="javascript:delUser('+row.uid+')" class="btn btn-xs btn-danger">删除</a><br/><a href="./order.php?uid='+row.uid+'" target="_blank" class="btn btn-xs btn-default">订单</a>&nbsp;<a href="./slist.php?uid='+row.uid+'" target="_blank" class="btn btn-xs btn-default">结算</a>&nbsp;<a href="./record.php?column=uid&value='+row.uid+'" target="_blank" class="btn btn-xs btn-default">明细</a>';
 				}
 			},
 		],

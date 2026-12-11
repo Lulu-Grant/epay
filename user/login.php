@@ -13,15 +13,18 @@ if(isset($_GET['logout'])){
 }elseif($islogin2==1){
 	exit("<script language='javascript'>alert('您已登录！');window.location.href='./';</script>");
 }
-$csrf_token = md5(mt_rand(0,999).time());
+$csrf_token = bin2hex(random_bytes(32));
 $_SESSION['csrf_token'] = $csrf_token;
+$login_display_name = '乐跑商户登录';
+$login_mode = isset($_GET['m']) && $_GET['m'] === 'key' ? 'key' : 'password';
 ?>
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="lp-dark" data-lp-theme="login">
 <head>
 <meta charset="utf-8" />
-<title>登录 | <?php echo $conf['sitename']?></title>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>登录 | <?php echo $login_display_name?></title>
+<style id="lp-dark-boot">html.lp-dark,html.lp-dark body{background:#0B0F14!important;color:#E8EEF5}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="stylesheet" href="<?php echo $cdnpublic?>twitter-bootstrap/3.4.1/css/bootstrap.min.css" type="text/css" />
 <link rel="stylesheet" href="<?php echo $cdnpublic?>animate.css/3.5.2/animate.min.css" type="text/css" />
 <link rel="stylesheet" href="<?php echo $cdnpublic?>font-awesome/4.7.0/css/font-awesome.min.css" type="text/css" />
@@ -30,46 +33,55 @@ $_SESSION['csrf_token'] = $csrf_token;
 <link rel="stylesheet" href="./assets/css/app.css" type="text/css" />
 <link rel="stylesheet" href="./assets/css/captcha.css" type="text/css" />
 <style>input:-webkit-autofill{-webkit-box-shadow:0 0 0px 1000px white inset;-webkit-text-fill-color:#333;}</style>
+<link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=lp18">
+<link rel="stylesheet" href="/assets/css/lp-dark/bootstrap3.css?v=lp18">
+<link rel="stylesheet" href="/assets/css/lp-dark/plugins.css?v=lp18">
+<link rel="stylesheet" href="/assets/css/lp-dark/login.css?v=lp18">
+<link rel="stylesheet" href="/assets/css/lp-dark/merchant.css?v=lp18">
 </head>
-<body>
+<body class="auth-page">
 <div class="app app-header-fixed  ">
-<div class="container w-xxl w-auto-xs" ng-controller="SigninFormController" ng-init="app.settings.container = false;">
-<span class="navbar-brand block m-t"><?php echo $conf['sitename']?></span>
+<div class="container w-xxl w-auto-xs auth-shell" ng-controller="SigninFormController" ng-init="app.settings.container = false;">
+<span class="navbar-brand block m-t" aria-label="乐跑商户登录"><img src="/assets/img/lp-brand/lpao-logo-login.webp" srcset="/assets/img/lp-brand/lpao-logo-login.webp 1x, /assets/img/lp-brand/lpao-logo@2x.webp 2x" alt="乐跑" class="lp-brand-logo lp-brand-logo--login" width="160" height="72"></span>
 <div class="m-b-lg">
 <div class="wrapper text-center">
-<strong>请输入您的商户信息</strong>
+<strong>请输入商户登录信息</strong>
 </div>
-<form name="form" class="form-validation" method="post" action="login.php">
+<form name="form" class="form-validation auth-form" method="post" action="login.php">
 <input type="hidden" name="csrf_token" value="<?php echo $csrf_token?>">
-<div class="text-danger wrapper text-center" ng-show="authError">
+<div class="text-danger wrapper text-center" role="alert" aria-live="polite" ng-show="authError">
 </div>
 <?php if(!$conf['close_keylogin']){?>
-<ul class="nav nav-tabs">
-    <li style="width: 50%;" align="center" class="<?php echo $_GET['m']!='key'?'active':null;?>">
-  <a href="./login.php">密码登录(New)</a>
+<ul class="nav nav-tabs login-methods" aria-label="选择登录方式">
+    <li class="<?php echo $login_mode!=='key'?'active':null;?>">
+  <a href="./login.php" <?php echo $login_mode!=='key'?'aria-current="page"':null;?>>密码登录</a>
 </li>
-    <li style="width: 50%;" align="center" class="<?php echo $_GET['m']=='key'?'active':null;?>">
-  <a href="./login.php?m=key">密钥登录</a>
+    <li class="<?php echo $login_mode==='key'?'active':null;?>">
+  <a href="./login.php?m=key" <?php echo $login_mode==='key'?'aria-current="page"':null;?>>商户密钥登录</a>
 </li>
 </ul><?php }?>
 <div class="tab-content">
 <div class="tab-pane active">
 <div class="list-group list-group-sm swaplogin">
-<?php if($_GET['m']=='key'){?>
+<?php if($login_mode==='key'){?>
 <input type="hidden" name="type" value="0"/>
 <div class="list-group-item">
-<input type="text" name="user" placeholder="商户ID" value="" class="form-control no-border" onkeydown="if(event.keyCode==13){$('#submit').click()}">
+<label class="auth-field-label" for="login-merchant-id">商户 ID</label>
+<input id="login-merchant-id" type="text" name="user" placeholder="请输入商户 ID" value="" class="form-control no-border" inputmode="numeric" autocomplete="username" required onkeydown="if(event.keyCode==13){$('#submit').click()}">
 </div>
 <div class="list-group-item">
-<input type="password" name="pass" placeholder="商户密钥" value="" class="form-control no-border" onkeydown="if(event.keyCode==13){$('#submit').click()}">
+<label class="auth-field-label" for="login-merchant-key">商户密钥</label>
+<input id="login-merchant-key" type="password" name="pass" placeholder="请输入商户密钥" value="" class="form-control no-border" autocomplete="current-password" required onkeydown="if(event.keyCode==13){$('#submit').click()}">
 </div>
 <?php }else{?>
 <input type="hidden" name="type" value="1"/>
 <div class="list-group-item">
-<input type="text" name="user" placeholder="邮箱/手机号" value="" class="form-control no-border" onkeydown="if(event.keyCode==13){$('#submit').click()}">
+<label class="auth-field-label" for="login-account">邮箱或手机号码</label>
+<input id="login-account" type="text" name="user" placeholder="请输入邮箱或手机号码" value="" class="form-control no-border" autocomplete="username" required onkeydown="if(event.keyCode==13){$('#submit').click()}">
 </div>
 <div class="list-group-item">
-<input type="password" name="pass" placeholder="密码" value="" class="form-control no-border" onkeydown="if(event.keyCode==13){$('#submit').click()}">
+<label class="auth-field-label" for="login-password">登录密码</label>
+<input id="login-password" type="password" name="pass" placeholder="请输入登录密码" value="" class="form-control no-border" autocomplete="current-password" required onkeydown="if(event.keyCode==13){$('#submit').click()}">
 </div>
 <?php }?>
 	<?php if($conf['captcha_open_login']==1){?>
@@ -98,13 +110,13 @@ $_SESSION['csrf_token'] = $csrf_token;
 <?php if(!isset($_GET['connect'])){?>
 <div class="wrapper text-center">
 <?php if($conf['login_alipay']>0 || $conf['login_alipay']==-1){?>
-<button type="button" class="btn btn-rounded btn-lg btn-icon btn-default" title="支付宝快捷登录" onclick="connect('alipay')"><img src="../assets/icon/alipay.ico" style="border-radius:50px;"></button>
+<button type="button" class="btn btn-rounded btn-lg btn-icon btn-default" aria-label="支付宝快捷登录" title="支付宝快捷登录" onclick="connect('alipay')"><img src="../assets/icon/alipay.ico" alt="" style="border-radius:50px;"></button>
 <?php }?>
 <?php if($conf['login_qq']>0){?>
-<button type="button" class="btn btn-rounded btn-lg btn-icon btn-default" title="QQ快捷登录" onclick="connect('qq')"><i class="fa fa-qq fa-lg" style="color: #0BB2FF"></i></button>
+<button type="button" class="btn btn-rounded btn-lg btn-icon btn-default" aria-label="QQ快捷登录" title="QQ快捷登录" onclick="connect('qq')"><i class="fa fa-qq fa-lg" aria-hidden="true" style="color: #0BB2FF"></i></button>
 <?php }?>
 <?php if($conf['login_wx']>0 || $conf['login_wx']==-1){?>
-<button type="button" class="btn btn-rounded btn-lg btn-icon btn-default" title="微信快捷登录" onclick="connect('wx')"><i class="fa fa-wechat fa-lg" style="color: green"></i></button>
+<button type="button" class="btn btn-rounded btn-lg btn-icon btn-default" aria-label="微信快捷登录" title="微信快捷登录" onclick="connect('wx')"><i class="fa fa-wechat fa-lg" aria-hidden="true" style="color: green"></i></button>
 </div>
 <?php }?>
 <?php }?>
@@ -112,7 +124,7 @@ $_SESSION['csrf_token'] = $csrf_token;
 </div>
 <div class="text-center">
 <p>
-<small class="text-muted"><a href="/"><?php echo $conf['sitename']?></a><br>&copy; 2016~<?php echo date("Y")?></small>
+<small class="text-muted"><a href="/"><?php echo $login_display_name?></a><br>&copy; 2016~<?php echo date("Y")?></small>
 </p>
 </div>
 </div>
@@ -120,7 +132,7 @@ $_SESSION['csrf_token'] = $csrf_token;
 <script src="<?php echo $cdnpublic?>jquery/3.4.1/jquery.min.js"></script>
 <script src="<?php echo $cdnpublic?>twitter-bootstrap/3.4.1/js/bootstrap.min.js"></script>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
-<script src="//static.geetest.com/static/tools/gt.js"></script>
+<script src="/assets/cdn/geetest/static/tools/gt.js"></script>
 <script>
 var captcha_open = 0;
 var handlerEmbed = function (captchaObj) {

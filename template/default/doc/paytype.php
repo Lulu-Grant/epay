@@ -2,20 +2,21 @@
 if(!defined('IN_CRONLITE'))exit();
 $paytype = $DB->getAll("SELECT * FROM pre_type WHERE status=1 ORDER BY id ASC");
 ?><!doctype html>
-<html>
+<html class="lp-dark" data-lp-theme="public">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <style id="lp-dark-boot">html.lp-dark,html.lp-dark body{background:#0B0F14!important;color:#E8EEF5}</style>
         <title>开发文档 - <?php echo $conf['sitename']?></title>
     <!-- jQuery-->
-    <script src="//lf6-cdn-tos.bytecdntp.com/cdn/expire-1-M/jquery/1.12.4/jquery.min.js"></script>
+    <script src="/assets/cdn/jquery/1.12.4/jquery.min.js"></script>
     <!-- layui -->
-    <link rel="stylesheet" href="//lf9-cdn-tos.bytecdntp.com/cdn/expire-1-M/layui/2.6.8/css/layui.css" />
-    <script src="//lf6-cdn-tos.bytecdntp.com/cdn/expire-1-M/layui/2.6.8/layui.js"></script>
+    <link rel="stylesheet" href="/assets/cdn/layui/2.6.8/css/layui.css" />
+    <script src="/assets/cdn/layui/2.6.8/layui.js"></script>
     <!-- zTree -->
-    <link rel="stylesheet" href="//lf3-cdn-tos.bytecdntp.com/cdn/expire-1-M/zTree.v3/3.5.42/css/zTreeStyle/zTreeStyle.min.css" />
-    <script src="//lf6-cdn-tos.bytecdntp.com/cdn/expire-1-M/zTree.v3/3.5.42/js/jquery.ztree.core.min.js"></script>
+    <link rel="stylesheet" href="/assets/cdn/zTree.v3/3.5.42/css/zTreeStyle/zTreeStyle.min.css" />
+    <script src="/assets/cdn/zTree.v3/3.5.42/js/jquery.ztree.core.min.js"></script>
     <!-- SyntaxHighlighter -->
     <script src="/assets/doc/js/shCore.min.js" type="text/javascript"></script>
     <link rel="stylesheet" type="text/css" href="/assets/doc/css/shCoreDefault.css"/>
@@ -23,6 +24,9 @@ $paytype = $DB->getAll("SELECT * FROM pre_type WHERE status=1 ORDER BY id ASC");
     <link rel="stylesheet" href="/assets/doc/css/style.css" />
     <script src="/assets/doc/js/home.js"></script>
     <link rel="stylesheet" href="/assets/doc/css/docView.css" />
+    <link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=lp18">
+    <link rel="stylesheet" href="/assets/css/lp-dark/public.css?v=lp18">
+    <link rel="stylesheet" href="/assets/css/lp-dark/doc.css?v=lp18">
     <script src="/assets/doc/js/docView.js"></script>
 </head>
 <body>
@@ -38,7 +42,7 @@ $paytype = $DB->getAll("SELECT * FROM pre_type WHERE status=1 ORDER BY id ASC");
                 </div>
             </ul>
             <div class="nav-menu">
-                <a href="" class="logo"><img src="/assets/img/logo.png"/></a>
+                <a href="/" class="logo"><img src="/assets/img/lp-brand/lpao-logo-sm.webp" srcset="/assets/img/lp-brand/lpao-logo-sm.webp 1x, /assets/img/lp-brand/lpao-logo.webp 2x" alt="Lpao" class="lp-brand-logo lp-brand-logo--doc" width="100" height="45"></a>
                 <a href="javascript:;" id="navMenuLeft"><i class="layui-icon layui-icon-spread-left"></i></a>
                 <a href="javascript:;" id="navMenuRight"><i class="layui-icon">&#xe61a;</i></a>
             </div>

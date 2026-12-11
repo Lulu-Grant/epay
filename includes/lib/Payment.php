@@ -5,6 +5,36 @@ use Exception;
 
 class Payment {
 
+    static private function normalizePayJumpUrl($url){
+        global $conf;
+        if(!is_string($url) || strpos($url, '/pay/') !== 0 || empty($conf['payurl'])){
+            return $url;
+        }
+        $payurl = rtrim($conf['payurl'], '/');
+        $parts = parse_url($payurl);
+        if($parts === false || empty($parts['scheme']) || empty($parts['host']) || !in_array(strtolower($parts['scheme']), ['http', 'https'], true)){
+            return $url;
+        }
+        return $payurl.$url;
+    }
+
+    static private function isSafeRedirectUrl($url){
+        if(!is_string($url) || $url === '' || strlen($url) > 7000 || preg_match('/[\r\n]/', $url)){
+            return false;
+        }
+        $parts = parse_url($url);
+        if($parts === false || !isset($parts['scheme']) || strtolower($parts['scheme']) !== 'https' || empty($parts['host'])){
+            return false;
+        }
+        if(isset($parts['user']) || isset($parts['pass']) || isset($parts['fragment'])){
+            return false;
+        }
+        if(isset($parts['port']) && intval($parts['port']) !== 443){
+            return false;
+        }
+        return filter_var($url, FILTER_VALIDATE_URL) !== false;
+    }
+
     //生成待签名字符串
     static private function getSignContent($data){
         ksort($data);
@@ -57,8 +87,22 @@ class Payment {
         $type = $result['type'];
         if(!$type) return false;
         switch($type){
+            case 'redirect': //HTTP顶层跳转
+                $url = isset($result['url']) ? trim($result['url']) : '';
+                if(!self::isSafeRedirectUrl($url)){
+                    sysmsg('支付跳转地址异常，请返回重试');
+                }
+                if(headers_sent()){
+                    sysmsg('支付页面已输出，无法完成安全跳转，请返回重试');
+                }
+                header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+                header('Pragma: no-cache');
+                header('Referrer-Policy: no-referrer');
+                header('Location: '.$url, true, 303);
+                exit;
             case 'jump': //跳转
-                $html_text = '<script>window.location.replace(\''.$result['url'].'\');</script>';
+                $jumpUrl = self::normalizePayJumpUrl($result['url']);
+                $html_text = '<script>window.location.replace('.json_encode($jumpUrl, JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE).');</script>';
                 if(isset($result['submit']) && $result['submit']){
                     submitTemplate($html_text);
                 }else{
@@ -117,6 +161,7 @@ class Payment {
         if(defined('API_INIT')){
             $json = ['code'=>0, 'trade_no'=>TRADE_NO];
             switch($type){
+                case 'redirect': //HTTP跳转在API中按跳转URL返回
                 case 'jump': //跳转URL
                     $json['pay_type'] = 'jump';
                     $json['pay_info'] = $result['url'];
@@ -164,6 +209,7 @@ class Payment {
         }else{
             $json = ['code'=>1, 'trade_no'=>TRADE_NO];
             switch($type){
+                case 'redirect': //HTTP跳转在API中按跳转URL返回
                 case 'jump': //跳转URL
                     $json['payurl'] = $result['url'];
                     break;
@@ -191,25 +237,38 @@ class Payment {
     // 订单回调处理
     static public function processOrder($isnotify, $order, $api_trade_no, $buyer){
         global $DB,$conf,$siteurl;
+        if(class_exists('\\lib\\Defense\\Runtime'))\lib\Defense\Runtime::paid($order);
         if($order['status']==0 || $order['status']==4){
-            if($DB->exec("UPDATE `pre_order` SET `status`=1 WHERE `trade_no`='".$order['trade_no']."'")){
+            $statusStmt = $DB->query('UPDATE pre_order SET status=1 WHERE trade_no=:trade_no AND status IN (0,4)', [':trade_no'=>$order['trade_no']]);
+            if($statusStmt !== false && $statusStmt->rowCount() === 1){
+                invalidateListReadCache('payment', $order['uid']);
 
                 $data = ['endtime'=>'NOW()', 'date'=>'CURDATE()'];
                 if(!empty($api_trade_no)) $data['api_trade_no'] = $api_trade_no;
                 if(!empty($buyer)) $data['buyer'] = $buyer;
                 if($order['settle']>0) $data['settle'] = $order['settle'];
                 $DB->update('order', $data, ['trade_no'=>$order['trade_no']]);
+                invalidateListReadCache('payment', $order['uid']);
                 $order['api_trade_no'] = $api_trade_no;
 
-                processOrder($order, $isnotify);
+                // 同步返回先到达时，商户通知失败也必须进入重试队列。
+                processOrder($order, true);
             }
         }elseif(empty($order['api_trade_no']) && !empty($api_trade_no)){
             $data = ['api_trade_no'=>$api_trade_no];
             if(!empty($buyer)) $data['buyer'] = $buyer;
             $DB->update('order', $data, ['trade_no'=>$order['trade_no']]);
+            invalidateListReadCache('payment', $order['uid']);
         }elseif(empty($order['buyer']) && !empty($buyer)){
             $data['buyer'] = $buyer;
             $DB->update('order', $data, ['trade_no'=>$order['trade_no']]);
+            invalidateListReadCache('payment', $order['uid']);
+        }
+        // A previous callback may have committed the paid order status before a
+        // transient registration write failed. The completion ledger makes this
+        // retry safe and prevents duplicate accounts or duplicate income.
+        if((int)$order['tid'] === 1 && (int)$order['status'] === 1 && function_exists('completePaidRegistration')){
+            completePaidRegistration($order);
         }
         if($isnotify && $order['settle']>0){
             $DB->update('order', ['settle'=>$order['settle']], ['trade_no'=>$order['trade_no']]);
@@ -239,6 +298,7 @@ class Payment {
         if(!empty($buyer)) $data['buyer'] = $buyer;
         if($status) $data['status'] = $status;
         $DB->update('order', $data, ['trade_no'=>$trade_no]);
+        invalidateListReadCache('payment');
     }
 
     // 更新订单扩展信息

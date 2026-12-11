@@ -53,6 +53,10 @@ if($mod=='site'){
 	  <div class="col-sm-10"><input type="text" name="apiurl" value="<?php echo $conf['apiurl']; ?>" class="form-control" placeholder="留空则与本站网址一致"/><font color="green">用户中心显示的支付对接地址，留空则与本站网址一致</font></div>
 	</div><br/>
 	<div class="form-group">
+	  <label class="col-sm-2 control-label">支付页面网址</label>
+	  <div class="col-sm-10"><input type="text" name="payurl" value="<?php echo isset($conf['payurl'])?$conf['payurl']:''; ?>" class="form-control" placeholder="留空则与本站网址一致"/><font color="green">商户通过独立API域名下单时，收银台和支付跳转固定使用此网址；必须以/结尾</font></div>
+	</div><br/>
+	<div class="form-group">
 	  <label class="col-sm-2 control-label">联系邮箱</label>
 	  <div class="col-sm-10"><input type="text" name="email" value="<?php echo $conf['email']; ?>" class="form-control"/></div>
 	</div><br/>
@@ -423,6 +427,50 @@ $(document).ready(function(){
 	<div class="form-group">
 	  <label class="col-sm-3 control-label">支付宝手机网站支付前快捷登录</label>
 	  <div class="col-sm-9"><select class="form-control" name="alipay_wappaylogin" default="<?php echo $conf['alipay_wappaylogin']?>"><option value="0">关闭</option><option value="1">开启</option></select><font color="green">开启后，可在支付前获取用户支付宝userid，用于黑名单屏蔽</font></div>
+	</div><br/>
+	<div class="form-group">
+	  <label class="col-sm-3 control-label">支付宝手机网站支付使用二维码中转</label>
+	  <div class="col-sm-9"><select class="form-control" name="alipay_wap_qrcode" default="<?php echo isset($conf['alipay_wap_qrcode'])?$conf['alipay_wap_qrcode']:0?>"><option value="0">关闭</option><option value="1">开启</option></select><font color="green">关闭后，手机浏览器发起支付宝手机网站支付时直接进入支付宝原生H5流程；开启后才先显示二维码中转页</font></div>
+	</div><br/>
+	<div class="form-group">
+	  <label class="col-sm-3 control-label">支付宝H5跳转模式</label>
+	  <div class="col-sm-9"><select class="form-control" name="alipay_h5_redirect_mode" default="<?php echo isset($conf['alipay_h5_redirect_mode'])?$conf['alipay_h5_redirect_mode']:0?>"><option value="0">传统POST表单</option><option value="1">GET+303服务器跳转</option></select><font color="green">GET+303可避免部分内置浏览器阻止自动跨域POST；如出现兼容问题可立即切回传统POST</font></div>
+	</div><br/>
+	<div class="form-group">
+	  <label class="col-sm-3 control-label">开启交易投诉处理</label>
+	  <div class="col-sm-9"><select class="form-control" name="complain_open" default="<?php echo isset($conf['complain_open'])?$conf['complain_open']:0?>"><option value="0">关闭</option><option value="1">开启</option></select><font color="green">控制平台投诉拉取与处理能力；商户端入口由下方“商户投诉只读中心”独立控制</font></div>
+	</div><br/>
+	<div class="form-group">
+	  <label class="col-sm-3 control-label">商户投诉只读中心</label>
+	  <div class="col-sm-9"><select class="form-control" name="merchant_complain_view_enabled" default="<?php echo isset($conf['merchant_complain_view_enabled'])?$conf['merchant_complain_view_enabled']:0?>"><option value="0">关闭</option><option value="1">开启</option></select><font color="green">独立控制商户端入口；商户只能查看自己的本地投诉与关联订单，不能退款、回复或改变投诉状态</font></div>
+	</div><br/>
+	<div class="form-group">
+	  <label class="col-sm-3 control-label">交易投诉记录范围</label>
+	  <div class="col-sm-9"><select class="form-control" name="complain_range" default="<?php echo isset($conf['complain_range'])?$conf['complain_range']:0?>"><option value="0">只保存本站订单投诉</option><option value="1">保存通道全部投诉</option></select><font color="green">建议保持“只保存本站订单投诉”，避免混入同一通道下其他业务订单</font></div>
+	</div><br/>
+	<div class="form-group">
+	  <label class="col-sm-3 control-label">投诉自动冻结订单</label>
+	  <div class="col-sm-9"><select class="form-control" name="complain_freeze_order" default="<?php echo isset($conf['complain_freeze_order'])?$conf['complain_freeze_order']:0?>"><option value="0">关闭</option><option value="1">开启</option></select><font color="green">开启后，未处理投诉会冻结关联订单，投诉完成后尝试解冻</font></div>
+	</div><br/>
+	<div class="form-group">
+	  <label class="col-sm-3 control-label">投诉自动拉黑支付账号</label>
+	  <div class="col-sm-9"><select class="form-control" name="complain_auto_black" default="<?php echo isset($conf['complain_auto_black'])?$conf['complain_auto_black']:0?>"><option value="0">关闭</option><option value="1">开启</option></select></div>
+	</div><br/>
+	<div class="form-group">
+	  <label class="col-sm-3 control-label">投诉自动回复</label>
+	  <div class="col-sm-9"><select class="form-control" name="complain_auto_reply" default="<?php echo isset($conf['complain_auto_reply'])?$conf['complain_auto_reply']:0?>"><option value="0">关闭</option><option value="1">开启</option></select></div>
+	</div><br/>
+	<div class="form-group">
+	  <label class="col-sm-3 control-label">投诉自动回复内容</label>
+	  <div class="col-sm-9"><textarea name="complain_auto_reply_con" class="form-control" rows="3" placeholder="自动回复开启后使用"><?php echo isset($conf['complain_auto_reply_con'])?$conf['complain_auto_reply_con']:''; ?></textarea></div>
+	</div><br/>
+	<div class="form-group">
+	  <label class="col-sm-3 control-label">投诉自动退款</label>
+	  <div class="col-sm-9"><select class="form-control" name="complain_auto_refund" default="<?php echo isset($conf['complain_auto_refund'])?$conf['complain_auto_refund']:0?>"><option value="0">关闭</option><option value="1">开启</option></select><font color="green">高风险功能，建议确认业务规则后再开启</font></div>
+	</div><br/>
+	<div class="form-group">
+	  <label class="col-sm-3 control-label">投诉自动退款金额上限</label>
+	  <div class="col-sm-9"><input type="text" name="complain_auto_refund_money" value="<?php echo isset($conf['complain_auto_refund_money'])?$conf['complain_auto_refund_money']:''; ?>" class="form-control" placeholder="留空不限制"/></div>
 	</div><br/>
 	<div class="form-group">
 	  <label class="col-sm-3 control-label">开启商户后台自助退款</label>

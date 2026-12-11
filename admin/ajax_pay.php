@@ -49,7 +49,7 @@ case 'setPayType':
 	if(!$row)
 		exit('{"code":-1,"msg":"当前支付方式不存在！"}');
 	$sql = "UPDATE pre_type SET status='$status' WHERE id='$id'";
-	if($DB->exec($sql))exit('{"code":0,"msg":"修改支付方式成功！"}');
+	if($DB->exec($sql)){ invalidateListReadCache('types'); exit('{"code":0,"msg":"修改支付方式成功！"}'); }
 	else exit('{"code":-1,"msg":"修改支付方式失败['.$DB->error().']"}');
 break;
 case 'delPayType':
@@ -61,7 +61,7 @@ case 'delPayType':
 	if($row)
 		exit('{"code":-1,"msg":"删除失败，存在使用该支付方式的支付通道"}');
 	$sql = "DELETE FROM pre_type WHERE id='$id'";
-	if($DB->exec($sql))exit('{"code":0,"msg":"删除支付方式成功！"}');
+	if($DB->exec($sql)){ invalidateListReadCache('types'); exit('{"code":0,"msg":"删除支付方式成功！"}'); }
 	else exit('{"code":-1,"msg":"删除支付方式失败['.$DB->error().']"}');
 break;
 case 'savePayType':
@@ -76,7 +76,7 @@ case 'savePayType':
 		if($row)
 			exit('{"code":-1,"msg":"同一个调用值+支持设备不能重复"}');
 		$data = ['name'=>$name, 'showname'=>$showname, 'device'=>$device, 'status'=>1];
-		if($DB->insert('type', $data))exit('{"code":0,"msg":"新增支付方式成功！"}');
+		if($DB->insert('type', $data)){ invalidateListReadCache('types'); exit('{"code":0,"msg":"新增支付方式成功！"}'); }
 		else exit('{"code":-1,"msg":"新增支付方式失败['.$DB->error().']"}');
 	}else{
 		$id=intval($_POST['id']);
@@ -90,7 +90,7 @@ case 'savePayType':
 		if($row)
 			exit('{"code":-1,"msg":"同一个调用值+支持设备不能重复"}');
 		$data = ['name'=>$name, 'showname'=>$showname, 'device'=>$device];
-		if($DB->update('type', $data, ['id'=>$id])!==false)exit('{"code":0,"msg":"修改支付方式成功！"}');
+		if($DB->update('type', $data, ['id'=>$id])!==false){ invalidateListReadCache('types'); exit('{"code":0,"msg":"修改支付方式成功！"}'); }
 		else exit('{"code":-1,"msg":"修改支付方式失败['.$DB->error().']"}');
 	}
 break;
@@ -397,67 +397,121 @@ case 'delRoll':
 	else exit('{"code":-1,"msg":"删除轮询组失败['.$DB->error().']"}');
 break;
 case 'saveRoll':
-	if($_POST['action'] == 'add'){
-		$name=trim($_POST['name']);
-		$type=intval($_POST['type']);
-		$kind=intval($_POST['kind']);
-		$row=$DB->getRow("select * from pre_roll where name='$name' limit 1");
-		if($row)
-			exit('{"code":-1,"msg":"轮询组名称重复"}');
-		$sql = "INSERT INTO pre_roll (name, type, kind) VALUES ('{$name}', {$type}, {$kind})";
-		if($DB->exec($sql))exit('{"code":0,"msg":"新增轮询组成功！"}');
-		else exit('{"code":-1,"msg":"新增轮询组失败['.$DB->error().']"}');
-	}else{
-		$id=intval($_POST['id']);
-		$name=trim($_POST['name']);
-		$type=intval($_POST['type']);
-		$kind=intval($_POST['kind']);
-		$row=$DB->getRow("select * from pre_roll where name='$name' and id<>$id limit 1");
-		if($row)
-			exit('{"code":-1,"msg":"轮询组名称重复"}');
-		$sql = "UPDATE pre_roll SET name='{$name}',type='{$type}',kind='{$kind}' WHERE id='$id'";
-		if($DB->exec($sql)!==false)exit('{"code":0,"msg":"修改轮询组成功！"}');
-		else exit('{"code":-1,"msg":"修改轮询组失败['.$DB->error().']"}');
+	$action = isset($_POST['action']) ? $_POST['action'] : '';
+	$name = isset($_POST['name']) && is_string($_POST['name']) ? trim($_POST['name']) : '';
+	$type = isset($_POST['type']) ? filter_var($_POST['type'], FILTER_VALIDATE_INT, ['options'=>['min_range'=>1]]) : false;
+	$kind = isset($_POST['kind']) ? filter_var($_POST['kind'], FILTER_VALIDATE_INT, ['options'=>['min_range'=>0, 'max_range'=>2]]) : false;
+	if($name === '' || $type === false || $kind === false || !in_array($action, ['add','edit'], true))
+		exit(json_encode(['code'=>-1,'msg'=>'轮询组参数错误'], JSON_UNESCAPED_UNICODE));
+	if(!$DB->getColumn('SELECT id FROM pre_type WHERE id=:type LIMIT 1', [':type'=>$type]))
+		exit(json_encode(['code'=>-1,'msg'=>'支付方式不存在'], JSON_UNESCAPED_UNICODE));
+	$id = $action === 'edit' && isset($_POST['id']) ? filter_var($_POST['id'], FILTER_VALIDATE_INT, ['options'=>['min_range'=>1]]) : 0;
+	if($action === 'edit' && $id === false) exit(json_encode(['code'=>-1,'msg'=>'轮询组参数错误'], JSON_UNESCAPED_UNICODE));
+	if($DB->getRow('SELECT id FROM pre_roll WHERE name=:name AND id<>:id LIMIT 1', [':name'=>$name, ':id'=>$id]))
+		exit(json_encode(['code'=>-1,'msg'=>'轮询组名称重复'], JSON_UNESCAPED_UNICODE));
+	if($action === 'add'){
+		$ok = $DB->exec('INSERT INTO pre_roll (name,type,kind) VALUES (:name,:type,:kind)', [':name'=>$name, ':type'=>$type, ':kind'=>$kind]);
+		exit(json_encode(['code'=>$ok === false ? -1 : 0, 'msg'=>$ok === false ? '新增轮询组失败' : '新增轮询组成功'], JSON_UNESCAPED_UNICODE));
 	}
+	$row = $DB->getRow('SELECT * FROM pre_roll WHERE id=:id LIMIT 1', [':id'=>$id]);
+	if(!$row) exit(json_encode(['code'=>-1,'msg'=>'当前轮询组不存在'], JSON_UNESCAPED_UNICODE));
+	if(!isset($_POST['originalKind'], $_POST['originalInfo'], $_POST['originalName'], $_POST['originalType']) || (string)$row['kind'] !== (string)$_POST['originalKind'] || (string)$row['info'] !== (string)$_POST['originalInfo'] || (string)$row['name'] !== (string)$_POST['originalName'] || (string)$row['type'] !== (string)$_POST['originalType'])
+		exit(json_encode(['code'=>-1,'msg'=>'轮询组已变化，请刷新后重试'], JSON_UNESCAPED_UNICODE));
+	if($type !== intval($row['type']) && $row['info'] !== '')
+		exit(json_encode(['code'=>-1,'msg'=>'请先清空原通道配置，再更改支付方式'], JSON_UNESCAPED_UNICODE));
+	try {
+		$items = \lib\RollConfig::parse($row['info']);
+	} catch (\InvalidArgumentException $e) {
+		exit(json_encode(['code'=>-1,'msg'=>'原轮询规则无效，请先检查配置'], JSON_UNESCAPED_UNICODE));
+	}
+	if($kind === 1 && $items && !\lib\RollConfig::hasPositiveWeight($items))
+		exit(json_encode(['code'=>-1,'msg'=>'加权模式至少需要一个正权重通道'], JSON_UNESCAPED_UNICODE));
+	// Editing the group metadata must never normalize the legacy info bytes.
+	$info = (string)$row['info'];
+	$resetIndex = $kind === 0 && $kind !== intval($row['kind']);
+	if($name === $row['name'] && $type === intval($row['type']) && $kind === intval($row['kind']))
+		exit(json_encode(['code'=>0,'msg'=>'轮询组配置未变化'], JSON_UNESCAPED_UNICODE));
+	$sql = 'UPDATE pre_roll SET name=:name,type=:type,kind=:kind';
+	$params = [':name'=>$name, ':type'=>$type, ':kind'=>$kind, ':id'=>$id, ':oldkind'=>$row['kind'], ':oldinfo'=>$row['info'], ':oldname'=>$row['name'], ':oldtype'=>$row['type']];
+	if($resetIndex){
+		$sql .= ',`index`=0';
+	}
+	$sql .= ' WHERE id=:id AND kind=:oldkind AND info=:oldinfo AND name=:oldname AND type=:oldtype';
+	$stmt = $DB->query($sql, $params);
+	if($stmt === false) exit(json_encode(['code'=>-1,'msg'=>'修改轮询组失败'], JSON_UNESCAPED_UNICODE));
+	$changed = $stmt->rowCount() === 1;
+	exit(json_encode(['code'=>$changed ? 0 : -1,'msg'=>$changed ? '修改轮询组成功' : '轮询组已变化，请刷新后重试'], JSON_UNESCAPED_UNICODE));
 break;
 case 'rollInfo':
 	$id=intval($_GET['id']);
-	$row=$DB->getRow("select * from pre_roll where id='$id' limit 1");
+	$row=$DB->getRow('SELECT * FROM pre_roll WHERE id=:id LIMIT 1', [':id'=>$id]);
 	if(!$row)
 		exit('{"code":-1,"msg":"当前轮询组不存在！"}');
-	$list=$DB->getAll("select id,name from pre_channel where type='{$row['type']}' and status=1 ORDER BY id ASC");
-	if(!$list)exit('{"code":-1,"msg":"没有找到支持该支付方式的通道"}');
-	if(!empty($row['info'])){
-		$arr = explode(',',$row['info']);
+	$readOnly = false;
+	$warnings = [];
+	try {
+		$info = \lib\RollConfig::parse($row['info']);
+	} catch (\InvalidArgumentException $e) {
 		$info = [];
-		foreach($arr as $item){
-			$a = explode(':',$item);
-			$info[] = ['channel'=>$a[0], 'weight'=>$a[1]?$a[1]:1];
-		}
-	}else{
-		$info = null;
+		$readOnly = true;
+		$warnings[] = '已保存的轮询规则格式异常，本页仅允许查看和关闭，请先修复原始配置。';
 	}
-	$result=array("code"=>0,"msg"=>"succ","channels"=>$list,"info"=>$info);
+	$list=$DB->getAll('SELECT id,name,status FROM pre_channel WHERE type=:type ORDER BY id ASC', [':type'=>$row['type']]);
+	$list = $list ?: [];
+	$known = [];
+	foreach($list as &$channelrow){
+		$channelrow['id'] = (string)$channelrow['id'];
+		$channelrow['status'] = (int)$channelrow['status'];
+		$known[$channelrow['id']] = $channelrow;
+		if(!$channelrow['status']) $channelrow['name'] .= '（已停用）';
+	}
+	unset($channelrow);
+	foreach($info as $item){
+		$channelKey = (string)$item['channel'];
+		if(!isset($known[$channelKey])){
+			$list[] = ['id'=>$channelKey,'name'=>$channelKey.'（已删除，请移除）','missing'=>1,'status'=>0];
+			$warnings[] = '通道 '.$channelKey.' 已删除；如需修改配置，请先显式移除该行。';
+		}elseif(!$known[$channelKey]['status']){
+			$warnings[] = '通道 '.$channelKey.' 已停用，运行时不会被选中。';
+		}
+		if((int)$item['weight'] === 0) $warnings[] = '通道 '.$channelKey.' 保留历史 0 权重，加权模式下不会被选中。';
+	}
+	if(!$list && !$readOnly)exit(json_encode(['code'=>-1,'msg'=>'没有找到支持该支付方式的通道'], JSON_UNESCAPED_UNICODE));
+	$result=array('code'=>0,'msg'=>'succ','id'=>intval($row['id']),'name'=>(string)$row['name'],'channels'=>$list,'info'=>\lib\RollConfig::forClient($info),'kind'=>intval($row['kind']),'type'=>intval($row['type']),'originalInfo'=>$row['info'],'readOnly'=>$readOnly,'warnings'=>array_values(array_unique($warnings)));
 	exit(json_encode($result));
 break;
 case 'saveRollInfo':
 	$id=intval($_GET['id']);
-	$row=$DB->getRow("select * from pre_roll where id='$id' limit 1");
+	$row=$DB->getRow('SELECT * FROM pre_roll WHERE id=:id LIMIT 1', [':id'=>$id]);
 	if(!$row)
 		exit('{"code":-1,"msg":"当前轮询组不存在！"}');
-	$list=$_POST['list'];
-	if(empty($list))
-		exit('{"code":-1,"msg":"通道配置不能为空！"}');
-	$info = '';
-	foreach($list as $a){
-		$info .= $row['kind']==1 ? $a['channel'].':'.$a['weight'].',' : $a['channel'].',';
+	if(!isset($_POST['originalKind'], $_POST['originalInfo'], $_POST['originalType']) || (string)$row['kind'] !== (string)$_POST['originalKind'] || (string)$row['info'] !== (string)$_POST['originalInfo'] || (string)$row['type'] !== (string)$_POST['originalType'])
+		exit(json_encode(['code'=>-1,'msg'=>'轮询组已变化，请刷新后重试'], JSON_UNESCAPED_UNICODE));
+	try {
+		$storedItems = \lib\RollConfig::parse($row['info']);
+		$items = \lib\RollConfig::fromInput(isset($_POST['list']) ? $_POST['list'] : null, $storedItems);
+	} catch (\InvalidArgumentException $e) {
+		exit(json_encode(['code'=>-1,'msg'=>$e->getMessage()], JSON_UNESCAPED_UNICODE));
 	}
-	$info = trim($info,',');
-	if(empty($info))
-		exit('{"code":-1,"msg":"通道配置不能为空！"}');
-	$sql = "UPDATE pre_roll SET info='{$info}' WHERE id='$id'";
-	if($DB->exec($sql)!==false)exit('{"code":0,"msg":"修改轮询组成功！"}');
-	else exit('{"code":-1,"msg":"修改轮询组失败['.$DB->error().']"}');
+	if(\lib\RollConfig::equivalent($items, $storedItems))
+		exit(json_encode(['code'=>0,'msg'=>'轮询组配置未变化','info'=>\lib\RollConfig::forClient($storedItems)], JSON_UNESCAPED_UNICODE));
+	if(intval($row['kind']) === 1 && !\lib\RollConfig::hasPositiveWeight($items))
+		exit(json_encode(['code'=>-1,'msg'=>'加权模式至少需要一个正权重通道'], JSON_UNESCAPED_UNICODE));
+	$ids = implode(',', array_column($items, 'channel'));
+	$channels = $DB->getAll("SELECT id,type FROM pre_channel WHERE id IN ($ids)");
+	if(!is_array($channels) || count($channels) !== count($items))
+		exit(json_encode(['code'=>-1,'msg'=>'通道已删除或不可用，请刷新后重试'], JSON_UNESCAPED_UNICODE));
+	foreach($channels as $channelrow){
+		if(intval($channelrow['type']) !== intval($row['type']))
+			exit(json_encode(['code'=>-1,'msg'=>'轮询组包含不同支付方式的通道'], JSON_UNESCAPED_UNICODE));
+	}
+	$info = \lib\RollConfig::serialize($items);
+	$channelsChanged = !\lib\RollConfig::sameChannels($items, $storedItems);
+	$sql = 'UPDATE pre_roll SET info=:info'.($channelsChanged ? ',`index`=0' : '').' WHERE id=:id AND kind=:kind AND info=:oldinfo AND type=:type';
+	$stmt = $DB->query($sql, [':info'=>$info, ':id'=>$id, ':kind'=>$row['kind'], ':oldinfo'=>$row['info'], ':type'=>$row['type']]);
+	if($stmt === false) exit(json_encode(['code'=>-1,'msg'=>'修改轮询组失败'], JSON_UNESCAPED_UNICODE));
+	$changed = $stmt->rowCount() === 1;
+	exit(json_encode(['code'=>$changed ? 0 : -1,'msg'=>$changed ? '修改轮询组成功' : '轮询组已变化，请刷新后重试','info'=>$changed ? \lib\RollConfig::forClient($items) : null], JSON_UNESCAPED_UNICODE));
 break;
 
 case 'getChannelMoney': //统计支付通道金额
@@ -523,10 +577,11 @@ case 'testpay':
 	if($money<=0 || !is_numeric($money) || !preg_match('/^[0-9.]+$/', $money))exit('{"code":-1,"msg":"金额不合法"}');
 	if($conf['pay_maxmoney']>0 && $money>$conf['pay_maxmoney'])exit('{"code":-1,"msg":"最大支付金额是'.$conf['pay_maxmoney'].'元"}');
 	if($conf['pay_minmoney']>0 && $money<$conf['pay_minmoney'])exit('{"code":-1,"msg":"最小支付金额是'.$conf['pay_minmoney'].'元"}');
-	$trade_no=date("YmdHis").rand(11111,99999);
+	$trade_no=generate_trade_no();
 	$return_url=$siteurl.'user/test.php?ok=1&trade_no='.$trade_no;
 	$domain=getdomain($return_url);
 	if(!$DB->exec("INSERT INTO `pre_order` (`trade_no`,`out_trade_no`,`uid`,`tid`,`addtime`,`name`,`money`,`type`,`channel`,`subchannel`,`realmoney`,`getmoney`,`notify_url`,`return_url`,`domain`,`ip`,`status`) VALUES (:trade_no, :out_trade_no, :uid, 3, NOW(), :name, :money, :type, :channel, :subchannel, :realmoney, :getmoney, :notify_url, :return_url, :domain, :clientip, 0)", [':trade_no'=>$trade_no, ':out_trade_no'=>$trade_no, ':uid'=>$conf['test_pay_uid'], ':name'=>$name, ':money'=>$money, ':type'=>$row['type'], ':channel'=>$channel, ':subchannel'=>$subchannel, ':realmoney'=>$money, ':getmoney'=>$money, ':notify_url'=>$return_url, ':return_url'=>$return_url, ':domain'=>$domain, ':clientip'=>$clientip]))exit('{"code":-1,"msg":"创建订单失败，请返回重试！"}');
+	invalidateListReadCache('payment', $conf['test_pay_uid']);
 	$result = ['code'=>0, 'msg'=>'succ', 'url'=>'./testsubmit.php?trade_no='.$trade_no];
 	exit(json_encode($result));
 break;

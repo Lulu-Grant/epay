@@ -41,6 +41,126 @@ class alipay_plugin
 		'bindwxa' => false, //是否支持绑定微信小程序
 	];
 
+	private static function isH5RedirectEnabled(){
+		global $conf;
+		return isset($conf['alipay_h5_redirect_mode']) && intval($conf['alipay_h5_redirect_mode']) === 1;
+	}
+
+	private static function isValidH5GatewayUrl($url){
+		if(!is_string($url) || $url === '' || strlen($url) > 7000 || preg_match('/[\r\n]/', $url)){
+			return false;
+		}
+		$parts = parse_url($url);
+		if($parts === false || !isset($parts['scheme'], $parts['host'], $parts['path'], $parts['query'])){
+			return false;
+		}
+		if(strtolower($parts['scheme']) !== 'https' || strtolower($parts['host']) !== 'openapi.alipay.com' || $parts['path'] !== '/gateway.do'){
+			return false;
+		}
+		if(isset($parts['user']) || isset($parts['pass']) || isset($parts['fragment']) || (isset($parts['port']) && intval($parts['port']) !== 443)){
+			return false;
+		}
+		parse_str($parts['query'], $query);
+		return isset($query['method'], $query['sign_type'], $query['sign'], $query['biz_content'])
+			&& $query['method'] === 'alipay.trade.wap.pay'
+			&& $query['sign_type'] === 'RSA2'
+			&& $query['sign'] !== ''
+			&& $query['biz_content'] !== '';
+	}
+
+	private static function addManualSubmitFallback($html){
+		$script = "<script>document.forms['alipaysubmit'].submit();</script>";
+		if(!is_string($html) || strpos($html, $script) === false){
+			return $html;
+		}
+		$fallback = '<style>#alipay-manual-submit{position:fixed;z-index:10;left:50%;top:calc(50% + 58px);transform:translateX(-50%);min-width:160px;height:42px;padding:0 18px;border:0;border-radius:4px;background:#1677ff;color:#fff;font:16px/42px "Helvetica Neue",Helvetica,Arial,sans-serif;cursor:pointer}</style><button id="alipay-manual-submit" type="submit" form="alipaysubmit">继续支付</button>';
+		return str_replace($script, $fallback.$script, $html);
+	}
+
+	private static function notifyContext($stage){
+		global $channel;
+		$context = ['stage'=>$stage, 'app_id_matches'=>isset($_POST['app_id'], $channel['appid']) && is_string($_POST['app_id']) && (string)$_POST['app_id'] === (string)$channel['appid']];
+		foreach(['app_id', 'sign_type', 'charset', 'notify_type', 'trade_status', 'total_amount', 'seller_id'] as $field){
+			$context[$field] = isset($_POST[$field]) && is_scalar($_POST[$field]) ? $_POST[$field] : null;
+		}
+		return $context;
+	}
+
+	private static function notifyFailure($reason, $stage='verify'){
+		global $channel;
+		logPaymentCallbackEvent('alipay_notify_rejected', defined('TRADE_NO') ? TRADE_NO : null, isset($channel['id']) ? $channel['id'] : null, $reason, self::notifyContext($stage));
+		return ['type'=>'html','data'=>'fail'];
+	}
+
+	protected static function notifyServices($selected){
+		global $channel, $order;
+		$original = $channel;
+		try{
+			$channel = $selected;
+			$alipay_config = require(PAY_ROOT.'inc/config.php');
+			// TradeService::check combines verification and querying; keep the stages separate.
+			return [new \Alipay\AlipayService($alipay_config), new \Alipay\AlipayTradeService($alipay_config)];
+		}finally{
+			$channel = $original;
+		}
+	}
+
+	private static function findNotifyChannel($appid){
+		global $DB, $order;
+		if(!is_string($appid) || !preg_match('/^[0-9]{16,32}$/', $appid))return null;
+		$rows = $DB->getAll("SELECT id FROM pre_channel WHERE plugin='alipay' AND status=1 AND type=:type AND JSON_UNQUOTE(JSON_EXTRACT(IF(JSON_VALID(config), config, '{}'), '$.appid'))=:appid LIMIT 2", [':type'=>$order['type'], ':appid'=>$appid]);
+		// An app shared by multiple channels is ambiguous: do not guess fees or ownership.
+		if(!$rows || count($rows) !== 1)return null;
+		$selected = \lib\Channel::get($rows[0]['id']);
+		if(!$selected || $selected['plugin'] !== 'alipay' || (string)$selected['appid'] !== $appid)return null;
+		if(isset($selected['apptype']) && is_string($selected['apptype']))$selected['apptype'] = explode(',', $selected['apptype']);
+		return $selected;
+	}
+
+	private static function repairNotifyChannel($selected){
+		global $DB, $order, $channel;
+		$previous = $order['channel'];
+		$stmt = $DB->query('UPDATE pre_order SET channel=:actual, subchannel=0 WHERE trade_no=:trade_no AND channel=:previous AND subchannel=:subchannel AND realmoney=:realmoney AND status IN (0,4)', [
+			':actual'=>$selected['id'], ':trade_no'=>$order['trade_no'], ':previous'=>$previous,
+			':subchannel'=>$order['subchannel'], ':realmoney'=>$order['realmoney'],
+		]);
+		if($stmt === false)return false;
+		if($stmt->rowCount() !== 1){
+			$stored = $DB->getRow('SELECT * FROM pre_order WHERE trade_no=:trade_no LIMIT 1', [':trade_no'=>$order['trade_no']]);
+			if(!$stored || $stored['channel'] != $selected['id'] || $stored['subchannel'] != 0
+				|| !in_array((int)$stored['status'], [0,1,4], true)
+				|| paymentAmountToCents($stored['realmoney']) !== paymentAmountToCents($order['realmoney'])
+				|| (!empty($stored['api_trade_no']) && $stored['api_trade_no'] !== $_POST['trade_no']))return false;
+			$order = array_merge($order, $stored);
+		}else{
+			$context = self::notifyContext('query');
+			$context['previous_channel'] = $previous;
+			$context['actual_channel'] = $selected['id'];
+			logPaymentCallbackEvent('alipay_notify_channel_repaired', TRADE_NO, $selected['id'], 'verified receiving channel', $context);
+			$order['channel'] = $selected['id'];
+			$order['subchannel'] = 0;
+			invalidateListReadCache('payment', $order['uid']);
+		}
+		$channel = $selected;
+		return true;
+	}
+
+	private static function createWapResult($alipay_config, $bizContent){
+		$redirect = self::isH5RedirectEnabled();
+		if($redirect){
+			$alipay_config['pageMethod'] = '1';
+		}
+		$aop = new \Alipay\AlipayTradeService($alipay_config);
+		$result = $aop->wapPay($bizContent);
+		if($redirect){
+			if(!self::isValidH5GatewayUrl($result)){
+				throw new Exception('支付宝网关跳转地址校验失败');
+			}
+			return ['type'=>'redirect', 'url'=>$result];
+		}
+		return ['type'=>'html', 'data'=>self::addManualSubmitFallback($result)];
+	}
+
 	static public function submit(){
 		global $siteurl, $channel, $order, $ordername, $sitename, $submit2, $conf, $clientip;
 
@@ -69,6 +189,10 @@ class alipay_plugin
 		}
 		
 		if($isMobile && in_array('2',$channel['apptype'])){
+			$alipay_wap_qrcode = isset($conf['alipay_wap_qrcode']) && $conf['alipay_wap_qrcode'] == 1;
+			if($alipay_wap_qrcode && !$isAlipay){
+				return ['type'=>'jump','url'=>'/pay/qrcode/'.TRADE_NO.'/'];
+			}
 			if($conf['alipay_wappaylogin']==1){
 				if($isAlipay){
 					return ['type'=>'jump','url'=>'/pay/submitwap/'.TRADE_NO.'/'];
@@ -86,13 +210,10 @@ class alipay_plugin
 			];
 			$bizContent['business_params'] = ['mc_create_trade_ip' => $clientip];
 			try{
-				$aop = new \Alipay\AlipayTradeService($alipay_config);
-				$html = $aop->wapPay($bizContent);
+				return self::createWapResult($alipay_config, $bizContent);
 			}catch(Exception $e){
 				return ['type'=>'error','msg'=>'支付宝下单失败！'.$e->getMessage()];
 			}
-			
-			return ['type'=>'html','data'=>$html];
 		}elseif(in_array('1',$channel['apptype'])){
 			if($conf['alipay_paymode'] == 1 || $isMobile){
 				return ['type'=>'jump','url'=>'/pay/qrcodepc/'.TRADE_NO.'/'];
@@ -248,13 +369,10 @@ class alipay_plugin
 		];
 		$bizContent['business_params'] = ['mc_create_trade_ip' => $clientip];
 		try{
-			$aop = new \Alipay\AlipayTradeService($alipay_config);
-			$html = $aop->wapPay($bizContent);
+			return self::createWapResult($alipay_config, $bizContent);
 		}catch(Exception $e){
 			return ['type'=>'error','msg'=>'支付宝下单失败！'.$e->getMessage()];
 		}
-
-		return ['type'=>'html','data'=>$html];
 	}
 
 	//扫码支付
@@ -543,38 +661,59 @@ class alipay_plugin
 	static public function notify(){
 		global $channel, $order;
 
-		$alipay_config = require(PAY_ROOT.'inc/config.php');
-		$aop = new \Alipay\AlipayTradeService($alipay_config);
-
-		$verify_result = $aop->check($_POST);
-
-		if($verify_result) {//验证成功
-			//商户订单号
-			$out_trade_no = $_POST['out_trade_no'];
-
-			//支付宝交易号
-			$trade_no = $_POST['trade_no'];
-
-			//买家支付宝
-			$buyer_id = $_POST['buyer_id'];
-			if(empty($buyer_id))$buyer_id = $_POST['buyer_open_id'];
-
-			//交易金额
-			$total_amount = $_POST['total_amount'];
-
-			if($_POST['trade_status'] == 'TRADE_FINISHED') {
-				//退款日期超过可退款期限后（如三个月可退款），支付宝系统发送该交易状态通知
+		foreach(['app_id', 'out_trade_no', 'trade_no', 'total_amount', 'trade_status', 'sign'] as $field){
+			if(!isset($_POST[$field]) || !is_string($_POST[$field]) || $_POST[$field] === ''){
+				return self::notifyFailure('missing field '.$field);
 			}
-			else if ($_POST['trade_status'] == 'TRADE_SUCCESS') {
-				if($out_trade_no == TRADE_NO && round($total_amount,2)==round($order['realmoney'],2)){
-					processNotify($order, $trade_no, $buyer_id);
-				}
-			}
-			return ['type'=>'html','data'=>'success'];
 		}
-		else {
-			//验证失败
-			return ['type'=>'html','data'=>'fail'];
+
+		$stage = 'verify';
+		try{
+			$selected = $channel;
+			$verified = false;
+			try{
+				[$verifier, $aop] = static::notifyServices($selected);
+				$verified = $verifier->check($_POST);
+			}catch(\Throwable $e){
+				// A broken original route may still have a valid receiving channel.
+			}
+			$fallback = !$verified || (string)$_POST['app_id'] !== (string)$selected['appid'];
+			if($fallback){
+				$selected = self::findNotifyChannel($_POST['app_id']);
+				if(!$selected)return self::notifyFailure('signature verification failed: receiving channel not uniquely matched');
+				[$verifier, $aop] = static::notifyServices($selected);
+				if(!$verifier->check($_POST))return self::notifyFailure('signature verification failed');
+			}
+
+			if($_POST['out_trade_no'] !== (string)TRADE_NO || $_POST['out_trade_no'] !== (string)$order['trade_no']){
+				return self::notifyFailure('out_trade_no mismatch');
+			}
+			$paid_cents = paymentAmountToCents($_POST['total_amount']);
+			$order_cents = paymentAmountToCents($order['realmoney']);
+			if($paid_cents === false || $order_cents === false || $paid_cents !== $order_cents){
+				return self::notifyFailure('total_amount mismatch');
+			}
+			$stage = 'query';
+			$queried = $aop->query($_POST['trade_no'], $_POST['out_trade_no']);
+			if(!is_array($queried) || ($queried['out_trade_no'] ?? null) !== $_POST['out_trade_no']
+				|| ($queried['trade_no'] ?? null) !== $_POST['trade_no']
+				|| paymentAmountToCents($queried['total_amount'] ?? null) !== $order_cents){
+				return self::notifyFailure('trade query failed: order or amount mismatch', $stage);
+			}
+			$paid_states = ['TRADE_SUCCESS', 'TRADE_FINISHED'];
+			if(!in_array($_POST['trade_status'], $paid_states, true) || !in_array($queried['trade_status'] ?? null, $paid_states, true)){
+				if(!$fallback && $_POST['trade_status'] === 'TRADE_CLOSED' && ($queried['trade_status'] ?? null) === 'TRADE_CLOSED')return ['type'=>'html','data'=>'success'];
+				return self::notifyFailure('trade query failed: non-success trade status', $stage);
+			}
+			if($fallback && !self::repairNotifyChannel($selected))return self::notifyFailure('trade query failed: order route changed', $stage);
+
+			$stage = 'process';
+			$buyer_id = isset($_POST['buyer_id']) ? $_POST['buyer_id'] : null;
+			if(empty($buyer_id) && isset($_POST['buyer_open_id'])) $buyer_id = $_POST['buyer_open_id'];
+			processNotify($order, $_POST['trade_no'], $buyer_id);
+			return ['type'=>'html','data'=>'success'];
+		}catch(\Throwable $e){
+			return self::notifyFailure($stage.' exception: '.get_class($e), $stage);
 		}
 	}
 
@@ -596,8 +735,10 @@ class alipay_plugin
 
 			//交易金额
 			$total_amount = $_GET['total_amount'];
+			$total_cents = paymentAmountToCents($total_amount);
+			$order_cents = paymentAmountToCents($order['realmoney']);
 
-			if($out_trade_no == TRADE_NO && round($total_amount,2)==round($order['realmoney'],2)){
+			if($out_trade_no == TRADE_NO && $total_cents !== false && $order_cents !== false && $total_cents === $order_cents){
 				processReturn($order, $trade_no);
 			}else{
 				return ['type'=>'error','msg'=>'订单信息校验失败'];

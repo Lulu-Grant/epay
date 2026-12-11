@@ -1,0 +1,3 @@
+# Machine-local database and secret overrides
+/config.local.php
+/install/install.lock
