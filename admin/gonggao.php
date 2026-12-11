@@ -8,8 +8,8 @@ include './head.php';
 if($islogin==1){}else exit("<script language='javascript'>window.location.href='./login.php';</script>");
 ?>
 <link href="<?php echo $cdnpublic?>bootstrap-colorpicker/2.5.3/css/bootstrap-colorpicker.min.css" rel="stylesheet"/>
-  <div class="container" style="padding-top:70px;">
-    <div class="col-xs-12 col-sm-10 col-lg-8 center-block" style="float: none;">
+  <div class="container">
+    <div class="col-xs-12 col-sm-10 col-lg-8 center-block">
 <?php
 $my=isset($_GET['my'])?$_GET['my']:null;
 if($my=='edit'){

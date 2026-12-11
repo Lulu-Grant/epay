@@ -13,31 +13,29 @@ if($conf['homepage']>0){
 }
 $money_get = round(100*$conf['invite_rate']/100,2);
 ?>
- <div id="content" class="app-content" role="main">
-    <div class="app-content-body ">
-
-<div class="bg-light lter b-b wrapper-md hidden-print">
-  <h1 class="m-n font-thin h3">邀请返现</h1>
-</div>
-<div class="wrapper-md control">
+ <div id="content" role="main">
+<header class="lp-page-head">
+  <h1>邀请返现</h1>
+</header>
+<div class="container">
 <?php if(isset($msg)){?>
 <div class="alert alert-info">
 	<?php echo $msg?>
 </div>
 <?php }?>
 	<div class="panel panel-default">
-		<div class="panel-heading font-bold">
+		<div class="panel-heading">
 			<i class="fa fa-volume-up"></i>&nbsp;邀请返现介绍
 		</div>
 		<div class="panel-body">
 		<p>● 用户通过下方推广链接注册成为商户后，每支付一笔订单，都会给你订单金额固定比例的分成。（分成金额最多不会超过订单手续费）</p>
-		<p>● 当前邀请返现比例：<span style="font-weight:700;color:#f05050;"><?php echo $conf['invite_rate']?>%</span>，即用户支付100元的订单，你会得到<?php echo $money_get?>元奖励</p>
+		<p>● 当前邀请返现比例：<span class="text-danger"><?php echo $conf['invite_rate']?>%</span>，即用户支付100元的订单，你会得到<?php echo $money_get?>元奖励</p>
 		</div>
 	</div>
 	<div class="row">
 	<div class="col-md-6">
 	<div class="panel panel-default">
-		<div class="panel-heading font-bold">
+		<div class="panel-heading">
 			<i class="fa fa-share-alt"></i>&nbsp;推广链接
 		</div>
 		<div class="panel-body">
@@ -49,10 +47,10 @@ $money_get = round(100*$conf['invite_rate']/100,2);
 		</div>
 	</div>
 	<div class="panel panel-default">
-		<div class="panel-heading font-bold">
+		<div class="panel-heading">
 			<i class="fa fa-area-chart"></i>&nbsp;邀请统计
 		</div>
-		<div class="list-group no-radius alt">
+		<div class="list-group">
 			<a class="list-group-item">
 			<span class="badge bg-primary" id="invite_users">0</span>
 			<i class="fa fa-users fa-fw text-muted"></i> 
@@ -88,7 +86,7 @@ $money_get = round(100*$conf['invite_rate']/100,2);
 	</div>
 </div>
     </div>
-  </div>
+  
 
 <?php include 'foot.php';?>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>

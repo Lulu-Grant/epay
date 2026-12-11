@@ -2,32 +2,12 @@
 if(!defined('IN_CRONLITE'))exit;
 ?>
 	<div class="tab-content">
-		<div class="tab-pane ng-scope active">
-			<div class="row step-line nav nav-pills nav-justified steps verified">
-				<div id="tag1" class="col-sm-12 col-md-6 mt-step-col first fill complete-active">
-					<div class="mt-step-col-cont row bg-primary">
-						<div class="col-xs-3 bg-primary-l">
-							<i class="icon glyphicon glyphicon-edit"></i>
-						</div>
-						<div class="col-xs-9 bg-primary-r">
-							<div class="mt-step-title uppercase font-grey-cascade ">填写认证信息
-							</div>
-						</div>
-					</div>
-				</div>
-				<div id="tag3" class="col-sm-12 col-md-6 mt-step-col last">
-					<div class="mt-step-col-cont row ">
-						<div class="col-xs-3 bg-primary-l">
-							<i class="icon fa fa-check-circle-o"></i>
-						</div>
-						<div class="col-xs-9 bg-primary-r">
-							<div class="mt-step-title uppercase font-grey-cascade ">
-								认证完成</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<div class="line line-dashed b-b line-lg pull-in"></div>
+		<div class="tab-pane active">
+			<ol class="cert-steps">
+				<li id="tag1" class="done"><i class="fa fa-pencil-square-o"></i><span>填写认证信息</span></li>
+				<li id="tag3"><i class="fa fa-check-circle-o"></i><span>认证完成</span></li>
+			</ol>
+			<hr>
 
 <?php if($conf['cert_money']>0){?>
 			<div class="alert alert-info alert-dismissible" role="alert" style="line-height: 26px;">
@@ -41,7 +21,7 @@ if(!defined('IN_CRONLITE'))exit;
 				<div class="form-group">
 					<label class="col-sm-2 control-label">认证方式</label>
 					<div class="col-sm-9">
-					<div class="certification_type">
+					<div class="form-control-static">
 						手机号三要素认证
 					</div>
 					</div>

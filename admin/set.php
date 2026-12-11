@@ -7,8 +7,8 @@ $title='系统设置';
 include './head.php';
 if($islogin==1){}else exit("<script language='javascript'>window.location.href='./login.php';</script>");
 ?>
-  <div class="container" style="padding-top:70px;">
-    <div class="col-xs-12 col-sm-10 col-lg-8 center-block" style="float: none;">
+  <div class="container">
+    <div class="col-xs-12 col-sm-10 col-lg-8 center-block">
 <?php
 $mod=isset($_GET['mod'])?$_GET['mod']:null;
 $mods=['site'=>'网站信息','pay'=>'支付相关','settle'=>'结算规则','transfer'=>'企业付款','oauth'=>'快捷登录','notice'=>'消息提醒','certificate'=>'实名认证','template'=>'首页模板','gonggao'=>'公告与排版','mail'=>'邮箱与短信','upimg'=>'LOGO设置','iptype'=>'IP地址','cron'=>'计划任务','proxy'=>'中转代理','account'=>'修改密码'];
@@ -129,8 +129,8 @@ if($mod=='site'){
 	  <div class="col-sm-10"><select class="form-control" name="close_keylogin" default="<?php echo $conf['close_keylogin']?>"><option value="1">关闭</option><option value="0">开启</option></select></div>
 	</div><br/>
 	<div class="form-group">
-	  <label class="col-sm-2 control-label">用户中心风格</label>
-	  <div class="col-sm-10"><select class="form-control" name="user_style" default="<?php echo $conf['user_style']?>"><option value="0">黑色（1）</option><option value="1">黑色（2）</option><option value="2">棕色（1）</option><option value="3">棕色（2）</option><option value="4">蓝色（1）</option><option value="5">蓝色（2）</option><option value="6">紫色（1）</option><option value="7">紫色（2）</option></select></div>
+	  <label class="col-sm-2 control-label">商户中心强调色</label>
+	  <div class="col-sm-10"><select class="form-control" name="user_style" default="<?php echo intval($conf['user_style']) - intval($conf['user_style']) % 2?>"><option value="0">默认蓝</option><option value="2">琥珀</option><option value="4">青蓝</option><option value="6">紫色</option></select></div>
 	</div><br/>
 	<div class="form-group">
 	  <label class="col-sm-2 control-label">公共静态资源CDN</label>
@@ -270,14 +270,13 @@ $("select[name='homepage']").change(function(){
   </form>
 </div>
 <div class="panel-footer">
-          <span class="glyphicon glyphicon-info-sign"></span> 支付密码用于转账接口以及API退款时使用，默认为123456
+          <span class="fa fa-info-circle"></span> 支付密码用于转账接口以及API退款时使用，默认为123456
         </div>
 </div>
 <?php
 }elseif($mod=='template'){
 	$mblist = \lib\Template::getList();
 ?>
-<style>.mblist{margin-bottom: 20px;} .mblist img{height: 110px;}</style>
 <div class="panel panel-primary">
 <div class="panel-heading"><h3 class="panel-title">首页模板设置</h3></div>
 <div class="panel-body">
@@ -319,7 +318,7 @@ $("select[name='homepage']").change(function(){
   </form>
 </div>
 <div class="panel-footer">
-<span class="glyphicon glyphicon-info-sign"></span>
+<span class="fa fa-info-circle"></span>
 此功能设置用于防止用户伪造IP请求。<br/>
 X_FORWARDED_FOR：之前的获取真实IP方式，极易被伪造IP<br/>
 X_REAL_IP：在网站使用CDN的情况下选择此项，在不使用CDN的情况下也会被伪造<br/>
@@ -574,7 +573,7 @@ $(document).ready(function(){
   </form>
 </div>
 <div class="panel-footer">
-<span class="glyphicon glyphicon-info-sign"></span>
+<span class="fa fa-info-circle"></span>
 开启后在计划任务设置会多出一个url，定时访问该url后才生效。自动关闭的商户会在<a href="./risk.php">风控记录</a>里面显示。
 </div>
 </div>
@@ -832,7 +831,7 @@ $("select[name='settle_transfer']").change(function(){
   </form>
 </div>
 <div class="panel-footer">
-<span class="glyphicon glyphicon-info-sign"></span>
+<span class="fa fa-info-circle"></span>
 <br/><b>支付宝身份验证：</b><a href="https://b.alipay.com/signing/productDetailV2.htm?productId=I1080300001000010588" target="_blank" rel="noreferrer">申请地址</a>，该接口费用1元/人，支持人脸识别，同一个人重复验证不重复收费
 <br/><b>支付宝实名信息验证：</b><a href="https://opendocs.alipay.com/open/repo-00hddl" target="_blank" rel="noreferrer">申请地址</a>，该接口完全免费，授权回调地址填写：<?php echo $siteurl.'user/oauth.php';?>
 <br/><b>阿里云金融级实人认证：</b><a href="https://www.aliyun.com/product/cloudauth" target="_blank" rel="noreferrer">申请地址</a>｜<a href="https://usercenter.console.aliyun.com/#/manage/ak" target="_blank" rel="noreferrer">获取密钥</a>，该接口费用1元/人，支持人脸识别，同一个人重复验证不重复收费。无需签约，只需要阿里云企业认证账号即可开通。
@@ -860,7 +859,7 @@ $("select[name='settle_transfer']").change(function(){
   </form>
 </div>
 <div class="panel-footer">
-<span class="glyphicon glyphicon-info-sign"></span>
+<span class="fa fa-info-circle"></span>
 <br/><b>阿里云OCR文字识别：</b><a href="https://ai.aliyun.com/ocr" target="_blank" rel="noreferrer">开通地址</a>，需开通“个人证照识别”、“企业资质识别”
 </div>
 </div>
@@ -1045,7 +1044,7 @@ $("select[name='login_qq']").change(function(){
   </form>
 </div>
 <div class="panel-footer">
-<span class="glyphicon glyphicon-info-sign"></span>
+<span class="fa fa-info-circle"></span>
 使用普通模式发信时，建议使用QQ邮箱，SMTP服务器smtp.qq.com，端口465，密码不是QQ密码也不是邮箱独立密码，是QQ邮箱设置界面生成的<a href="https://service.mail.qq.com/detail/0/75"  target="_blank" rel="noreferrer">授权码</a>。<br/>阿里云邮件推送：<a href="https://www.aliyun.com/product/directmail" target="_blank" rel="noreferrer">点此进入</a>｜<a href="https://usercenter.console.aliyun.com/#/manage/ak" target="_blank" rel="noreferrer">获取AK/SK</a>
 </div>
 </div>
@@ -1099,7 +1098,7 @@ $("select[name='mail_cloud']").change(function(){
   </form>
 </div>
 <div class="panel-footer">
-<span class="glyphicon glyphicon-info-sign"></span>
+<span class="fa fa-info-circle"></span>
 腾讯云短信接口：<a href="https://console.cloud.tencent.com/sms/smslist" target="_blank" rel="noreferrer">点此进入</a><br/>阿里云短信接口：<a href="https://dysms.console.aliyun.com/dysms.htm" target="_blank" rel="noreferrer">点此进入</a><br/>ThinkAPI短信接口：<a href="https://www.kancloud.cn/topthink-doc/think-api/2203721" target="_blank" rel="noreferrer">点此进入</a>，签名内容处填写签名ID<br/>企信通短信接口：<a href="http://sms.php.gs/" target="_blank" rel="noreferrer">点此进入</a><br/>
 短信宝短信接口：<a href="https://www.smsbao.com/" target="_blank" rel="noreferrer">点此进入</a>，模板ID处写模板内容（不含签名，验证码用{code}代替）
 </div>
@@ -1132,7 +1131,6 @@ if($errmsg2){
 	$errmsg2 = $arr['time'].' - '.$arr['errmsg'];
 }
 ?>
-<style>.wxparam{display: inline;width: 100px; margin: 0 3px;}</style>
 <div class="panel panel-primary">
 <div class="panel-heading"><h3 class="panel-title">微信公众号消息提醒设置</h3></div>
 <div class="panel-body">
@@ -1173,7 +1171,7 @@ if($errmsg2){
   </form>
 </div>
 <div class="panel-footer">
-<span class="glyphicon glyphicon-info-sign"></span>
+<span class="fa fa-info-circle"></span>
 用于消息提醒的公众号，和快捷登录使用的公众号一样，也即必须同时开启微信快捷登录才可以使用该功能。<br/>
 需申请模板消息的模板，不能用订阅消息！模板参数名类似于thingx、character_stringx、amountx等，在微信模板详情页面查看，无相关参数的可留空。如果不知道模板参数名怎么填写的，可先仔细阅读<a href="https://developers.weixin.qq.com/doc/offiaccount/Message_Management/Template_Message_Interface.html#%E5%8F%91%E9%80%81%E6%A8%A1%E6%9D%BF%E6%B6%88%E6%81%AF" target="_blank">发送模板消息接口文档</a>。<br/>
 <b>需要用户在用户中心绑定微信快捷登录，并手动开启才能收到。</b>
@@ -1217,14 +1215,13 @@ if($errmsg2){
   </form>
 </div>
 <div class="panel-footer">
-<span class="glyphicon glyphicon-info-sign"></span>
+<span class="fa fa-info-circle"></span>
 <b>用户接收邮件的开关，除了在这里开启外，需要在用户中心手动开启才能收到。且用户只能选择一种消息接收方式。</b>
 </div>
 </div>
 <?php
 }elseif($mod=='cron'){
 ?>
-<style>.list-group-item{word-break: break-all;}</style>
 <div class="panel panel-primary">
 <div class="panel-heading"><h3 class="panel-title">计划任务设置</h3></div>
 <div class="panel-body">
@@ -1308,7 +1305,7 @@ elseif($mod=='proxy'){
   </form>
 </div>
 <div class="panel-footer">
-<span class="glyphicon glyphicon-info-sign"></span>
+<span class="fa fa-info-circle"></span>
 本功能开启后，在支付成功异步回调的时候，使用中转代理访问商户网站，可解决一些只能国内访问的网站回调问题，也可以防止本站服务器IP泄露。<br/>
 自定义代理可以使用Windows服务器+CCProxy软件搭建<br/>
 </div>

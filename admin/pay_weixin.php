@@ -7,8 +7,8 @@ $title='公众号小程序';
 include './head.php';
 if($islogin==1){}else exit("<script language='javascript'>window.location.href='./login.php';</script>");
 ?>
-  <div class="container" style="padding-top:70px;">
-    <div class="col-md-8 center-block" style="float: none;">
+  <div class="container">
+    <div class="col-md-8 center-block">
 <?php
 function display_type($type){
 	if($type==1)
@@ -21,7 +21,7 @@ $list = $DB->getAll("SELECT * FROM pre_weixin ORDER BY id ASC");
 ?>
 <div class="modal" id="modal-store" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" data-backdrop="static">
 	<div class="modal-dialog">
-		<div class="modal-content animated flipInX">
+		<div class="modal-content">
 			<div class="modal-header">
 				<button type="button" class="close" data-dismiss="modal"><span
 							aria-hidden="true">&times;</span><span
@@ -42,25 +42,25 @@ $list = $DB->getAll("SELECT * FROM pre_weixin ORDER BY id ASC");
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-2 control-label no-padding-right">名称</label>
+						<label class="col-sm-2 control-label">名称</label>
 						<div class="col-sm-10">
 							<input type="text" class="form-control" name="name" id="name" placeholder="仅用于显示，不要重复">
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-2 control-label no-padding-right">APPID</label>
+						<label class="col-sm-2 control-label">APPID</label>
 						<div class="col-sm-10">
 							<input type="text" class="form-control" name="appid" id="appid" placeholder="">
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-2 control-label no-padding-right">APPSECRET</label>
+						<label class="col-sm-2 control-label">APPSECRET</label>
 						<div class="col-sm-10">
 							<input type="text" class="form-control" name="appsecret" id="appsecret" placeholder="">
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-2 control-label no-padding-right text-muted">说明</label>
+						<label class="col-sm-2 control-label text-muted">说明</label>
 						<div class="col-sm-10">
 							<span class="text-muted" id="type0" style="display:none">需要在【微信公众平台->公众号设置->功能设置】设置<font color="red">网页授权域名</font>，如果用于支付，还需要在微信支付【商户平台->产品中心->开发配置】设置<font color="red">JSAPI支付授权目录</font></span>
 							<span class="text-muted" id="type1" style="display:none">需要在【小程序后台->开发->开发设置->服务器域名】设置<font color="red">request合法域名</font>，如果用于支付，还需要在微信支付后台绑定此小程序</span>
@@ -69,7 +69,7 @@ $list = $DB->getAll("SELECT * FROM pre_weixin ORDER BY id ASC");
 				</form>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="btn btn-white" data-dismiss="modal">关闭</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
 				<button type="button" class="btn btn-primary" id="store" onclick="save()">保存</button>
 			</div>
 		</div>

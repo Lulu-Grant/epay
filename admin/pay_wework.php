@@ -7,15 +7,15 @@ $title='企业微信账号列表';
 include './head.php';
 if($islogin==1){}else exit("<script language='javascript'>window.location.href='./login.php';</script>");
 ?>
-  <div class="container" style="padding-top:70px;">
-    <div class="col-md-8 center-block" style="float: none;">
+  <div class="container">
+    <div class="col-md-8 center-block">
 <?php
 
 $list = $DB->getAll("SELECT * FROM pre_wework ORDER BY id ASC");
 ?>
 <div class="modal" id="modal-store" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" data-backdrop="static">
 	<div class="modal-dialog">
-		<div class="modal-content animated flipInX">
+		<div class="modal-content">
 			<div class="modal-header">
 				<button type="button" class="close" data-dismiss="modal"><span
 							aria-hidden="true">&times;</span><span
@@ -27,19 +27,19 @@ $list = $DB->getAll("SELECT * FROM pre_wework ORDER BY id ASC");
 					<input type="hidden" name="action" id="action"/>
 					<input type="hidden" name="id" id="id"/>
 					<div class="form-group">
-						<label class="col-sm-2 control-label no-padding-right">名称</label>
+						<label class="col-sm-2 control-label">名称</label>
 						<div class="col-sm-10">
 							<input type="text" class="form-control" name="name" id="name" placeholder="仅用于显示，不要重复">
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-2 control-label no-padding-right">企业ID</label>
+						<label class="col-sm-2 control-label">企业ID</label>
 						<div class="col-sm-10">
 							<input type="text" class="form-control" name="appid" id="appid" placeholder="">
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-2 control-label no-padding-right">Secret</label>
+						<label class="col-sm-2 control-label">Secret</label>
 						<div class="col-sm-10">
 							<input type="text" class="form-control" name="appsecret" id="appsecret" placeholder="">
 						</div>
@@ -47,7 +47,7 @@ $list = $DB->getAll("SELECT * FROM pre_wework ORDER BY id ASC");
 				</form>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="btn btn-white" data-dismiss="modal">关闭</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
 				<button type="button" class="btn btn-primary" id="store" onclick="save()">保存</button>
 			</div>
 		</div>
@@ -66,14 +66,14 @@ foreach($list as $res)
 {
 	$wxkf_num = $DB->getColumn("SELECT COUNT(*) FROM pre_wxkfaccount WHERE wid='{$res['id']}'");
 	$wxkf_allnum += $wxkf_num;
-echo '<tr><td><b>'.$res['id'].'</b></td><td>'.$res['name'].'</td><td>'.$res['appid'].'</td><td><span style="font-weight:700;color:#f40;">'.$wxkf_num.'</span> [<a href="javascript:refreshnum('.$res['id'].')">刷新</a>]</td><td>'.($res['status']==1?'<a class="btn btn-xs btn-success" onclick="setStatus('.$res['id'].',0)">已开启</a>':'<a class="btn btn-xs btn-warning" onclick="setStatus('.$res['id'].',1)">已关闭</a>').'</td><td><a class="btn btn-xs btn-info" onclick="editframe('.$res['id'].')">编辑</a>&nbsp;<a class="btn btn-xs btn-danger" onclick="delItem('.$res['id'].')">删除</a>&nbsp;<a onclick="testwework('.$res['id'].')" class="btn btn-xs btn-default">测试</a></td></tr>';
+echo '<tr><td><b>'.$res['id'].'</b></td><td>'.$res['name'].'</td><td>'.$res['appid'].'</td><td><span class="text-money">'.$wxkf_num.'</span> [<a href="javascript:refreshnum('.$res['id'].')">刷新</a>]</td><td>'.($res['status']==1?'<a class="btn btn-xs btn-success" onclick="setStatus('.$res['id'].',0)">已开启</a>':'<a class="btn btn-xs btn-warning" onclick="setStatus('.$res['id'].',1)">已关闭</a>').'</td><td><a class="btn btn-xs btn-info" onclick="editframe('.$res['id'].')">编辑</a>&nbsp;<a class="btn btn-xs btn-danger" onclick="delItem('.$res['id'].')">删除</a>&nbsp;<a onclick="testwework('.$res['id'].')" class="btn btn-xs btn-default">测试</a></td></tr>';
 }
 ?>
           </tbody>
         </table>
       </div>
 	  <div class="panel-footer">
-          <span class="glyphicon glyphicon-info-sign"></span> 当前共有<span style="font-weight:700;color:#f40;"><?php echo count($list);?></span>个企业微信，总共<span style="font-weight:700;color:#f40;"><?php echo $wxkf_allnum ?></span>个客服账号<?php if($conf['wework_paymsgmode']==1)echo '，<font color="red">也即单个用户48小时内最多拉起'.$wxkf_allnum.'次微信客服支付</font>';?><br/>如需在企业下添加多个客服账号，需先在开发配置停用API，然后再添加客服账号。
+          <span class="fa fa-info-circle"></span> 当前共有<span class="text-money"><?php echo count($list);?></span>个企业微信，总共<span class="text-money"><?php echo $wxkf_allnum ?></span>个客服账号<?php if($conf['wework_paymsgmode']==1)echo '，<font color="red">也即单个用户48小时内最多拉起'.$wxkf_allnum.'次微信客服支付</font>';?><br/>如需在企业下添加多个客服账号，需先在开发配置停用API，然后再添加客服账号。
         </div>
     </div>
 	</div>

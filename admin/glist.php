@@ -7,11 +7,8 @@ $title='用户组设置';
 include './head.php';
 if($islogin==1){}else exit("<script language='javascript'>window.location.href='./login.php';</script>");
 ?>
-<style>
-.table>tbody>tr>td{vertical-align: middle;}
-</style>
-  <div class="container" style="padding-top:70px;">
-    <div class="col-md-10 center-block" style="float: none;">
+  <div class="container">
+    <div class="col-md-10 center-block">
 <?php
 
 $paytype = [];
@@ -36,7 +33,7 @@ $list = $DB->getAll("SELECT * FROM pre_group ORDER BY gid ASC");
 ?>
 <div class="modal" id="modal-store" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
 	<div class="modal-dialog modal-lg">
-		<div class="modal-content animated flipInX">
+		<div class="modal-content">
 			<div class="modal-header">
 				<button type="button" class="close" data-dismiss="modal"><span
 							aria-hidden="true">&times;</span><span
@@ -50,7 +47,7 @@ $list = $DB->getAll("SELECT * FROM pre_group ORDER BY gid ASC");
 					<div class="row">
 					<div class="col-sm-12 col-md-7">
 					<div class="form-group">
-						<label class="col-sm-2 control-label no-padding-right">显示名称</label>
+						<label class="col-sm-2 control-label">显示名称</label>
 						<div class="col-sm-10">
 							<input type="text" class="form-control" name="name" placeholder="不要与其他用户组名称重复">
 						</div>
@@ -81,7 +78,7 @@ echo '<tr><td><b>'.$value.'</b><input type="hidden" name="info['.$key.'][type]" 
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-2 control-label no-padding-right">用户变量</label>
+						<label class="col-sm-2 control-label">用户变量</label>
 						<div class="col-sm-10">
 							<input type="text" class="form-control" name="settings" placeholder="没有请勿填写，格式：变量名1:显示名1,变量名2:显示名2">
 						</div>
@@ -113,7 +110,7 @@ echo '<tr><td><b>'.$value.'</b><input type="hidden" name="info['.$key.'][type]" 
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-4 control-label no-padding-right">结算手续费</label>
+						<label class="col-sm-4 control-label">结算手续费</label>
 						<div class="col-sm-8">
 						<div class="input-group"><input type="text" name="config[settle_rate]" class="form-control" placeholder="留空则与系统设置一致"/><span class="input-group-addon">%</span></div>
 						</div>
@@ -127,7 +124,7 @@ echo '<tr><td><b>'.$value.'</b><input type="hidden" name="info['.$key.'][type]" 
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-4 control-label no-padding-right">代付手续费</label>
+						<label class="col-sm-4 control-label">代付手续费</label>
 						<div class="col-sm-8">
 						<div class="input-group"><input type="text" name="config[transfer_rate]" class="form-control" placeholder="留空则与系统设置一致"/><span class="input-group-addon">%</span></div>
 						</div>
@@ -141,7 +138,7 @@ echo '<tr><td><b>'.$value.'</b><input type="hidden" name="info['.$key.'][type]" 
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-4 control-label no-padding-right">邀请分成比例</label>
+						<label class="col-sm-4 control-label">邀请分成比例</label>
 						<div class="col-sm-8">
 						<div class="input-group"><input type="text" name="config[invite_rate]" class="form-control" placeholder="留空则与系统设置一致"/><span class="input-group-addon">%</span></div>
 						</div>
@@ -151,7 +148,7 @@ echo '<tr><td><b>'.$value.'</b><input type="hidden" name="info['.$key.'][type]" 
 				</form>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="btn btn-white" data-dismiss="modal">关闭</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
 				<button type="button" class="btn btn-primary" onclick="save()">保存</button>
 			</div>
 		</div>
@@ -174,7 +171,7 @@ echo '<tr><td><b>'.$res['gid'].'</b></td><td>'.$res['name'].'</td><td>'.display_
         </table>
       </div>
 	  <div class="panel-footer">
-          <span class="glyphicon glyphicon-info-sign"></span> 未设置用户组的用户是默认用户组，会自动使用已添加的可用支付通道和通道默认费率
+          <span class="fa fa-info-circle"></span> 未设置用户组的用户是默认用户组，会自动使用已添加的可用支付通道和通道默认费率
         </div>
 	</div>
     </div>

@@ -20,53 +20,45 @@ if(isset($_GET['ok']) && isset($_GET['trade_no'])){
 ?>
 <!DOCTYPE html>
 <html lang="zh-CN">
-<body>
 <head>
 	<meta charset="utf-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="color-scheme" content="dark">
 	<title><?php echo $conf['sitename']?> - 测试支付</title>
-    <link href="<?php echo $cdnpublic?>twitter-bootstrap/3.4.1/css/bootstrap.min.css" rel="stylesheet"/>
-	<link rel="stylesheet" href="./assets/css/captcha.css" type="text/css" />
-	<style>.form-group{margin-bottom:18px} #captcha{margin: auto;margin-bottom:16px}</style>
+	<link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c1">
+	<link rel="stylesheet" href="<?php echo $cdnpublic?>font-awesome/4.7.0/css/font-awesome.min.css">
+	<link rel="stylesheet" href="/assets/css/console.css?v=c1" id="layuicss-layer">
 </head>
-<div class="container">
-<div class="col-xs-12 col-sm-10 col-lg-8 center-block" style="float: none;">
-<div class="page-header">
-  <h4><?php echo $conf['sitename']?> - 测试支付<a href="/" class="pull-right"><small>返回首页</small></a></h4>
-</div>
-<div class="panel panel-primary">
+<body>
+<main class="lp-auth">
+<div class="lp-auth-card lp-auth-card-wide">
+<div class="panel">
+<div class="panel-heading panel-heading-flex"><h1 class="panel-title"><?php echo $conf['sitename']?> - 测试支付</h1><a class="small" href="/">返回首页</a></div>
 <div class="panel-body">
 
 <form name="alipayment">
 <input type="hidden" name="csrf_token" value="<?php echo $csrf_token?>">
 <div class="form-group"><div class="input-group">
-<span class="input-group-addon"><span class="glyphicon glyphicon-barcode"></span></span>
+<span class="input-group-addon"><span class="fa fa-barcode"></span></span>
 <input class="form-control" placeholder="商户订单号" value="<?php echo $trade_no?>" name="trade_no" type="text" disabled="">
 </div></div>
 <div class="form-group"><div class="input-group">
-<span class="input-group-addon"><span class="glyphicon glyphicon-shopping-cart"></span></span>
+<span class="input-group-addon"><span class="fa fa-shopping-cart"></span></span>
 <input class="form-control" placeholder="商品名称" value="支付测试" name="name" type="text" disabled="" >
 </div></div>
 <div class="form-group"><div class="input-group">
-<span class="input-group-addon"><span class="glyphicon glyphicon-yen"></span></span>
+<span class="input-group-addon"><span class="fa fa-cny"></span></span>
 <input class="form-control" placeholder="付款金额" value="<?php echo $money?>" name="money" type="text" <?php echo isset($_GET['ok'])?'disabled=""':'required=""'?>>	        
 </div></div>
-<center>
+<div class="text-center">
 <?php if(isset($_GET['ok'])){?>
-<div class="alert alert-success"><i class="glyphicon glyphicon-ok-circle"></i>&nbsp;订单已支付成功！</div>
+<div class="alert alert-success"><i class="fa fa-check-circle-o"></i>&nbsp;订单已支付成功！</div>
 <?php }else{?>
 <?php if($conf['captcha_open_test']==1){?>
-	<div class="list-group-item" id="captcha"><div id="captcha_text">
-		正在加载验证码
+	<div class="form-group captcha" id="captcha">
+		<div class="captcha-text" id="captcha_text">正在加载验证码</div>
+		<div class="captcha-text" id="captcha_wait" hidden><span class="loading-dots"><i></i><i></i><i></i></span></div>
 	</div>
-	<div id="captcha_wait">
-		<div class="loading">
-			<div class="loading-dot"></div>
-			<div class="loading-dot"></div>
-			<div class="loading-dot"></div>
-			<div class="loading-dot"></div>
-		</div>
-	</div></div>
 	<div id="captchaform"></div>
 <?php }?>
 <div class="btn-group btn-group-justified" role="group" aria-label="...">
@@ -77,15 +69,13 @@ if(isset($_GET['ok']) && isset($_GET['trade_no'])){
 <?php }?>
 </div>
 <?php }?>
-</center>
+</div>
 </form>
 </div>
-<div class="panel-footer text-center">
-<?php echo $conf['sitename']?> © <?php echo date("Y")?> All Rights Reserved.
 </div>
+<div class="lp-auth-foot"><?php echo $conf['sitename']?> © <?php echo date("Y")?> All Rights Reserved.</div>
 </div>
-</div>
-</div>
+</main>
 <script src="<?php echo $cdnpublic?>jquery/3.4.1/jquery.min.js"></script>
 <script src="<?php echo $cdnpublic?>twitter-bootstrap/3.4.1/js/bootstrap.min.js"></script>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>

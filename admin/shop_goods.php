@@ -14,11 +14,7 @@ if (empty($_SESSION['shop_csrf_token'])) {
 }
 $csrf_token = $_SESSION['shop_csrf_token'];
 ?>
-<style>
-.shop-thumb{width:42px;height:42px;object-fit:cover;border:1px solid #ddd;background:#f7f7f7}
-.shop-toolbar .form-control{max-width:180px}
-</style>
-<div class="container-fluid" style="padding-top:70px;">
+<div class="container-fluid">
   <div class="col-xs-12">
     <div id="toolbar" class="shop-toolbar">
       <form class="form-inline" onsubmit="return searchGoods()">

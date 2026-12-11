@@ -7,30 +7,6 @@ $title='收入统计看板';
 include './head.php';
 if($islogin==1){}else exit("<script language='javascript'>window.location.href='./login.php';</script>");
 ?>
-<style>
-.income-stat{padding-top:70px;padding-bottom:30px;}
-.income-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;}
-.income-toolbar h3{margin:0;font-size:20px;font-weight:600;}
-.income-meta{color:#777;font-size:12px;margin-top:4px;}
-.income-actions{white-space:nowrap;}
-.income-card .panel-heading{display:flex;align-items:center;justify-content:space-between;}
-.income-card .panel-title{font-size:16px;font-weight:600;}
-.income-card .table{margin-bottom:0;}
-.income-card th,.income-card td{white-space:nowrap;vertical-align:middle!important;}
-.income-card th:first-child,.income-card td:first-child{position:sticky;left:0;background:#fff;z-index:1;}
-.income-card thead th:first-child{background:#f5f5f5;z-index:2;}
-.income-loading,.income-empty{padding:22px;text-align:center;color:#777;}
-.income-total{font-weight:600;color:#222;}
-@media (max-width: 767px){
-	.income-stat{padding-top:60px;}
-	.income-toolbar{align-items:flex-start;}
-	.income-toolbar h3{font-size:18px;}
-	.income-card{margin-left:-1px;margin-right:-1px;}
-	.income-card .panel-heading{padding:10px 12px;}
-	.income-card .panel-title{font-size:15px;}
-	.income-card th,.income-card td{font-size:13px;padding:9px 10px!important;}
-}
-</style>
 <div class="container income-stat">
 	<div class="income-toolbar">
 		<div>

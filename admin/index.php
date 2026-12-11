@@ -6,13 +6,13 @@ if($islogin==1){}else exit("<script language='javascript'>window.location.href='
 ?>
 <?php
 if($conf['admin_pwd']==='123456'){
-	$msg[]='<li class="list-group-item list-group-item-danger"><span class="btn-sm btn-danger"><i class="fa fa-info-circle"></i> 提示</span>&nbsp;请及时修改网站默认管理员密码！</li>';
+	$msg[]='<li class="list-group-item list-group-item-danger"><span class="label label-danger"><i class="fa fa-info-circle"></i> 提示</span>&nbsp;请及时修改网站默认管理员密码！</li>';
 }elseif(strlen($conf['admin_pwd'])<6 || is_numeric($conf['admin_pwd']) && strlen($conf['admin_pwd'])<=10 || $conf['admin_pwd']===$conf['kfqq'] || $conf['admin_user']===$conf['admin_pwd']){
-	$msg[]='<li class="list-group-item list-group-item-danger"><span class="btn-sm btn-danger"><i class="fa fa-info-circle"></i> 提示</span>&nbsp;网站管理员密码过于简单，请及时修改密码！</li>';
+	$msg[]='<li class="list-group-item list-group-item-danger"><span class="label label-danger"><i class="fa fa-info-circle"></i> 提示</span>&nbsp;网站管理员密码过于简单，请及时修改密码！</li>';
 }
 ?>
-<div class="container" style="padding-top:70px;">
-<div class="col-xs-12 col-lg-9 center-block" style="float: none;">
+<div class="container">
+<div class="col-xs-12 col-lg-9 center-block">
 <div id="browser-notice"></div>
 
 <div class="row">
@@ -21,12 +21,12 @@ if($conf['admin_pwd']==='123456'){
         <div class="panel-heading"><h3 class="panel-title" id="title">后台管理首页</h3></div>
           <ul class="list-group">
 			<?php if($msg){foreach($msg as $x){echo $x;}}?>
-            <li class="list-group-item"><span class="glyphicon glyphicon-stats"></span> <b>订单总数：</b><span id="count1"></span></li>
-			<li class="list-group-item"><span class="glyphicon glyphicon-tint"></span> <b>商户数量：</b><span id="count2"></span></li>
-			<li class="list-group-item"><span class="glyphicon glyphicon-tint"></span> <b>总计余额：</b><span id="usermoney"></span> 元（1小时更新一次）</li>
-			<li class="list-group-item"><span class="glyphicon glyphicon-tint"></span> <b>结算总额：</b><span id="settlemoney"></span> 元（1小时更新一次）</li>
-			<li class="list-group-item"><span class="glyphicon glyphicon-stats"></span> <b>今日订单成功率：</b><span id="success_rate"></span> %</li>
-            <li class="list-group-item"><span class="glyphicon glyphicon-time"></span> <b>现在时间：</b> <?=$date?></li>
+            <li class="list-group-item"><span class="fa fa-bar-chart"></span> <b>订单总数：</b><span id="count1"></span></li>
+			<li class="list-group-item"><span class="fa fa-tint"></span> <b>商户数量：</b><span id="count2"></span></li>
+			<li class="list-group-item"><span class="fa fa-tint"></span> <b>总计余额：</b><span id="usermoney"></span> 元（1小时更新一次）</li>
+			<li class="list-group-item"><span class="fa fa-tint"></span> <b>结算总额：</b><span id="settlemoney"></span> 元（1小时更新一次）</li>
+			<li class="list-group-item"><span class="fa fa-bar-chart"></span> <b>今日订单成功率：</b><span id="success_rate"></span> %</li>
+            <li class="list-group-item"><span class="fa fa-clock-o"></span> <b>现在时间：</b> <?=$date?></li>
 			</li>
           </ul>
       </div>
@@ -63,7 +63,7 @@ if($conf['admin_pwd']==='123456'){
 		</div>
       </div>
 	  <div class="panel panel-warning">
-	    <div class="panel-heading" style="background-color: #c09853;"><h3 class="panel-title">支付方式手续费利润（已扣除通道成本，1小时更新一次）<span class="pull-right"><a href="javascript:getData(true)" class="btn btn-default btn-xs"><i class="fa fa-refresh"></i></a></span></h3></div>
+	    <div class="panel-heading"><h3 class="panel-title">支付方式手续费利润（已扣除通道成本，1小时更新一次）<span class="pull-right"><a href="javascript:getData(true)" class="btn btn-default btn-xs"><i class="fa fa-refresh"></i></a></span></h3></div>
           <table class="table table-bordered table-striped">
 		    <thead><tr id="profit_paytype_head"><th>日期</th></thead>
             <tbody id="profit_paytype_list">

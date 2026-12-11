@@ -4,8 +4,8 @@ $title='企业付款';
 include './head.php';
 if($islogin==1){}else exit("<script language='javascript'>window.location.href='./login.php';</script>");
 ?>
-  <div class="container" style="padding-top:70px;">
-    <div class="col-xs-12 col-sm-10 col-lg-8 center-block" style="float: none;">
+  <div class="container">
+    <div class="col-xs-12 col-sm-10 col-lg-8 center-block">
 <?php
 $app = isset($_GET['app'])?$_GET['app']:'alipay';
 if($app=='alipay'){
@@ -135,7 +135,7 @@ $channel_select = $DB->getAll("SELECT id,name,plugin FROM pre_channel WHERE plug
         </div>
 		</div>
 		<div class="panel-footer">
-          <span class="glyphicon glyphicon-info-sign"></span> 交易号可以防止重复转账，同一个交易号只能提交同一次转账。<br/>
+          <span class="fa fa-info-circle"></span> 交易号可以防止重复转账，同一个交易号只能提交同一次转账。<br/>
 		  <a href="./set.php?mod=account">修改支付密码</a>
         </div>
       </div>

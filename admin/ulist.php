@@ -17,12 +17,8 @@ foreach($rs as $row){
 }
 unset($rs);
 ?>
-<style>
-#orderItem .orderTitle{word-break:keep-all;}
-#orderItem .orderContent{word-break:break-all;}
-</style>
-  <div class="container" style="padding-top:70px;">
-    <div class="col-md-12 center-block" style="float: none;">
+  <div class="container">
+    <div class="col-md-12 center-block">
 <div class="modal" id="modal-rmb">
 	<div class="modal-dialog" role="document">
 		<div class="modal-content">
@@ -37,13 +33,10 @@ unset($rs);
 					<input type="hidden" name="uid" value="">
 					<div class="form-group">
 						<div class="input-group">
-							<span class="input-group-addon p-0">
-								<select name="do"
-										style="-webkit-border-radius: 0;height:20px;border: 0;outline: none !important;border-radius: 5px 0 0 5px;padding: 0 5px 0 5px;">
+							<select name="do" class="form-control input-group-select">
 									<option value="0">充值</option>
 									<option value="1">扣除</option>
 								</select>
-							</span>
 							<input type="number" class="form-control" name="rmb" placeholder="输入金额">
 							<span class="input-group-addon">元</span>
 						</div>

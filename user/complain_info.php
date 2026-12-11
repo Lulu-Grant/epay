@@ -24,20 +24,11 @@ if(!$complaint) showmsg('该投诉单不存在');
 $statusClass = $complaint['status'] === 2 ? 'text-success' : ($complaint['status'] === 1 ? 'text-warning' : 'text-danger');
 $orderUrl = './order.php?type=1&kw='.rawurlencode($complaint['trade_no']);
 ?>
-<style>
-.complaint-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
-.complaint-field{padding:9px 0;border-bottom:1px solid #edf1f2}
-.complaint-field-label{margin-bottom:4px;color:#777;font-size:12px}
-.complaint-field-value{min-height:20px;overflow-wrap:anywhere;white-space:pre-wrap}
-.complaint-content{padding:12px;border:1px solid #dee5e7;background:#f9fafb;line-height:1.7;overflow-wrap:anywhere;white-space:pre-wrap}
-@media (max-width:767px){.complaint-detail-grid{grid-template-columns:1fr}}
-</style>
-<div id="content" class="app-content" role="main">
-  <div class="app-content-body">
-    <div class="bg-light lter b-b wrapper-md hidden-print">
-      <h1 class="m-n font-thin h3">投诉详情</h1>
-    </div>
-    <div class="wrapper-md control">
+<div id="content" role="main">
+    <header class="lp-page-head">
+  <h1>投诉详情</h1>
+</header>
+    <div class="container">
       <div class="alert alert-info">此页面仅展示平台已保存的信息。投诉处理、退款及回复由平台管理员完成。</div>
       <div class="panel panel-primary">
         <div class="panel-heading"><h3 class="panel-title">投诉记录 #<?php echo intval($complaint['id']);?></h3></div>
@@ -52,9 +43,9 @@ $orderUrl = './order.php?type=1&kw='.rawurlencode($complaint['trade_no']);
             <div class="complaint-field"><div class="complaint-field-label">创建时间</div><div class="complaint-field-value"><?php echo merchant_complain_detail_h($complaint['created_at'] ?: '-');?></div></div>
             <div class="complaint-field"><div class="complaint-field-label">最后更新时间</div><div class="complaint-field-value"><?php echo merchant_complain_detail_h($complaint['updated_at'] ?: '-');?></div></div>
           </div>
-          <h4 class="m-t-lg">投诉内容</h4>
+          <h4>投诉内容</h4>
           <div class="complaint-content"><?php echo merchant_complain_detail_h($complaint['complaint_content'] ?: '平台暂未保存投诉详情。');?></div>
-          <p class="text-muted m-t-sm">附件仅在平台已完成本地安全快照时展示；当前记录没有可供商户查看的本地附件。</p>
+          <p class="text-muted">附件仅在平台已完成本地安全快照时展示；当前记录没有可供商户查看的本地附件。</p>
         </div>
       </div>
 
@@ -69,12 +60,12 @@ $orderUrl = './order.php?type=1&kw='.rawurlencode($complaint['trade_no']);
             <div class="complaint-field"><div class="complaint-field-label">订单状态</div><div class="complaint-field-value"><?php echo merchant_complain_detail_h($complaint['order_status_text']);?></div></div>
           </div>
           <?php if($complaint['trade_no'] !== ''){?>
-          <a class="btn btn-info m-t-md" href="<?php echo merchant_complain_detail_h($orderUrl);?>"><i class="fa fa-list"></i> 查看本商户订单</a>
+          <a class="btn btn-info" href="<?php echo merchant_complain_detail_h($orderUrl);?>"><i class="fa fa-list"></i> 查看本商户订单</a>
           <?php }?>
-          <a class="btn btn-default m-t-md" href="complain.php"><i class="fa fa-arrow-left"></i> 返回投诉列表</a>
+          <a class="btn btn-default" href="complain.php"><i class="fa fa-arrow-left"></i> 返回投诉列表</a>
         </div>
       </div>
     </div>
   </div>
-</div>
+
 <?php include 'foot.php';?>

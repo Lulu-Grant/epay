@@ -21,20 +21,18 @@ $numrows=$DB->getColumn("SELECT count(*) from pre_domain WHERE uid={$uid}");
 $list=$DB->getAll("SELECT * FROM pre_domain WHERE uid={$uid} order by id desc");
 
 ?>
- <div id="content" class="app-content" role="main">
-    <div class="app-content-body ">
-
-<div class="bg-light lter b-b wrapper-md hidden-print">
-  <h1 class="m-n font-thin h3">授权支付域名</h1>
-</div>
-<div class="wrapper-md control">
+ <div id="content" role="main">
+<header class="lp-page-head">
+  <h1>授权支付域名</h1>
+</header>
+<div class="container">
 <?php if(isset($msg)){?>
 <div class="alert alert-info">
 	<?php echo $msg?>
 </div>
 <?php }?>
 	<div class="panel panel-default">
-		<div class="panel-heading font-bold">
+		<div class="panel-heading">
 			授权支付域名&nbsp;(<?php echo $numrows?>)<a href="javascript:addDomain()" class="btn btn-success btn-xs pull-right">添加域名</a>
 		</div>
 		<div class="panel-body">
@@ -55,7 +53,7 @@ foreach($list as $res){
 	</div>
 </div>
     </div>
-  </div>
+  
 
 <?php include 'foot.php';?>
 
@@ -67,7 +65,7 @@ function addDomain(){
 		area: ['350px'],
 		closeBtn: 2,
 		title: '添加授权支付域名',
-		content: '<div class="wrapper"><div class="alert alert-warning">域名添加后需要等管理员审核通过才能使用，请确保网站可以正常访问并且有明确的业务模式或在售商品。</div><input class="form-control" type="text" name="content" value="" autocomplete="off" placeholder="请输入域名，支持通配符*"></div>',
+		content: '<div class="layer-pad"><div class="alert alert-warning">域名添加后需要等管理员审核通过才能使用，请确保网站可以正常访问并且有明确的业务模式或在售商品。</div><input class="form-control" type="text" name="content" value="" autocomplete="off" placeholder="请输入域名，支持通配符*"></div>',
 		btn: ['确认', '取消'],
 		yes: function(){
 			var content = $("input[name='content']").val();

@@ -18,25 +18,8 @@ $date1 = date("Y-m-d", strtotime("-1 day"));
 ?>
 
 <!-- 添加CSS样式来美化表格 -->
-<style>
-.table {
-    width: 100%;
-    border-collapse: collapse;
-}
 
-.table th,
-.table td {
-    padding: 8px;
-    text-align: left;
-    border-bottom: 1px solid #ddd;
-}
-
-.table th {
-    background-color: #f2f2f2;
-}
-</style>
-
-<div class="container" style="padding-top:70px;">
+<div class="container">
     <div class="col-xs-12">
         <div class="panel panel-default">
             <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-bars"></i>&nbsp;&nbsp;<b>投诉数据统计&排行榜</b></h2></div>

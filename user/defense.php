@@ -9,7 +9,7 @@ try{
     else $summary=(new \lib\Defense\MerchantViewService(\lib\Defense\Runtime::store()))->summaryForMerchant((int)$userrow['uid']);
 }catch(Throwable $e){$message='支付防御状态暂不可用，请稍后重试';}
 ?>
-<div id="content" class="app-content" role="main"><div class="app-content-body"><div class="wrapper-md control">
+<div id="content" role="main"><div class="container">
 <div class="panel panel-default">
 <div class="panel-heading"><h3 class="panel-title">支付防御</h3></div>
 <div class="panel-body">
@@ -24,5 +24,5 @@ try{
 <p role="status"><?=htmlspecialchars($message,ENT_QUOTES,'UTF-8')?></p>
 <?php } ?>
 </div></div>
-</div></div></div>
+</div></div>
 <?php include 'foot.php'; ?>

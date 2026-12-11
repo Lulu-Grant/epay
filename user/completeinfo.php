@@ -6,19 +6,18 @@ include './head.php';
 ?>
 <?php
 ?>
- <div id="content" class="app-content" role="main">
-    <div class="app-content-body ">
-<div class="bg-light lter b-b wrapper-md hidden-print">
-  <h1 class="m-n font-thin h3">完善账户资料</h1>
-</div>
-<div class="wrapper-md control">
+ <div id="content" role="main">
+<header class="lp-page-head">
+  <h1>完善账户资料</h1>
+</header>
+<div class="container">
 <?php if(isset($msg)){?>
 <div class="alert alert-info">
 	<?php echo $msg?>
 </div>
 <?php }?>
 	<div class="panel panel-default">
-		<div class="panel-heading font-bold">
+		<div class="panel-heading">
 			<h3 class="panel-title">完善账户资料</h3>
 		</div>
 		<div class="panel-body">
@@ -85,7 +84,6 @@ include './head.php';
 		</div>
 		</div>
 	</div>
-  </div>
 <?php include 'foot.php';?>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
 <script src="<?php echo $cdnpublic?>jquery.qrcode/1.0/jquery.qrcode.min.js"></script>

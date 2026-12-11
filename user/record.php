@@ -4,23 +4,18 @@ if($islogin2==1){}else exit("<script language='javascript'>window.location.href=
 $title='资金明细';
 include './head.php';
 ?>
-<style>
-.fixed-table-toolbar,.fixed-table-pagination{padding: 15px;}
-</style>
- <div id="content" class="app-content" role="main">
-    <div class="app-content-body ">
-
-<div class="bg-light lter b-b wrapper-md hidden-print">
-  <h1 class="m-n font-thin h3">资金明细</h1>
-</div>
-<div class="wrapper-md control">
+ <div id="content" role="main">
+<header class="lp-page-head">
+  <h1>资金明细</h1>
+</header>
+<div class="container">
 <?php if(isset($msg)){?>
 <div class="alert alert-info">
 	<?php echo $msg?>
 </div>
 <?php }?>
 	<div class="panel panel-default">
-		<div class="panel-heading font-bold">
+		<div class="panel-heading">
 			<h3 class="panel-title">资金明细</h3>
 		</div>
 	    <form onsubmit="return searchSubmit()" method="GET" class="form-inline filter-toolbar" id="searchToolbar">
@@ -36,10 +31,8 @@ include './head.php';
 			<label class="filter-label" for="record-search-keyword">关键词</label>
 			<input id="record-search-keyword" type="text" class="form-control filter-keyword" name="kw" placeholder="输入要搜索的内容">
 		  </div>
-		  <div class="form-group">
-			<button class="btn btn-primary" type="submit"><i class="fa fa-search"></i> 搜索</button>
-			<a href="javascript:searchClear()" class="btn btn-default"><i class="fa fa-refresh"></i> 重置</a>
-		  </div>
+		  <button class="btn btn-primary" type="submit"><i class="fa fa-search"></i> 搜索</button>
+		  <a href="javascript:searchClear()" class="btn btn-default"><i class="fa fa-refresh"></i> 重置</a>
 		</form>
       <div id="record-list-state" class="table-state sr-only" role="status" aria-live="polite">正在加载资金明细</div>
       <table id="listTable">
@@ -47,7 +40,7 @@ include './head.php';
 	</div>
 </div>
     </div>
-  </div>
+  
 
 <?php include 'foot.php';?>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>

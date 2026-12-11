@@ -49,32 +49,30 @@ if ($isqrcode && ($conf['cert_open']==1 || $conf['cert_open']==5)) {
 	}
 }
 ?>
-<link rel="stylesheet" href="./assets/css/certificate.css" type="text/css" />
- <div id="content" class="app-content" role="main">
-    <div class="app-content-body ">
-<div class="bg-light lter b-b wrapper-md hidden-print">
-  <h1 class="m-n font-thin h3">个人资料</h1>
-</div>
-<div class="wrapper-md control">
+ <div id="content" role="main">
+<header class="lp-page-head">
+  <h1>个人资料</h1>
+</header>
+<div class="container">
 <?php if(!$conf['cert_open'])showmsg('未开启实名认证功能');?>
 <?php if(isset($msg)){?>
 <div class="alert alert-info">
 	<?php echo $msg?>
 </div>
 <?php }?>
-<div class="tab-container ng-isolate-scope">
-<ul class="nav nav-tabs">
-	<li style="width: 25%;" align="center">
+<div>
+<ul class="nav nav-tabs nav-justified">
+	<li>
 		<a href="userinfo.php?mod=api">API信息</a>
 	</li>
-	<li style="width: 25%;" align="center">
+	<li>
 		<a href="editinfo.php">修改资料</a>
 	</li>
-	<li style="width: 25%;" align="center">
+	<li>
 		<a href="userinfo.php?mod=account">修改密码</a>
 	</li>
 	<?php if($conf['cert_channel']){?>
-	<li style="width: 25%;" align="center" class="active">
+	<li class="active">
 		<a href="certificate.php">实名认证</a>
 	</li>
 	<?php }?>
@@ -86,43 +84,13 @@ if($conf['cert_open']==2 && $userrow['cert']!=1){
 }
 ?>
 	<div class="tab-content">
-		<div class="tab-pane ng-scope active">
-			<div class="row step-line nav nav-pills nav-justified steps verified">
-				<div id="tag1" class="col-sm-12 col-md-4 mt-step-col first fill complete-active">
-					<div class="mt-step-col-cont row bg-primary">
-						<div class="col-xs-3 bg-primary-l">
-							<i class="icon glyphicon glyphicon-edit"></i>
-						</div>
-						<div class="col-xs-9 bg-primary-r">
-							<div class="mt-step-title uppercase font-grey-cascade ">填写认证信息
-							</div>
-						</div>
-					</div>
-				</div>
-				<div id="tag2" class="col-sm-12 col-md-4 mt-step-col <?php if($userrow['cert']==1||$isqrcode)echo 'complete-active';?>">
-					<div class="mt-step-col-cont row">
-						<div class="col-xs-3 bg-primary-l">
-							<i class="icon fa fa-qrcode"></i>
-						</div>
-						<div class="col-xs-9 bg-primary-r">
-							<div class="mt-step-title uppercase font-grey-cascade ">
-								<?php if($conf['cert_open']==4){?>微信扫码快捷认证<?php }else{?>支付宝扫码快捷认证<?php }?></div>
-						</div>
-					</div>
-				</div>
-				<div id="tag3" class="col-sm-12 col-md-4 mt-step-col last <?php if($userrow['cert']==1)echo 'complete-active';?>">
-					<div class="mt-step-col-cont row ">
-						<div class="col-xs-3 bg-primary-l">
-							<i class="icon fa fa-check-circle-o"></i>
-						</div>
-						<div class="col-xs-9 bg-primary-r">
-							<div class="mt-step-title uppercase font-grey-cascade ">
-								认证完成</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<div class="line line-dashed b-b line-lg pull-in"></div>
+		<div class="tab-pane active">
+			<ol class="cert-steps">
+				<li id="tag1" class="done"><i class="fa fa-pencil-square-o"></i><span>填写认证信息</span></li>
+				<li id="tag2" class="<?php if($userrow['cert']==1||$isqrcode)echo 'done';?>"><i class="fa fa-qrcode"></i><span><?php if($conf['cert_open']==4){?>微信扫码快捷认证<?php }else{?>支付宝扫码快捷认证<?php }?></span></li>
+				<li id="tag3" class="<?php if($userrow['cert']==1)echo 'done';?>"><i class="fa fa-check-circle-o"></i><span>认证完成</span></li>
+			</ol>
+			<hr>
 <?php if($userrow['cert']==1 && !isset($_GET['upgrade'])){?>
 			<div class="row">
 				<div class="col-xs-12 col-sm-6">
@@ -130,7 +98,7 @@ if($conf['cert_open']==2 && $userrow['cert']!=1){
 				</div>
 				<div class="col-xs-12 col-sm-6">
 					<h4>恭喜您已通过<?php echo $conf['sitename']?>实名认证！</h4>
-					<p>认证类型：<?php echo show_cert_type($userrow['certtype'])?><?php if($userrow['certtype']==0)echo '&nbsp;&nbsp;<span class="text-muted">[<a href="certificate.php?certtype=1&upgrade=1" style="color: #98a6ad;">升级到企业认证</a></span>]';?></p>
+					<p>认证类型：<?php echo show_cert_type($userrow['certtype'])?><?php if($userrow['certtype']==0)echo '&nbsp;&nbsp;<span class="text-muted">[<a href="certificate.php?certtype=1&upgrade=1" class="text-muted">升级到企业认证</a></span>]';?></p>
 					<p>认证方式：<?php echo show_cert_method($userrow['certmethod'])?></p>
 					<p>真实姓名：<?php echo showstar((strlen($userrow['certname'])-3)/3).substr($userrow['certname'],-3)?></p>
 					<p>身份证号：<?php echo substr($userrow['certno'],0,3).showstar(11).substr($userrow['certno'],-4)?></p>
@@ -186,7 +154,7 @@ if($conf['cert_open']==2 && $userrow['cert']!=1){
 				<div class="form-group">
 					<label class="col-sm-2 control-label">认证方式</label>
 					<div class="col-sm-9">
-					<div class="certification_type">
+					<div class="form-control-static">
 						<?php if($conf['cert_open']==4){?><img src="/assets/icon/wxpay.ico" width="25">&nbsp;&nbsp;微信快捷认证<?php }else{?><img src="/assets/icon/alipay.ico" width="25">&nbsp;&nbsp;支付宝快捷认证<?php }?>
 					</div>
 					</div>
@@ -225,7 +193,7 @@ if($conf['cert_open']==2 && $userrow['cert']!=1){
 				<div class="form-group">
 					<label class="col-sm-2 control-label">认证方式</label>
 					<div class="col-sm-9">
-					<div class="certification_type">
+					<div class="form-control-static">
 						<?php if($conf['cert_open']==4){?><img src="/assets/icon/wxpay.ico" width="25">&nbsp;&nbsp;微信快捷认证<?php }else{?><img src="/assets/icon/alipay.ico" width="25">&nbsp;&nbsp;支付宝快捷认证<?php }?>
 					</div>
 					</div>
@@ -269,10 +237,10 @@ if($conf['cert_open']==2 && $userrow['cert']!=1){
 			</div>
 			</div>
 <?php }elseif($page=='typeselect'){?>
-			<div class="row" style="margin:10px 5px 15px -10px;">
-				<div class="col-12 col-md-6">
-					<div class="type-item" style="border-radius:20px">
-						<div class="type-icon personal"></div>
+			<div class="row">
+				<div class="col-xs-12 col-md-6">
+					<div class="type-item">
+						<i class="type-icon fa fa-user-o"></i>
 						<div class="type-title">个人认证</div>
 						<div class="type-desc">用个人身份信息进行认证</div>
 						<ul class="list-unstyled type-info">
@@ -281,9 +249,9 @@ if($conf['cert_open']==2 && $userrow['cert']!=1){
 						<a href="certificate.php?certtype=0" class="btn btn-primary">立即认证</a>
 					</div>
 				</div>
-				<div class="col-12  col-md-6">
-					<div class="type-item" style="border-radius:20px">
-						<div class="type-icon enterprises"></div>
+				<div class="col-xs-12 col-md-6">
+					<div class="type-item">
+						<i class="type-icon fa fa-building-o"></i>
 						<div class="type-title">企业认证</div>
 						<div class="type-desc">用企业信息进行认证</div>
 						<ul class="list-unstyled type-info">
@@ -300,7 +268,6 @@ if($conf['cert_open']==2 && $userrow['cert']!=1){
 </div>
 </div>
     </div>
-  </div>
 <?php include 'foot.php';?>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
 <script src="<?php echo $cdnpublic?>jquery.qrcode/1.0/jquery.qrcode.min.js"></script>

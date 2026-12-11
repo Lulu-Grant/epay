@@ -14,32 +14,18 @@ foreach($rs as $row){
 unset($rs);
 
 ?>
-<style>
-#orderItem .orderTitle{word-break:keep-all;}
-#orderItem .orderContent{word-break:break-all;}
-.dates{max-width: 120px;}
-.fixed-table-toolbar,.fixed-table-pagination{padding: 15px;}
-.order-summary-box{padding:10px 15px 0;}
-.order-summary-table{margin-bottom:0;}
-.order-summary-table td{font-size:15px;line-height:28px;}
-.order-summary-table b{font-size:16px;}
-.order-summary-note{padding:12px 0 2px;color:#777;}
-</style>
-<link href="../assets/css/datepicker.css" rel="stylesheet">
- <div id="content" class="app-content" role="main">
-    <div class="app-content-body ">
-
-<div class="bg-light lter b-b wrapper-md hidden-print">
-  <h1 class="m-n font-thin h3">订单记录</h1>
-</div>
-<div class="wrapper-md control">
+ <div id="content" role="main">
+<header class="lp-page-head">
+  <h1>订单记录</h1>
+</header>
+<div class="container">
 <?php if(isset($msg)){?>
 <div class="alert alert-info">
 	<?php echo $msg?>
 </div>
 <?php }?>
 	<div class="panel panel-default">
-		<div class="panel-heading font-bold">
+		<div class="panel-heading">
 			<h3 class="panel-title">订单记录</h3>
 		</div>
 
@@ -88,7 +74,6 @@ unset($rs);
 	</div>
 </div>
     </div>
-  </div>
   <a style="display: none;" href="" id="vurl" rel="noreferrer" target="_blank"></a>
 <?php include 'foot.php';?>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>

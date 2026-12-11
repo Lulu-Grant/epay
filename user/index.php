@@ -33,40 +33,15 @@ if($userrow['status']==0){
 $title='用户中心';
 include './head.php';
 ?>
-<style>
-.round {
-    line-height: 53px;
-    color: #7266ba;
-    width: 58px;
-    height: 58px;
-    font-size: 26px;
-    margin-left:15px;
-    display: inline-block;
-    font-weight: 400;
-    border: 3px solid #f8f8fe;
-    text-align: center;
-    border-radius: 50%;
-    background: #e3dff9;
-}
-</style>
 <?php
-$rs=$DB->query("SELECT * FROM pre_settle WHERE uid={$uid} AND status=1 ORDER BY id DESC LIMIT 9");
-$max_settle=0;
-$chart='';
-$i=0;
-while($row = $rs->fetch())
-{
-	if($row['money']>$max_settle)$max_settle=$row['money'];
-	$chart.='['.$i++.','.$row['money'].'],';
-}
-$chart=substr($chart,0,-1);
-$has_settle_data = $i > 0;
+// 最近 9 笔已完成结算，按时间先后排列，用于结算走势图
+$settle_rows = array_reverse($DB->getAll("SELECT money,addtime FROM pre_settle WHERE uid={$uid} AND status=1 ORDER BY id DESC LIMIT 9"));
+$has_settle_data = count($settle_rows) > 0;
 
 $list = $DB->getAll("SELECT * FROM pre_anounce WHERE status=1 ORDER BY sort ASC");
 ?>
- <div id="content" class="app-content" role="main">
-    <div class="app-content-body ">
-		<div class="modal inmodal fade" id="myModal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="welcome-dialog-title" aria-hidden="true">
+ <div id="content" role="main">
+		<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="welcome-dialog-title" aria-hidden="true">
 			<div class="modal-dialog">
 				<div class="modal-content">
 					<div class="modal-header">
@@ -78,156 +53,138 @@ $list = $DB->getAll("SELECT * FROM pre_anounce WHERE status=1 ORDER BY sort ASC"
 <?php echo $conf['modal']?>
 					</div>
 					<div class="modal-footer">
-						<button type="button" class="btn btn-white" data-dismiss="modal">关闭</button>
+						<button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
 					</div>
 				</div>
 			</div>
 		</div>
 
-<div class="bg-light lter b-b wrapper-md hidden-print">
-  <h1 class="m-n font-thin h3">用户中心</h1>
-  <small class="text-muted">欢迎使用<?php echo $conf['sitename']?></small>
-</div>
-<div class="wrapper-md control">
+<header class="lp-page-head">
+  <h1>用户中心</h1>
+  <small>欢迎使用<?php echo $conf['sitename']?></small>
+</header>
+<div class="container">
 <div id="dashboard-data-status" class="sr-only" role="status" aria-live="polite">首页统计加载中</div>
 <!-- stats -->
 <?php
 if($conf['cert_force']==1 && $userrow['cert']==0){
-	echo '<div class="alert alert-danger"><span class="btn-sm btn-danger">重要</span>&nbsp;请完成实名认证，否则您的商户无法正常收款！ <a href="./certificate.php" class="btn btn-default btn-xs">立即实名认证</a></div>';
+	echo '<div class="alert alert-danger"><span class="label label-danger">重要</span>&nbsp;请完成实名认证，否则您的商户无法正常收款！ <a href="./certificate.php" class="btn btn-default btn-xs">立即实名认证</a></div>';
 }
 if($conf['verifytype']==1 && empty($userrow['phone'])){
-	echo '<div class="alert alert-warning"><span class="btn-sm btn-warning">提示</span>&nbsp;您还没有绑定密保手机，请&nbsp;<a href="editinfo.php" class="btn btn-default btn-xs">尽快绑定</a></div>';
+	echo '<div class="alert alert-warning"><span class="label label-warning">提示</span>&nbsp;您还没有绑定密保手机，请&nbsp;<a href="editinfo.php" class="btn btn-default btn-xs">尽快绑定</a></div>';
 }elseif($conf['verifytype']==0 && empty($userrow['email'])){
-	echo '<div class="alert alert-warning"><span class="btn-sm btn-warning">提示</span>&nbsp;您还没有绑定密保邮箱，请&nbsp;<a href="editinfo.php" class="btn btn-default btn-xs">尽快绑定</a></div>';
+	echo '<div class="alert alert-warning"><span class="label label-warning">提示</span>&nbsp;您还没有绑定密保邮箱，请&nbsp;<a href="editinfo.php" class="btn btn-default btn-xs">尽快绑定</a></div>';
 }
 if(empty($userrow['pwd'])){
-	echo '<div class="alert alert-warning"><span class="btn-sm btn-warning">提示</span>&nbsp;您还没有设置登录密码，请&nbsp;<a href="userinfo.php?mod=account" class="btn btn-default btn-xs">点此设置</a>，设置登录密码之后你就可以使用手机号/邮箱+密码登录</div>';
+	echo '<div class="alert alert-warning"><span class="label label-warning">提示</span>&nbsp;您还没有设置登录密码，请&nbsp;<a href="userinfo.php?mod=account" class="btn btn-default btn-xs">点此设置</a>，设置登录密码之后你就可以使用手机号/邮箱+密码登录</div>';
 }
 ?>
 
-          <div class="row row-sm text-center merchant-stat-grid">
-            <div class="col-xs-6 col-sm-3">
-              <div class="panel padder-v item merchant-stat-card">
-			    <div class="top text-right w-full"><i class="fa fa-caret-down text-warning m-r-sm"></i></div>
-			  <div class="row">
-			  <div class="col-xs-3"><div class="round"><i class="fa fa-money fa-fw"></i></div></div>
-			  <div class="col-xs-9"><div class="h1 text-primary-dk font-thin h1 merchant-stat-value"><span class="text-muted text-md">￥</span><?php echo $userrow['money']?></div><span class="text-muted">商户当前余额</span></div>
-			  </div>
-			  </div>
-            </div>
-			<div class="col-xs-6 col-sm-3">
-              <div class="panel padder-v item merchant-stat-card">
-			    <div class="top text-right w-full"><i class="fa fa-caret-down text-warning m-r-sm"></i></div>
-			  <div class="row">
-			  <div class="col-xs-3"><div class="round"><i class="fa fa-check-square-o fa-fw"></i></div></div>
-			  <div class="col-xs-9"><div class="h1 text-dark-dk font-thin h1 merchant-stat-value"><span class="text-muted text-md">￥</span><span id="settle_money">加载中</span></div><span class="text-muted">已结算余额</span></div>
-			  </div>
-			  </div>
-            </div>
-			<div class="col-xs-6 col-sm-3">
-              <div class="panel padder-v item merchant-stat-card">
-			    <div class="top text-right w-full"><i class="fa fa-caret-down text-warning m-r-sm"></i></div>
-			  <div class="row">
-			  <div class="col-xs-3"><div class="round"><i class="fa fa-area-chart fa-fw"></i></div></div>
-			  <div class="col-xs-9"><div class="h1 text-success-dk font-thin h1 merchant-stat-value"><span id="orders">加载中</span><span class="text-muted text-md">个</span></div><span class="text-muted">订单总数</span></div>
-			  </div>
-			  </div>
-            </div>
-			<div class="col-xs-6 col-sm-3">
-              <div class="panel padder-v item merchant-stat-card">
-			    <div class="top text-right w-full"><i class="fa fa-caret-down text-warning m-r-sm"></i></div>
-			  <div class="row">
-			  <div class="col-xs-3"><div class="round"><i class="fa fa-cart-plus fa-fw"></i></div></div>
-			  <div class="col-xs-9"><div class="h1 text-info-dk font-thin h1 merchant-stat-value"><span id="orders_today">加载中</span><span class="text-muted text-md">个</span></div><span class="text-muted">今日订单</span><div class="text-muted text-sm m-t-xs">昨日：<span id="orders_lastday">加载中</span> 个</div></div>
-			  </div>
-			  </div>
-            </div>
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-label"><i class="fa fa-money"></i> 商户当前余额</div>
+    <div class="stat-value"><small>￥</small><?php echo $userrow['money']?></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><i class="fa fa-check-square-o"></i> 已结算余额</div>
+    <div class="stat-value"><small>￥</small><span id="settle_money">加载中</span></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><i class="fa fa-area-chart"></i> 订单总数</div>
+    <div class="stat-value"><span id="orders">加载中</span><small>个</small></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><i class="fa fa-cart-plus"></i> 今日订单</div>
+    <div class="stat-value"><span id="orders_today">加载中</span><small>个</small></div>
+    <div class="stat-note">昨日 <span id="orders_lastday">加载中</span> 个</div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-md-6">
+    <div class="panel">
+      <div class="panel-body profile-card">
+        <img class="profile-avatar" src="<?php echo ($userrow['qq'])?'//q2.qlogo.cn/headimg_dl?bs=qq&dst_uin='.$userrow['qq'].'&src_uin='.$userrow['qq'].'&fid='.$userrow['qq'].'&spec=100&url_enc=0&referer=bu_interface&term_type=PC':'assets/img/user.png'?>" alt="商户头像" width="56" height="56">
+        <div class="profile-main">
+          <div class="profile-name">欢迎您，<?php echo $userrow['username']?></div>
+          <div class="text-muted">商户状态：<?php echo $status;?></div>
         </div>
-	      <div class="row">
-        <div class="col-md-6">
-
-		<div class="panel b-a">
-            <div class="panel-heading bg-info dk no-border wrapper-lg">
-              <a class="btn btn-sm btn-rounded btn-info pull-right m-r" href="./editinfo.php"><i class="fa fa-cog fa-fw"></i>&nbsp;修改资料</a>
-              <a class="btn btn-sm btn-rounded btn-info m-l" href="./userinfo.php?mod=api"><i class="fa fa-lock fa-fw"></i>&nbsp;API信息</a>
-            </div>
-            <div class="text-center m-b clearfix">
-              <div class="thumb-lg avatar m-t-n-xxl">
-                <img src="<?php echo ($userrow['qq'])?'//q2.qlogo.cn/headimg_dl?bs=qq&dst_uin='.$userrow['qq'].'&src_uin='.$userrow['qq'].'&fid='.$userrow['qq'].'&spec=100&url_enc=0&referer=bu_interface&term_type=PC':'assets/img/user.png'?>" alt="..." class="b b-3x b-white">
-              </div>
-			  <div class="h2 font-thin m-t-sm">欢迎您，<?php echo $userrow['username']?></div>
-			  <div class="h4 font-thin m-t-sm">商户状态：<?php echo $status;?></div>
-            </div>
-            <div class="hbox text-center b-t b-light bg-light">          
-              <a class="col padder-v text-muted b-r b-light">
-                <div class="h3"><span id="order_today_all"></span></div>
-                <i class="fa fa-plus fa-fw"></i><span>今日收入</span>
-              </a>
-              <a class="col padder-v text-muted">
-                <div class="h3"><span id="order_lastday_all"></span></div>
-                <i class="fa fa-plus-circle fa-fw"></i><span>昨日收入</span>
-              </a>
-            </div>
-          </div>
-
-		  <div class="panel panel-default text-center">
-		<div class="panel-heading font-bold">
-			收入统计与通道费率
-		</div>
-		<div class="table-responsive">
-		<table class="table table-striped">
-		<thead><tr id="paytypes"></tr></thead>
-		<tbody><tr id="order_today"></tr><tr id="order_lastday"></tr><tr id="payrates"></tr></tbody>
-		</table>
-		</div>
-		</div>
-
-		  </div>
-		<div class="col-md-6">
-
-		  <div class="panel panel-default">
-		<div class="panel-heading font-bold text-center">
-			公告通知
-		</div>
-		<div class="list-group">
-<?php foreach($list as $row){?>
-			<a class="list-group-item"><em class="fa fa-fw fa-volume-up"></em><font color="<?php echo $row['color']?$row['color']:null?>"><?php echo $row['content']?></font><span class="text-xs text-muted">&nbsp;-<?php echo $row['addtime']?></span></a>
-<?php }?>
-		</div>
-		</div>
-		
-          <div class="panel wrapper">
-            <label class="i-switch bg-warning pull-right" ng-init="showSpline=true">
-              <input type="checkbox" ng-model="showSpline">
-              <i></i>
-            </label>
-            <h4 class="font-thin m-t-none m-b text-muted">结算统计表</h4>
-            <?php if($has_settle_data){?>
-            <div ui-jq="plot" ui-refresh="showSpline" ui-options="
-              [
-                { data: [ <?php echo $chart?> ], label:'结算金额', points: { show: true, radius: 1}, splines: { show: true, tension: 0.4, lineWidth: 1, fill: 0.8 } }
-              ], 
-              {
-                colors: ['#23b7e5', '#7266ba'],
-                series: { shadowSize: 3 },
-                xaxis:{ font: { color: '#a1a7ac' } },
-                yaxis:{ font: { color: '#a1a7ac' }, max:<?php echo ($max_settle+10)?> },
-                grid: { hoverable: true, clickable: true, borderWidth: 0, color: '#dce5ec' },
-                tooltip: true,
-                tooltipOpts: { content: '结算金额￥%y',  defaultTheme: false, shifts: { x: 10, y: -25 } }
-              }
-            " style="height:246px" >
-            </div>
-            <?php }else{?>
-            <div class="dashboard-empty-state" role="status"><strong>暂无结算记录</strong><p>完成结算后，这里会显示最近的结算趋势。</p></div>
-            <?php }?>
-          </div>
+        <div class="profile-actions">
+          <a class="btn btn-sm btn-default" href="./editinfo.php"><i class="fa fa-cog"></i> 修改资料</a>
+          <a class="btn btn-sm btn-default" href="./userinfo.php?mod=api"><i class="fa fa-lock"></i> API信息</a>
         </div>
       </div>
-      <!-- / stats -->
-</div>
+      <div class="profile-income">
+        <div><div class="profile-income-value" id="order_today_all"></div><span class="text-muted">今日收入</span></div>
+        <div><div class="profile-income-value" id="order_lastday_all"></div><span class="text-muted">昨日收入</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-heading"><h3 class="panel-title">收入统计与通道费率</h3></div>
+      <div class="table-responsive">
+        <table class="table table-striped text-center">
+          <thead><tr id="paytypes"></tr></thead>
+          <tbody><tr id="order_today"></tr><tr id="order_lastday"></tr><tr id="payrates"></tr></tbody>
+        </table>
+      </div>
     </div>
   </div>
+  <div class="col-md-6">
+    <div class="panel">
+      <div class="panel-heading"><h3 class="panel-title">公告通知</h3></div>
+      <div class="list-group">
+<?php foreach($list as $row){?>
+        <div class="list-group-item"><i class="fa fa-volume-up text-muted"></i> <font color="<?php echo $row['color']?$row['color']:null?>"><?php echo $row['content']?></font> <small class="text-muted"><?php echo $row['addtime']?></small></div>
+<?php }?>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-heading panel-heading-flex"><h3 class="panel-title">结算走势</h3><a class="small" href="./settle.php">查看结算记录</a></div>
+      <div class="panel-body">
+<?php if($has_settle_data){
+  // 服务端绘制的 SVG 折线图：y 轴取整刻度，每个结算点一列悬停区域（显示日期与金额）
+  $w = 560; $h = 220; $pl = 52; $pr = 16; $pt = 16; $pb = 28;
+  $max = max(array_map(function($r){ return (float)$r['money']; }, $settle_rows));
+  $raw = $max > 0 ? $max / 4 : 1;
+  $mag = pow(10, floor(log10($raw)));
+  foreach([1, 2, 2.5, 5, 10] as $m){ $step = $m * $mag; if($step >= $raw) break; }
+  $top = $step * max(1, ceil($max / $step));
+  $n = count($settle_rows);
+  $colw = ($w - $pl - $pr) / $n;
+  $x = function($i) use ($pl, $colw){ return round($pl + $colw * ($i + 0.5), 1); };
+  $y = function($v) use ($pt, $h, $pb, $top){ return round($pt + ($h - $pt - $pb) * (1 - $v / $top), 1); };
+  $fmt = function($v) use ($step){ return number_format($v, $step < 1 ? 2 : 0); };
+  $line = '';
+  foreach($settle_rows as $i => $r) $line .= ($i ? ' L' : 'M').$x($i).' '.$y((float)$r['money']);
+  $area = $line.' L'.$x($n - 1).' '.($h - $pb).' L'.$x(0).' '.($h - $pb).' Z';
+?>
+        <svg class="settle-chart" viewBox="0 0 <?php echo $w?> <?php echo $h?>" role="img" aria-label="最近 <?php echo $n?> 笔结算金额走势">
+<?php for($t = 0; $t <= $top + $step / 2; $t += $step){ $ty = $y($t); ?>
+          <line class="settle-chart-grid" x1="<?php echo $pl?>" x2="<?php echo $w - $pr?>" y1="<?php echo $ty?>" y2="<?php echo $ty?>"/>
+          <text class="settle-chart-axis" x="<?php echo $pl - 8?>" y="<?php echo $ty + 4?>" text-anchor="end"><?php echo $fmt($t)?></text>
+<?php } ?>
+          <path class="settle-chart-area" d="<?php echo $area?>"/>
+          <path class="settle-chart-line" d="<?php echo $line?>"/>
+<?php foreach($settle_rows as $i => $r){ $px = $x($i); $py = $y((float)$r['money']); $date = date('m-d', strtotime($r['addtime'])); $money = '￥'.number_format((float)$r['money'], 2); ?>
+          <g class="settle-chart-col" tabindex="0">
+            <title><?php echo $date.' 结算 '.$money?></title>
+            <rect class="settle-chart-hit" x="<?php echo round($px - $colw / 2, 1)?>" y="<?php echo $pt?>" width="<?php echo round($colw, 1)?>" height="<?php echo $h - $pt - $pb?>"/>
+            <line class="settle-chart-cross" x1="<?php echo $px?>" x2="<?php echo $px?>" y1="<?php echo $pt?>" y2="<?php echo $h - $pb?>"/>
+            <circle class="settle-chart-dot" cx="<?php echo $px?>" cy="<?php echo $py?>" r="4"/>
+            <text class="settle-chart-axis" x="<?php echo $px?>" y="<?php echo $h - 8?>" text-anchor="middle"><?php echo $date?></text>
+            <text class="settle-chart-tip" x="<?php echo $px?>" y="<?php echo max($pt + 12, $py - 12)?>" text-anchor="<?php echo $i == 0 ? 'start' : ($i == $n - 1 ? 'end' : 'middle')?>"><?php echo $money?></text>
+          </g>
+<?php } ?>
+        </svg>
+<?php }else{?>
+        <div class="dashboard-empty-state" role="status"><strong>暂无结算记录</strong><p>完成结算后，这里会显示最近的结算趋势。</p></div>
+<?php }?>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+    </div>
+  
 
 <?php include 'foot.php';?>
 <script>

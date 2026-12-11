@@ -21,8 +21,8 @@ foreach($account_list as $row){
 	$account_select .= '<option value="'.$row['id'].'">'.$row['openkfid'].' - '.$row['name'].'</option>';
 }
 ?>
-  <div class="container" style="padding-top:70px;">
-    <div class="col-xs-12 col-sm-10 col-lg-8 center-block" style="float: none;">
+  <div class="container">
+    <div class="col-xs-12 col-sm-10 col-lg-8 center-block">
 <div class="panel panel-primary">
 <div class="panel-heading"><h3 class="panel-title">H5跳转微信客服支付设置</h3></div>
 <div class="panel-body">
@@ -67,7 +67,7 @@ foreach($account_list as $row){
   </form>
 </div>
 <div class="panel-footer">
-<span class="glyphicon glyphicon-info-sign"></span>
+<span class="fa fa-info-circle"></span>
 此功能可以通过<a href="https://kf.weixin.qq.com/" target="_blank" rel="noreferrer">微信客服</a>，从手机网站跳转到微信内进行支付。<br/>注：1、企业微信需要完成企业认证，否则接待客户数量会有限制。<br/>2、只能使用独立版<a href="https://kf.weixin.qq.com/" target="_blank" rel="noreferrer">微信客服</a>获取token并配置回调，不能开启企业微信内的微信客服应用！
 </div>
 </div>

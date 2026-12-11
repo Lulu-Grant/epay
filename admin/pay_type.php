@@ -7,11 +7,8 @@ $title='支付方式';
 include './head.php';
 if($islogin==1){}else exit("<script language='javascript'>window.location.href='./login.php';</script>");
 ?>
-<style>
-.type-logo{width: 18px;margin-top: -2px;padding-right: 4px;}
-</style>
-  <div class="container" style="padding-top:70px;">
-    <div class="col-md-8 center-block" style="float: none;">
+  <div class="container">
+    <div class="col-md-8 center-block">
 <?php
 function display_device($device){
 	if($device==1)
@@ -26,7 +23,7 @@ $list = $DB->getAll("SELECT * FROM pre_type ORDER BY id ASC");
 ?>
 <div class="modal" id="modal-store" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" data-backdrop="static">
 	<div class="modal-dialog">
-		<div class="modal-content animated flipInX">
+		<div class="modal-content">
 			<div class="modal-header">
 				<button type="button" class="close" data-dismiss="modal"><span
 							aria-hidden="true">&times;</span><span
@@ -38,7 +35,7 @@ $list = $DB->getAll("SELECT * FROM pre_type ORDER BY id ASC");
 					<input type="hidden" name="action" id="action"/>
 					<input type="hidden" name="id" id="id"/>
 					<div class="form-group">
-						<label class="col-sm-2 control-label no-padding-right"></label>
+						<label class="col-sm-2 control-label"></label>
 						<div class="col-sm-10">
 							<div class="alert alert-warning">
 								注意：同一个调用值+支持设备不能重复
@@ -46,13 +43,13 @@ $list = $DB->getAll("SELECT * FROM pre_type ORDER BY id ASC");
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-2 control-label no-padding-right">调用值</label>
+						<label class="col-sm-2 control-label">调用值</label>
 						<div class="col-sm-10">
 							<input type="text" class="form-control" name="name" id="name" placeholder="仅限英文，要与支付文档一致">
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-2 control-label no-padding-right">显示名称</label>
+						<label class="col-sm-2 control-label">显示名称</label>
 						<div class="col-sm-10">
 							<input type="text" class="form-control" name="showname" id="showname" placeholder="仅显示使用">
 						</div>
@@ -70,7 +67,7 @@ $list = $DB->getAll("SELECT * FROM pre_type ORDER BY id ASC");
 				</form>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="btn btn-white" data-dismiss="modal">关闭</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
 				<button type="button" class="btn btn-primary" id="store" onclick="save()">保存</button>
 			</div>
 		</div>

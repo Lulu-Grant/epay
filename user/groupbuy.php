@@ -4,9 +4,6 @@ if($islogin2==1){}else exit("<script language='javascript'>window.location.href=
 $title='购买会员';
 include './head.php';
 ?>
-<style>
-.table>tbody>tr>td{vertical-align: middle;}
-</style>
 <?php
 
 if($conf['group_buy']==0)exit('未开启购买会员');
@@ -48,13 +45,11 @@ $mygroupname = $mygroup['name'] ? $mygroup['name'] : '默认用户组';
 $gexpire = $userrow['endtime'] ? date("Y-m-d", strtotime($userrow['endtime'])) : '永久';
 if($userrow['endtime'] && $mygroup['isbuy']==1) $gexpire.=' [<a href="javascript:buy('.$userrow['gid'].',1)">续期</a>]';
 ?>
- <div id="content" class="app-content" role="main">
-    <div class="app-content-body ">
-
-<div class="bg-light lter b-b wrapper-md hidden-print">
-  <h1 class="m-n font-thin h3">购买会员</h1>
-</div>
-<div class="wrapper-md control">
+ <div id="content" role="main">
+<header class="lp-page-head">
+  <h1>购买会员</h1>
+</header>
+<div class="container">
 <?php if(isset($msg)){?>
 <div class="alert alert-info">
 	<?php echo $msg?>
@@ -76,7 +71,7 @@ if($userrow['endtime'] && $mygroup['isbuy']==1) $gexpire.=' [<a href="javascript
 	<?php }}?>
 
 	<div class="panel panel-default">
-		<div class="panel-heading font-bold">
+		<div class="panel-heading">
 			<i class="fa fa-shopping-cart"></i>&nbsp;购买会员
 		</div>
 		<div class="panel-body">
@@ -86,13 +81,13 @@ if($userrow['endtime'] && $mygroup['isbuy']==1) $gexpire.=' [<a href="javascript
 		<div class="list-group-item">
 		  <b>到期时间：</b><font color="green"><?php echo $gexpire?></font>
 		</div>
-		<div class="line line-dashed b-b line-lg pull-in"></div>
+		<hr>
         <table class="table table-striped table-hover">
           <thead><tr><th>会员等级</th><th>可用支付通道及费率</th><th>售价</th><th>操作</th></tr></thead>
           <tbody>
 <?php
 foreach($list as $res){
-	echo '<tr><td><b>'.$res['name'].'</b></td><td>'.display_info($res['info']).'</td><td><span style="font-size:20px;font-weight:700;color:#f40;">'.$res['price'].'</span> / '.($res['expire']==0?'永久':$res['expire'].'个月').'</td><td>'.($userrow['gid']==$res['gid']?'<a class="btn btn-sm btn-info" href="javascript:;" disabled>当前等级</a>':'<a class="btn btn-sm btn-info" href="javascript:buy('.$res['gid'].')">立即购买</a>').'</td></tr>';
+	echo '<tr><td><b>'.$res['name'].'</b></td><td>'.display_info($res['info']).'</td><td><span class="text-money lead">'.$res['price'].'</span> / '.($res['expire']==0?'永久':$res['expire'].'个月').'</td><td>'.($userrow['gid']==$res['gid']?'<a class="btn btn-sm btn-info" href="javascript:;" disabled>当前等级</a>':'<a class="btn btn-sm btn-info" href="javascript:buy('.$res['gid'].')">立即购买</a>').'</td></tr>';
 }
 ?>
 		  </tbody>
@@ -102,10 +97,10 @@ foreach($list as $res){
 	</div>
 	</div>
 	<div class="row" id="infoFrame" style="display:none;">
-	<div class="col-xs-12 col-sm-10 col-md-8 col-lg-6 center-block" style="float: none;">
+	<div class="col-xs-12 col-sm-10 col-md-8 col-lg-6 center-block">
 	<button class="btn btn-default btn-block" onclick="back()"><i class="fa fa-reply"></i>&nbsp;返回列表</button>
 	<div class="panel panel-default">
-		<div class="panel-heading font-bold">
+		<div class="panel-heading">
 			<i class="fa fa-shopping-cart"></i>&nbsp;<span id="buy_title">购买会员</span>
 		</div>
 		<div class="panel-body">
@@ -142,9 +137,9 @@ foreach($list as $res){
 					<label class="col-sm-3 control-label">支付方式</label>
 					<div class="col-sm-8">
 						<div class="radio">
-						<label class="i-checks"><input type="radio" name="type" value="0"><i></i>余额支付</label>&nbsp;
+						<label class="radio-inline"><input type="radio" name="type" value="0">余额支付</label>&nbsp;
 						<?php foreach($paytypem as $row){?>
-						  <label class="i-checks"><input type="radio" name="type" value="<?php echo $row['id']?>" rate="<?php echo $row['rate']?>"><i></i><?php echo $row['showname']?>
+						  <label class="radio-inline"><input type="radio" name="type" value="<?php echo $row['id']?>" rate="<?php echo $row['rate']?>"><?php echo $row['showname']?>
 						  </label>&nbsp;
 						<?php }?>
 						</div>
@@ -161,7 +156,7 @@ foreach($list as $res){
 	</div>
 </div>
     </div>
-  </div>
+  
 
 <?php include 'foot.php';?>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>

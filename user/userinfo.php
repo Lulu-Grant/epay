@@ -14,7 +14,7 @@ if(strlen($userrow['phone'])==11){
 if(!$conf['apiurl'])$conf['apiurl'] = $siteurl;
 
 ?>
-		<div class="modal inmodal fade" id="myModal" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="">
+		<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="">
 			<div class="modal-dialog">
 				<div class="modal-content">
 					<div class="modal-header">
@@ -31,41 +31,40 @@ if(!$conf['apiurl'])$conf['apiurl'] = $siteurl;
 						</div>
 					</div>
 					<div class="modal-footer">
-						<button type="button" class="btn btn-white" onclick="if(confirm('关闭后无法再次查询商户私钥，是否关闭？'))$('#myModal').modal('hide');">关闭</button>
+						<button type="button" class="btn btn-default" onclick="if(confirm('关闭后无法再次查询商户私钥，是否关闭？'))$('#myModal').modal('hide');">关闭</button>
 					</div>
 				</div>
 			</div>
 		</div>
- <div id="content" class="app-content" role="main">
-    <div class="app-content-body ">
-<div class="bg-light lter b-b wrapper-md hidden-print">
-  <h1 class="m-n font-thin h3">个人资料</h1>
-</div>
-<div class="wrapper-md control">
+ <div id="content" role="main">
+<header class="lp-page-head">
+  <h1>个人资料</h1>
+</header>
+<div class="container">
 <?php if(isset($msg)){?>
 <div class="alert alert-info">
 	<?php echo $msg?>
 </div>
 <?php }?>
-<div class="tab-container ng-isolate-scope">
-<ul class="nav nav-tabs">
-	<li style="width: 25%;" align="center" class="<?php echo $mod=='api'?'active':null?>">
+<div>
+<ul class="nav nav-tabs nav-justified">
+	<li class="<?php echo $mod=='api'?'active':null?>">
 		<a href="userinfo.php?mod=api">API信息</a>
 	</li>
-	<li style="width: 25%;" align="center" class="<?php echo $mod=='info'?'active':null?>">
+	<li class="<?php echo $mod=='info'?'active':null?>">
 		<a href="editinfo.php">修改资料</a>
 	</li>
-	<li style="width: 25%;" align="center" class="<?php echo $mod=='account'?'active':null?>">
+	<li class="<?php echo $mod=='account'?'active':null?>">
 		<a href="userinfo.php?mod=account">修改密码</a>
 	</li>
 	<?php if($conf['cert_open']>0){?>
-	<li style="width: 25%;" align="center">
+	<li>
 		<a href="certificate.php">实名认证</a>
 	</li>
 	<?php }?>
 </ul>
 	<div class="tab-content">
-		<div class="tab-pane ng-scope active">
+		<div class="tab-pane active">
 <?php if($mod=='api'){?>
 			<form class="form-horizontal devform">
 				<div class="form-group">
@@ -80,7 +79,7 @@ if(!$conf['apiurl'])$conf['apiurl'] = $siteurl;
 						<div class="input-group"><input class="form-control" type="text" value="<?php echo $uid?>" readonly><div class="input-group-addon"><a href="javascript:;" class="copy-btn" data-clipboard-text="<?php echo $uid?>" title="点击复制"><i class="fa fa-copy"></i></a></div></div>
 					</div>
 				</div>
-				<div class="line line-dashed b-b line-lg pull-in"></div>
+				<hr>
 				<div class="form-group"><div class="col-sm-offset-2 col-sm-4"><h4>V1接口（MD5签名方式）：</h4></div></div>
 				<div class="form-group">
 					<label class="col-sm-2 control-label">商户MD5密钥</label>
@@ -92,7 +91,7 @@ if(!$conf['apiurl'])$conf['apiurl'] = $siteurl;
 				  <div class="col-sm-offset-2 col-sm-4"><a href="/doc_old.html" class="btn btn-sm btn-info" target="_blank">查看V1开发文档</a>&nbsp;&nbsp;<a href="javascript:resetKey()" class="btn btn-sm btn-danger">重置商户MD5密钥</a>
 				 </div>
 				</div>
-				<div class="line line-dashed b-b line-lg pull-in"></div>
+				<hr>
 				<div class="form-group"><div class="col-sm-offset-2 col-sm-4"><h4>V2接口（RSA签名方式）：</h4></div></div>
 				<div class="form-group">
 					<label class="col-sm-2 control-label">平台公钥</label>
@@ -110,7 +109,7 @@ if(!$conf['apiurl'])$conf['apiurl'] = $siteurl;
 				  <div class="col-sm-offset-2 col-sm-4"><a href="/doc.html" class="btn btn-sm btn-info" target="_blank">查看V2开发文档</a>&nbsp;&nbsp;<?php if($userrow['publickey']){?><a href="javascript:createRsaPair()" class="btn btn-sm btn-danger">重置商户RSA密钥对</a><?php }else{?><a href="javascript:createRsaPair()" class="btn btn-sm btn-success">生成商户RSA密钥对</a><?php }?>
 				 </div>
 				</div>
-				<div class="line line-dashed b-b line-lg pull-in"></div>
+				<hr>
 				<div class="form-group"><div class="col-sm-offset-2 col-sm-4"><h4>签名方式开关设置：</h4></div></div>
 				<div class="form-group">
 					<label class="col-sm-2 control-label">签名方式开关</label>
@@ -157,7 +156,6 @@ if(!$conf['apiurl'])$conf['apiurl'] = $siteurl;
 </div>
 </div>
     </div>
-  </div>
 <?php include 'foot.php';?>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
 <script src="<?php echo $cdnpublic?>clipboard.js/1.7.1/clipboard.min.js"></script>

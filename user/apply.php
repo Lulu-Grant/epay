@@ -115,17 +115,15 @@ if(isset($_GET['act']) && $_GET['act']=='do'){
 
 
 ?>
- <div id="content" class="app-content" role="main">
-    <div class="app-content-body ">
-
-<div class="bg-light lter b-b wrapper-md hidden-print">
-  <h1 class="m-n font-thin h3">申请提现</h1>
-</div>
-<div class="wrapper-md control">
+ <div id="content" role="main">
+<header class="lp-page-head">
+  <h1>申请提现</h1>
+</header>
+<div class="container">
 <?php if(!$can_apply_settle){?>
 <div class="alert alert-warning settlement-restriction" role="status">
 	<strong>暂时不能申请提现</strong><br><?php echo $settle_restriction?>
-	<?php if(empty($userrow['account']) || empty($userrow['username'])){?><br><a class="btn btn-default btn-sm m-t-sm" href="./editinfo.php">完善结算资料</a><?php }?>
+	<?php if(empty($userrow['account']) || empty($userrow['username'])){?><br><a class="btn btn-default btn-sm" href="./editinfo.php">完善结算资料</a><?php }?>
 </div>
 <?php }?>
 <?php if(isset($msg)){?>
@@ -134,7 +132,7 @@ if(isset($_GET['act']) && $_GET['act']=='do'){
 </div>
 <?php }?>
 	<div class="panel panel-default">
-		<div class="panel-heading font-bold">
+		<div class="panel-heading">
 			申请提现
 		</div>
 		<div class="panel-body">
@@ -184,7 +182,7 @@ if(isset($_GET['act']) && $_GET['act']=='do'){
 			</form>
 			<footer class="panel-footer">
 				<div id="settlement-guidance" class="col-sm-offset-2 col-sm-6"><br/>
-				<h4><span class="glyphicon glyphicon-info-sign"></span>注意事项</h4>
+				<h4><span class="fa fa-info-circle"></span>注意事项</h4>
 					当前最低提现金额为<b><?php echo $conf['settle_money']?></b>元<br/>
 					当前手动提现模式是：<?php echo $conf['settle_type']==1?'<b>D+1</b>，可提现余额为截止到前一天你的收入':'<b>D+0</b>，可提现余额为截止到现在你的收入';?><br/>
 					<?php echo $conf['settle_transfer']==1?'申请提现后，你的款项将立刻下发到指定账户内。':'申请提现后，你的款项将在1天内下发到指定账户内。';?>
@@ -194,7 +192,7 @@ if(isset($_GET['act']) && $_GET['act']=='do'){
 	</div>
 </div>
     </div>
-  </div>
+  
 
 <?php include 'foot.php';?>
 <script>

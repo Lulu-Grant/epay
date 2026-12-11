@@ -7,26 +7,8 @@ $title='支付通道轮询设置';
 include './head.php';
 if($islogin==1){}else exit("<script language='javascript'>window.location.href='./login.php';</script>");
 ?>
-<style>
-.form-inline .form-control{display:inline-block;width:auto;vertical-align:middle}
-.roll-modal-body{max-height:calc(100vh - 140px);overflow:auto;padding-bottom:18px}
-.roll-editor-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.roll-row{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(150px,.55fr) 40px;gap:8px;align-items:end;margin-bottom:12px}
-.roll-row .form-control{width:100%!important;max-width:100%}
-.roll-row .btn-remove{min-width:40px;height:34px}
-.roll-field-label{display:block;margin-bottom:5px;font-weight:600}
-.roll-warning-list{margin:10px 0;padding:10px 14px 10px 32px;border:1px solid #f0ad4e;border-radius:4px;background:#fff8e5}
-.roll-field-error{margin:5px 0 0;color:#a94442}
-.roll-table-note{margin:12px 0;color:#555}
-.roll-summary{min-width:230px;line-height:1.65}
-.roll-summary__item{display:block;overflow-wrap:anywhere}
-.roll-summary__warning{color:#a94442;font-weight:600}
-.roll-status,.roll-actions .btn{white-space:nowrap}
-.roll-actions{min-width:190px}
-@media(max-width:480px){.roll-row{grid-template-columns:minmax(0,1fr) 44px}.roll-row__weight{grid-column:1/2}.roll-row .btn-remove{grid-column:2;grid-row:1/3;height:100%}}
-</style>
-  <div class="container" style="padding-top:70px;">
-    <div class="col-md-10 center-block" style="float: none;">
+  <div class="container">
+    <div class="col-md-10 center-block">
 <?php
 
 $paytype = [];
@@ -71,7 +53,7 @@ function roll_summary($raw, $kind, $channelMeta){
 ?>
 <div class="modal" id="modal-store" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true" data-backdrop="static">
 	<div class="modal-dialog">
-		<div class="modal-content animated flipInX">
+		<div class="modal-content">
 			<div class="modal-header">
 				<button type="button" class="close" data-dismiss="modal"><span
 							aria-hidden="true">&times;</span><span
@@ -87,7 +69,7 @@ function roll_summary($raw, $kind, $channelMeta){
 					<input type="hidden" name="originalName" id="originalName"/>
 					<input type="hidden" name="originalType" id="originalType"/>
 					<div class="form-group">
-						<label for="name" class="col-sm-2 control-label no-padding-right">显示名称</label>
+						<label for="name" class="col-sm-2 control-label">显示名称</label>
 						<div class="col-sm-10">
 							<input type="text" class="form-control" name="name" id="name" placeholder="仅显示使用，不要与其他轮询组名称重复">
 						</div>
@@ -134,11 +116,11 @@ function roll_summary($raw, $kind, $channelMeta){
 				</form>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="btn btn-white" data-dismiss="modal">关闭</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
 				<button type="button" class="btn btn-primary" id="store" onclick="save()">保存</button>
 			</div>
 			<div class="panel-footer">
-          <span class="glyphicon glyphicon-info-sign"></span> 按顺序依次轮询不支持设置权重，按权重随机轮询支持设置每个通道的权重
+          <span class="fa fa-info-circle"></span> 按顺序依次轮询不支持设置权重，按权重随机轮询支持设置每个通道的权重
         </div>
 		</div>
 	</div>
@@ -146,7 +128,7 @@ function roll_summary($raw, $kind, $channelMeta){
 
 <div class="panel panel-info">
    <div class="panel-heading"><h3 class="panel-title">系统共有 <b><?php echo count($list);?></b> 个轮询组&nbsp;<span class="pull-right"><a href="javascript:addframe()" class="btn btn-default btn-xs"><i class="fa fa-plus"></i> 新增</a></span></h3></div>
-      <p class="roll-table-note"><span class="glyphicon glyphicon-info-sign" aria-hidden="true"></span> 加权模式显示的是配置相对权重，实际候选通道还会受启停状态、限额等运行条件影响。</p>
+      <p class="roll-table-note"><span class="fa fa-info-circle" aria-hidden="true"></span> 加权模式显示的是配置相对权重，实际候选通道还会受启停状态、限额等运行条件影响。</p>
       <div class="table-responsive">
         <table class="table table-striped">
           <thead><tr><th>ID</th><th>显示名称</th><th>支付方式</th><th>轮询方式</th><th>轮询规则</th><th>状态</th><th>操作</th></tr></thead>

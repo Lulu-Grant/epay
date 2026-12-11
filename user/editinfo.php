@@ -13,9 +13,8 @@ if(strlen($userrow['phone'])==11){
 
 ?>
 <input type="hidden" id="situation" value="">
- <div id="content" class="app-content" role="main">
-    <div class="app-content-body ">
-		<div class="modal inmodal fade" id="myModal" tabindex="-1" role="dialog" aria-hidden="true">
+ <div id="content" role="main">
+		<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-hidden="true">
 			<div class="modal-dialog">
 				<div class="modal-content">
 					<div class="modal-header">
@@ -45,12 +44,12 @@ if(strlen($userrow['phone'])==11){
 <div id="embed-captcha"></div>
 					</div>
 					<div class="modal-footer">
-						<button type="button" class="btn btn-white" data-dismiss="modal">关闭</button>
+						<button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
 					</div>
 				</div>
 			</div>
 		</div>
-		<div class="modal inmodal fade" id="myModal2" tabindex="-1" role="dialog" aria-hidden="true">
+		<div class="modal fade" id="myModal2" tabindex="-1" role="dialog" aria-hidden="true">
 			<div class="modal-dialog">
 				<div class="modal-content">
 					<div class="modal-header">
@@ -84,12 +83,12 @@ if(strlen($userrow['phone'])==11){
 <div id="embed-captcha"></div>
 					</div>
 					<div class="modal-footer">
-						<button type="button" class="btn btn-white" data-dismiss="modal">关闭</button>
+						<button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
 					</div>
 				</div>
 			</div>
 		</div>
-		<div class="modal inmodal fade" id="myModal3" tabindex="-1" role="dialog" aria-hidden="true">
+		<div class="modal fade" id="myModal3" tabindex="-1" role="dialog" aria-hidden="true">
 			<div class="modal-dialog">
 				<div class="modal-content">
 					<div class="modal-header">
@@ -111,39 +110,39 @@ if(strlen($userrow['phone'])==11){
 <div id="embed-captcha"></div>
 					</div>
 					<div class="modal-footer">
-						<button type="button" class="btn btn-white" data-dismiss="modal">关闭</button>
+						<button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
 					</div>
 				</div>
 			</div>
 		</div>
-<div class="bg-light lter b-b wrapper-md hidden-print">
-  <h1 class="m-n font-thin h3">个人资料</h1>
-</div>
-<div class="wrapper-md control">
+<header class="lp-page-head">
+  <h1>个人资料</h1>
+</header>
+<div class="container">
 <?php if(isset($msg)){?>
 <div class="alert alert-info">
 	<?php echo $msg?>
 </div>
 <?php }?>
-<div class="tab-container ng-isolate-scope">
-<ul class="nav nav-tabs">
-	<li style="width: 25%;" align="center">
+<div>
+<ul class="nav nav-tabs nav-justified">
+	<li>
 		<a href="userinfo.php?mod=api">API信息</a>
 	</li>
-	<li style="width: 25%;" align="center" class="active">
+	<li class="active">
 		<a href="editinfo.php">修改资料</a>
 	</li>
-	<li style="width: 25%;" align="center">
+	<li>
 		<a href="userinfo.php?mod=account">修改密码</a>
 	</li>
 	<?php if($conf['cert_open']>0){?>
-	<li style="width: 25%;" align="center">
+	<li>
 		<a href="certificate.php">实名认证</a>
 	</li>
 	<?php }?>
 </ul>
 	<div class="tab-content">
-		<div class="tab-pane ng-scope active">
+		<div class="tab-pane active">
 			<form class="form-horizontal devform">
 				<div class="form-group"><div class="col-sm-offset-2 col-sm-4"><h4>收款账号设置：</h4></div></div>
 				<div class="form-group">
@@ -181,7 +180,7 @@ if(strlen($userrow['phone'])==11){
 				 </div>
 				</div>
 
-				<div class="line line-dashed b-b line-lg pull-in"></div>
+				<hr>
 				<div class="form-group"><div class="col-sm-offset-2 col-sm-4"><h4>联系方式设置：</h4></div></div>
 				<?php if($conf['verifytype']==1){?>
 				<div class="form-group">
@@ -260,7 +259,7 @@ if(strlen($userrow['phone'])==11){
 <?php if($conf['wxnotice']==1 || $conf['mailnotice']==1){
 	$userrow['msgconfig'] = unserialize($userrow['msgconfig']);
 ?>
-				<div class="line line-dashed b-b line-lg pull-in"></div>
+				<hr>
 				<div class="form-group"><div class="col-sm-offset-2 col-sm-4"><h4>消息提醒接收设置：</h4><?php if(!$userrow['wx_uid']&&$conf['wxnotice']==1){?><font color="#ff7373">微信公众号消息需要先绑定微信才可以收到消息提醒</font><?php }?></div></div>
 				<?php if($conf['wxnotice_tpl_order'] || $conf['msgconfig_order']){?><div class="form-group">
 					<label class="col-sm-2 control-label">新订单通知</label>
@@ -305,7 +304,7 @@ if(!$group_settings)$group_settings=$DB->getColumn("SELECT settings FROM pre_gro
 $channelinfo = json_decode($userrow['channelinfo'], true);
 if($group_settings){
 ?>
-				<div class="line line-dashed b-b line-lg pull-in"></div>
+				<hr>
 				<div class="form-group"><div class="col-sm-offset-2 col-sm-4"><h4>自定义接口信息设置：</h4></div></div>
 
 <?php foreach(explode(',',$group_settings) as $row){
@@ -320,7 +319,7 @@ if($group_settings){
 				 </div>
 				</div>
 <?php }}?>
-				<div class="line line-dashed b-b line-lg pull-in"></div>
+				<hr>
 				<div class="form-group"><div class="col-sm-offset-2 col-sm-4"><h4>支付手续费扣除模式选择：</h4></div></div>
 				<div class="form-group has-success">
 					<div class="col-sm-offset-2 col-sm-9">
@@ -338,7 +337,7 @@ if($group_settings){
 				 </div>
 				</div>
 
-				 <div class="line line-dashed b-b line-lg pull-in"></div>
+				 <hr>
 				<div class="form-group"><div class="col-sm-offset-2 col-sm-4"><h4>第三方账号绑定：</h4></div></div>
 				<?php if($conf['login_qq']>0){?>
 				<div class="form-group">
@@ -382,7 +381,6 @@ if($group_settings){
 </div>
 </div>
     </div>
-  </div>
 <?php include 'foot.php';?>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
 <script src="<?php echo $cdnpublic?>jquery.qrcode/1.0/jquery.qrcode.min.js"></script>

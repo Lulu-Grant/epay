@@ -7,7 +7,7 @@ $title='商户信息';
 include './head.php';
 if($islogin==1){}else exit("<script language='javascript'>window.location.href='./login.php';</script>");
 ?>
-  <div class="container" style="padding-top:70px;">
+  <div class="container">
 <?php
 $usergroup = [];
 $select = '';
@@ -28,7 +28,7 @@ $my=isset($_GET['my'])?$_GET['my']:null;
 if($my=='add')
 {
 ?>
-<div class="col-sm-12 col-md-10 col-lg-8 center-block" style="float: none;">
+<div class="col-sm-12 col-md-10 col-lg-8 center-block">
 <div class="panel panel-primary">
 <div class="panel-heading"><h3 class="panel-title">添加商户</h3></div>
 <div class="panel-body">
@@ -102,7 +102,7 @@ $row=$DB->getRow("select * from pre_user where uid='$uid' limit 1");
 if(!$row)showmsg('该商户不存在',4);
 $group=\lib\Channel::getGroup($row['gid']);
 ?>
-<div class="col-md-12 col-lg-10 center-block" style="float: none;">
+<div class="col-md-12 col-lg-10 center-block">
 <div class="panel panel-primary">
 <div class="panel-heading"><h3 class="panel-title">修改商户信息 UID:<?php echo $uid?></h3></div>
 <div class="panel-body">
@@ -230,7 +230,7 @@ if(!$row)showmsg('该商户不存在',4);
 $group=\lib\Channel::getGroup($row['gid']);
 $channelinfo = json_decode($row['channelinfo'], true);
 ?>
-<div class="col-md-12 col-lg-10 center-block" style="float: none;">
+<div class="col-md-12 col-lg-10 center-block">
 <div class="panel panel-primary">
 <div class="panel-heading"><h3 class="panel-title">修改商户信息 UID:<?php echo $uid?></h3></div>
 <div class="panel-body">
@@ -274,10 +274,9 @@ foreach($rs as $row){
 unset($rs);
 $list = $DB->getAll("SELECT A.*,B.type,B.name channelname FROM pre_subchannel A LEFT JOIN pre_channel B ON A.channel=B.id WHERE uid='$uid' ORDER BY A.id ASC");
 ?>
-<style>td{overflow: hidden;text-overflow: ellipsis;white-space: nowrap;max-width:300px;}</style>
 <div class="modal" id="modal-store" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" data-backdrop="static">
 	<div class="modal-dialog">
-		<div class="modal-content animated flipInX">
+		<div class="modal-content">
 			<div class="modal-header">
 				<button type="button" class="close" data-dismiss="modal"><span
 							aria-hidden="true">&times;</span><span
@@ -305,7 +304,7 @@ $list = $DB->getAll("SELECT A.*,B.type,B.name channelname FROM pre_subchannel A 
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-2 control-label no-padding-right">备注</label>
+						<label class="col-sm-2 control-label">备注</label>
 						<div class="col-sm-10">
 							<input type="text" class="form-control" name="name" id="name" placeholder="仅显示使用，不要与其他备注重复">
 						</div>
@@ -313,13 +312,13 @@ $list = $DB->getAll("SELECT A.*,B.type,B.name channelname FROM pre_subchannel A 
 				</form>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="btn btn-white" data-dismiss="modal">关闭</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
 				<button type="button" class="btn btn-primary" id="store" onclick="save()">保存</button>
 			</div>
 		</div>
 	</div>
 </div>
-<div class="col-md-12 col-lg-10 center-block" style="float: none;">
+<div class="col-md-12 col-lg-10 center-block">
 <div class="panel panel-primary">
 <div class="panel-heading"><h3 class="panel-title">修改商户信息 UID:<?php echo $uid?></h3></div>
 <div class="panel-body">
@@ -336,7 +335,7 @@ $list = $DB->getAll("SELECT A.*,B.type,B.name channelname FROM pre_subchannel A 
       </span>
    </h3></div>
       <div class="table-responsive">
-        <table class="table table-striped">
+        <table class="table table-striped table-ellipsis">
           <thead><tr><th>ID</th><th>支付方式</th><th>支付通道</th><th>子通道备注</th><th>自定义支付参数</th><th>状态</th><th>操作</th></tr></thead>
           <tbody>
 <?php
@@ -627,7 +626,7 @@ function testpay(subid, id) {
 	var ii = layer.open({
 		area: ['360px'],
 		title: '测试支付',
-		content: '<div class="form-group"><div class="input-group"><span class="input-group-addon"><span class="glyphicon glyphicon-shopping-cart"></span></span><input class="form-control" placeholder="订单名称" value="支付测试" name="test_name" type="text"></div></div><div class="form-group"><div class="input-group"><span class="input-group-addon"><span class="glyphicon glyphicon-yen"></span></span><input class="form-control" placeholder="订单金额" value="1" name="test_money" type="text"></div></div>',
+		content: '<div class="form-group"><div class="input-group"><span class="input-group-addon"><span class="fa fa-shopping-cart"></span></span><input class="form-control" placeholder="订单名称" value="支付测试" name="test_name" type="text"></div></div><div class="form-group"><div class="input-group"><span class="input-group-addon"><span class="fa fa-cny"></span></span><input class="form-control" placeholder="订单金额" value="1" name="test_money" type="text"></div></div>',
 		yes: function(){
 			var name = $("input[name='test_name']").val();
 			var money = $("input[name='test_money']").val();

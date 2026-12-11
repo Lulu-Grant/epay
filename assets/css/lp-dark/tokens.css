@@ -194,3 +194,30 @@ html.lp-dark .lp-brand-logo--doc {
     max-height: 63px;
   }
 }
+
+/* ---- 控制台（管理后台 / 商户中心）补充 token ---- */
+:root {
+  --lp-row-alt: rgba(255, 255, 255, 0.02);
+  --lp-row-hover: rgba(255, 255, 255, 0.04);
+  --lp-brand-hover: #7AA3FF;
+}
+
+/* 商户中心强调色（后台「用户中心风格」设置），只替换品牌色 */
+html[data-lp-accent="amber"] {
+  --lp-brand: #E8A33D;
+  --lp-brand-press: #C98A2A;
+  --lp-brand-hover: #F0B85E;
+  --lp-brand-soft: rgba(232, 163, 61, 0.16);
+}
+html[data-lp-accent="cyan"] {
+  --lp-brand: #22B8D8;
+  --lp-brand-press: #1798B4;
+  --lp-brand-hover: #4CCBE6;
+  --lp-brand-soft: rgba(34, 184, 216, 0.16);
+}
+html[data-lp-accent="violet"] {
+  --lp-brand: #9A86F2;
+  --lp-brand-press: #7F69E0;
+  --lp-brand-hover: #B1A1F7;
+  --lp-brand-soft: rgba(154, 134, 242, 0.16);
+}

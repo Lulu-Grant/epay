@@ -15,25 +15,7 @@ foreach($rs as $row){
 unset($rs);
 $orderRecent = \lib\ListQueryFilter::recentWindow();
 ?>
-<style>
-#orderItem .orderTitle{word-break:keep-all;}
-#orderItem .orderContent{word-break:break-all;}
-.dates{max-width: 120px;}
-@media screen and (max-width: 767px) {
-.table-responsive {
-    overflow-y: auto;
-}
-}
-.type-logo{width: 18px;margin-top: -2px;padding-right: 4px;}
-.order-summary-box{padding:10px 15px 0;}
-.order-summary-table{margin-bottom:0;}
-.order-summary-table td{font-size:15px;line-height:28px;}
-.order-summary-table b{font-size:16px;}
-.order-summary-note{padding:12px 0 2px;color:#777;}
-#orderDateHint{display:block;width:100%;clear:both;box-sizing:border-box;margin:8px 0 4px;padding:6px 10px;line-height:1.6;overflow-wrap:anywhere;color:var(--lp-info);background:var(--lp-bg-3);border:1px solid var(--lp-line);border-radius:4px;}
-</style>
-<link href="../assets/css/datepicker.css" rel="stylesheet">
-  <div class="container-fluid" style="padding-top:70px;">
+  <div class="container-fluid">
     <div class="col-xs-12">
 
 <form onsubmit="return searchSubmit()" method="GET" class="form-inline" id="searchToolbar">
@@ -71,7 +53,7 @@ $orderRecent = \lib\ListQueryFilter::recentWindow();
 	<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">批量操作 <span class="caret"></span></button>
 	<ul class="dropdown-menu"><li><a href="javascript:operation(0)">改未完成</a></li><li><a href="javascript:operation(1)">改已完成</a></li><li><a href="javascript:operation(2)">冻结订单</a></li><li><a href="javascript:operation(3)">解冻订单</a></li><li><a href="javascript:operation(4)">删除订单</a></li></ul>
   </div>
-  <div id="orderDateHint"></div>
+  <div id="orderDateHint" class="order-date-hint"></div>
 </form>
 
       <table id="listTable">
@@ -835,7 +817,7 @@ function addBlackList(stype, scontent){
 		area: ['380px'],
 		closeBtn: 2,
 		title: '添加黑名单',
-		content: '<div style="padding:15px"><div class="form-group"><div class="input-group"><div class="input-group-addon">'+stitle+'</div><input class="form-control" type="text" name="add_content" value="'+scontent+'" autocomplete="off" ></div></div><div class="form-group"><div class="input-group"><div class="input-group-addon">有效期</div><input class="form-control" type="text" name="add_days" value="0" autocomplete="off" placeholder="0为永久"><div class="input-group-addon">天</div></div></div><div class="form-group"><div class="input-group"><div class="input-group-addon">备注</div><input class="form-control" type="text" name="add_remark" value="" autocomplete="off" placeholder="选填"></div></div></div>',
+		content: '<div class="layer-pad"><div class="form-group"><div class="input-group"><div class="input-group-addon">'+stitle+'</div><input class="form-control" type="text" name="add_content" value="'+scontent+'" autocomplete="off" ></div></div><div class="form-group"><div class="input-group"><div class="input-group-addon">有效期</div><input class="form-control" type="text" name="add_days" value="0" autocomplete="off" placeholder="0为永久"><div class="input-group-addon">天</div></div></div><div class="form-group"><div class="input-group"><div class="input-group-addon">备注</div><input class="form-control" type="text" name="add_remark" value="" autocomplete="off" placeholder="选填"></div></div></div>',
 		btn: ['确认', '取消'],
 		yes: function(){
 			var content = $("input[name='add_content']").val();

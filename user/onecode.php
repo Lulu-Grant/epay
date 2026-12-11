@@ -18,20 +18,18 @@ $code_url = $siteurl.'paypage/?merchant='.urlencode($merchant);
 	}
 }*/
 ?>
- <div id="content" class="app-content" role="main">
-    <div class="app-content-body ">
-
-<div class="bg-light lter b-b wrapper-md hidden-print">
-  <h1 class="m-n font-thin h3">聚合收款</h1>
-</div>
-<div class="wrapper-md control">
+ <div id="content" role="main">
+<header class="lp-page-head">
+  <h1>聚合收款</h1>
+</header>
+<div class="container">
 <?php if(isset($msg)){?>
 <div class="alert alert-info">
 	<?php echo $msg?>
 </div>
 <?php }?>
 	<div class="panel panel-default">
-		<div class="panel-heading font-bold">
+		<div class="panel-heading">
 			<i class="fa fa-list"></i>&nbsp;产品介绍
 		</div>
 		<div class="panel-body">
@@ -42,7 +40,7 @@ $code_url = $siteurl.'paypage/?merchant='.urlencode($merchant);
 	<div class="row">
 	<div class="col-md-6">
 	<div class="panel panel-default">
-		<div class="panel-heading font-bold">
+		<div class="panel-heading">
 			<i class="fa fa-qrcode"></i>&nbsp;聚合收款配置
 		</div>
 		<div class="panel-body">
@@ -61,7 +59,7 @@ $code_url = $siteurl.'paypage/?merchant='.urlencode($merchant);
 		</div>
 	</div>
 	<div class="panel panel-default">
-		<div class="panel-heading font-bold">
+		<div class="panel-heading">
 			<i class="fa fa-qrcode"></i>&nbsp;你的聚合收款链接
 		</div>
 		<div class="panel-body">
@@ -75,7 +73,7 @@ $code_url = $siteurl.'paypage/?merchant='.urlencode($merchant);
 	</div>
 	<div class="col-md-6">
 	<div class="panel panel-default">
-		<div class="panel-heading font-bold">
+		<div class="panel-heading">
 			<i class="fa fa-qrcode"></i>&nbsp;你的聚合收款码
 		</div>
 		<div class="panel-body text-center">
@@ -114,7 +112,7 @@ $code_url = $siteurl.'paypage/?merchant='.urlencode($merchant);
 	</div>
 </div>
     </div>
-  </div>
+  
 
 <?php include 'foot.php';?>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>

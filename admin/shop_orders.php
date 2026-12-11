@@ -14,12 +14,8 @@ if (empty($_SESSION['shop_csrf_token'])) {
 }
 $csrf_token = $_SESSION['shop_csrf_token'];
 ?>
-<style>
-.shop-order-toolbar .form-control{max-width:180px}
-.shop-summary{margin-bottom:12px}
-</style>
-<div class="container-fluid" style="padding-top:70px;">
-  <div class="col-md-12 center-block" style="float:none;">
+<div class="container-fluid">
+  <div class="col-md-12 center-block">
     <div class="alert alert-info shop-summary" id="shop-summary">正在加载商城订单概况...</div>
     <div id="toolbar" class="shop-order-toolbar">
       <form class="form-inline" onsubmit="return searchOrders()">

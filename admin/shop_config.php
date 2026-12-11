@@ -22,8 +22,8 @@ function shop_admin_html($value)
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
 ?>
-<div class="container" style="padding-top:70px;">
-  <div class="col-md-8 center-block" style="float:none;">
+<div class="container">
+  <div class="col-md-8 center-block">
     <div class="panel panel-primary">
       <div class="panel-heading"><h3 class="panel-title">商城配置</h3></div>
       <div class="panel-body">

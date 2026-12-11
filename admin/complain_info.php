@@ -38,35 +38,10 @@ function getRoleIcon($role){
 
 $my=isset($_GET['my'])?$_GET['my']:null;
 ?>
-<style>
-.img-complain{display:inline-block;overflow:hidden;margin:4px 4px 0 0;padding:5px;width:135px;height:135px;border:1px solid #ccc;border-radius:4px;background-color:#fff}
-.img-complain img{width:100%;height:100%;object-fit:cover}
-.img-reply{width:110px;height:110px}
-button.pull-right{margin-top:-5px}
-.timeline{position:relative;margin:15px 0;padding:0;list-style:none}
-.timeline:before{position:absolute;top:0;bottom:0;left:31px;width:4px;border-radius:2px;background:#ddd;content:""}
-.timeline>li{position:relative;margin-right:10px;margin-bottom:15px}
-.timeline>li:after,.timeline>li:before{display:table;content:" "}
-.timeline>li:after{clear:both}
-.timeline>li>.timeline-item{position:relative;margin-top:0;margin-right:15px;margin-left:60px;padding:0;border-radius:3px;background:#fff;-webkit-box-shadow:0 1px 1px rgba(0,0,0,.1);box-shadow:0 1px 1px rgba(0,0,0,.1);color:#444}
-.timeline>li>.timeline-item>.time{float:right;padding:10px;color:#777;font-size:12px}
-.timeline>li>.timeline-item>.timeline-header{margin:0;padding:10px;border-bottom:1px solid #f4f4f4;color:#23527c;font-weight:600;font-size:14px}
-.timeline>li>.timeline-item>.timeline-body{padding:10px}
-.timeline>li>.fa{position:absolute;top:0;left:18px;width:30px;height:30px;border-radius:50%;background:#d2d6de;color:#fff;text-align:center;font-size:15px;line-height:30px}
-.bg-merchat{background-color:#f39c12!important}
-.bg-user{background-color:#00c0ef!important}
-.bg-system{background-color:#00a65a!important}
-.image-list{display:none;margin-bottom:-5px;padding:10px 0}
-.image-list li{position:relative;display:block;margin-bottom:5px;padding:0 10px;height:25px;background:#f2f2f2;line-height:25px}
-.image-list span{display:inline-block;margin-right:20px;vertical-align:middle}
-.image-list .file-type{margin-right:5px}
-.image-list .file-txt{overflow:hidden;max-width:70%;color:#666;text-overflow:ellipsis;white-space:nowrap}
-.image-list a{position:absolute;top:0;right:10px;display:inline-block}
-</style>
 
-<div class="container" style="padding-top:70px;">
+<div class="container">
 <div class="row">
-<div class="col-sm-12 col-md-10 col-lg-8 center-block" style="float: none;">
+<div class="col-sm-12 col-md-10 col-lg-8 center-block">
 <?php
 $id = intval($_GET['id']);
 $row = $DB->find('complain', '*', ['id'=>$id]);
@@ -224,7 +199,7 @@ $order = $DB->find('order', 'trade_no,out_trade_no,money,name,buyer,status', ['t
 </div>
 </div>
 <?php } }else{?>
-<div class="panel panel-default" style="background-color: #ecf0f5;">
+<div class="panel panel-default">
 <div class="panel-heading"><h3 class="panel-title">协商历史记录<?php if(!($showtype=='alipay' && $row['status']==2)){?><button onclick="replyForm()" class="pull-right btn btn-sm btn-warning" target="_blank">回复用户</button></h3><?php }?></div>
     <ul class="timeline">
 <?php foreach($row['reply_detail_infos'] as $detail){
@@ -259,7 +234,7 @@ $order = $DB->find('order', 'trade_no,out_trade_no,money,name,buyer,status', ['t
                     <div class="alert alert-info">请与用户充分协商沟通，确认投诉问题已达成和解后，在此提交处理结果。</div>
 					<?php if($showtype=='alipayrisk'){?>
 					<div class="form-group">
-						<label class="col-sm-3 control-label no-padding-right">处理结果</label>
+						<label class="col-sm-3 control-label">处理结果</label>
 						<div class="col-sm-9">
 							<select name="code" class="form-control">
 								<option value="CONSENSUS_WITH_CLIENT">已联系到用户，协商一致，无异议</option><option value="RECTIFICATION_NO_REFUND">不涉及退款，已针对投诉内容进行整改</option><option value="REFUND">已退款，用户无异议</option><option value="SUBMIT_PROOF_NOT_CONTACTED">已提交证明材料</option><option value="ORTHER">其他</option>
@@ -267,14 +242,14 @@ $order = $DB->find('order', 'trade_no,out_trade_no,money,name,buyer,status', ['t
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-3 control-label no-padding-right">处理备注</label>
+						<label class="col-sm-3 control-label">处理备注</label>
 						<div class="col-sm-9">
                             <textarea class="form-control" name="content" placeholder="本次投诉处理的备注信息" rows="3"></textarea>
 						</div>
 					</div>
 					<?php }else{?>
 					<div class="form-group">
-						<label class="col-sm-3 control-label no-padding-right">处理结果</label>
+						<label class="col-sm-3 control-label">处理结果</label>
 						<div class="col-sm-9">
 							<select name="code" class="form-control">
 								<option value="03">已发货</option><option value="05">已完成售后服务</option><option value="06">非我方责任范围</option><option value="02">通过其他方式退款</option><option value="04">其他</option>
@@ -282,14 +257,14 @@ $order = $DB->find('order', 'trade_no,out_trade_no,money,name,buyer,status', ['t
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-3 control-label no-padding-right">处理说明</label>
+						<label class="col-sm-3 control-label">处理说明</label>
 						<div class="col-sm-9">
                             <textarea class="form-control" name="content" placeholder="请确认已解决用户问题后，再反馈处理结果！" rows="3"></textarea>
 						</div>
 					</div>
 					<?php }?>
 					<div class="form-group">
-						<label class="col-sm-3 control-label no-padding-right">上传图片（选填）</label>
+						<label class="col-sm-3 control-label">上传图片（选填）</label>
 						<div class="col-sm-9">
                             <ul id="feedbackImages" class="image-list"></ul>
 							<a href="javascript:uploadImage()" class="btn btn-default">添加图片</a><span class="text-muted">（最多4张，大小不超过5M）</span>
@@ -298,7 +273,7 @@ $order = $DB->find('order', 'trade_no,out_trade_no,money,name,buyer,status', ['t
 				</form>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="btn btn-white" data-dismiss="modal">取消</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
 				<button type="button" class="btn btn-primary" onclick="feedbackSubmit()">确定</button>
 			</div>
 		</div>
@@ -317,13 +292,13 @@ $order = $DB->find('order', 'trade_no,out_trade_no,money,name,buyer,status', ['t
 				<form class="form-horizontal" id="form-reply">
 					<?php if($showtype=='alipay'){?><div class="alert alert-info">留言仅供双方交流，不影响投诉进度。</div><?php }?>
 					<div class="form-group">
-						<label class="col-sm-3 control-label no-padding-right">回复内容</label>
+						<label class="col-sm-3 control-label">回复内容</label>
 						<div class="col-sm-9">
                             <textarea class="form-control" name="content" placeholder="" rows="3"></textarea>
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-3 control-label no-padding-right">上传图片（选填）</label>
+						<label class="col-sm-3 control-label">上传图片（选填）</label>
 						<div class="col-sm-9">
                             <ul id="replyImages" class="image-list"></ul>
 							<a href="javascript:uploadImage()" class="btn btn-default">添加图片</a><span class="text-muted">（最多4张，大小不超过5M）</span>
@@ -332,7 +307,7 @@ $order = $DB->find('order', 'trade_no,out_trade_no,money,name,buyer,status', ['t
 				</form>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="btn btn-white" data-dismiss="modal">取消</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
 				<button type="button" class="btn btn-primary" onclick="replySubmit()">确定</button>
 			</div>
 		</div>
@@ -351,13 +326,13 @@ $order = $DB->find('order', 'trade_no,out_trade_no,money,name,buyer,status', ['t
 				<form class="form-horizontal" id="form-supplement">
                     <div class="alert alert-info">请上传投诉处理凭证，便于客服更好的判定纠纷责任方。</div>
 					<div class="form-group">
-						<label class="col-sm-3 control-label no-padding-right">凭证内容</label>
+						<label class="col-sm-3 control-label">凭证内容</label>
 						<div class="col-sm-9">
                             <textarea class="form-control" name="content" placeholder="" rows="3"></textarea>
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-3 control-label no-padding-right">上传图片（选填）</label>
+						<label class="col-sm-3 control-label">上传图片（选填）</label>
 						<div class="col-sm-9">
                             <ul id="supplementImages" class="image-list"></ul>
 							<a href="javascript:uploadImage()" class="btn btn-default">添加图片</a><span class="text-muted">（最多4张，大小不超过5M）</span>
@@ -366,7 +341,7 @@ $order = $DB->find('order', 'trade_no,out_trade_no,money,name,buyer,status', ['t
 				</form>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="btn btn-white" data-dismiss="modal">取消</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
 				<button type="button" class="btn btn-primary" onclick="supplementSubmit()">确定</button>
 			</div>
 		</div>
@@ -385,7 +360,7 @@ $order = $DB->find('order', 'trade_no,out_trade_no,money,name,buyer,status', ['t
 				<form class="form-horizontal" id="form-refund-progress">
 					<div class="alert alert-info">针对“申请退款单”，需要商户明确返回是否可退款的审批结果。<br/>如同意退款，需额外点击退款进行原路退款，退款到账后，投诉单的状态将自动扭转为“处理完成”。<br/>如拒绝退款，并说明拒绝退款原因，投诉单的状态将自动扭转为“处理完成”。</div>
 					<div class="form-group">
-						<label class="col-sm-3 control-label no-padding-right">审批动作</label>
+						<label class="col-sm-3 control-label">审批动作</label>
 						<div class="col-sm-9">
 							<label class="radio-inline"><input type="radio" name="code" value="1" checked onchange="changeRefundAction()"> 同意退款</label>
 							<label class="radio-inline"><input type="radio" name="code" value="0" onchange="changeRefundAction()"> 拒绝退款</label>
@@ -393,19 +368,19 @@ $order = $DB->find('order', 'trade_no,out_trade_no,money,name,buyer,status', ['t
 					</div>
 					<div id="form-refund-progress-reject" style="display:none">
 						<div class="form-group">
-							<label class="col-sm-3 control-label no-padding-right">拒绝原因</label>
+							<label class="col-sm-3 control-label">拒绝原因</label>
 							<div class="col-sm-9">
 								<textarea class="form-control" name="content" placeholder="填写拒绝退款的原因" rows="3"></textarea>
 							</div>
 						</div>
 						<div class="form-group">
-							<label class="col-sm-3 control-label no-padding-right">备注（选填）</label>
+							<label class="col-sm-3 control-label">备注（选填）</label>
 							<div class="col-sm-9">
 								<textarea class="form-control" name="remark" placeholder="任何需要向微信支付客服反馈的信息" rows="3"></textarea>
 							</div>
 						</div>
 						<div class="form-group">
-							<label class="col-sm-3 control-label no-padding-right">举证图片（选填）</label>
+							<label class="col-sm-3 control-label">举证图片（选填）</label>
 							<div class="col-sm-9">
 								<ul id="refundProgressImages" class="image-list"></ul>
 								<a href="javascript:uploadImage()" class="btn btn-default">添加图片</a><span class="text-muted">（最多4张，大小不超过5M）</span>
@@ -415,7 +390,7 @@ $order = $DB->find('order', 'trade_no,out_trade_no,money,name,buyer,status', ['t
 				</form>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="btn btn-white" data-dismiss="modal">取消</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
 				<button type="button" class="btn btn-primary" onclick="refundProgressSubmit()">确定</button>
 			</div>
 		</div>

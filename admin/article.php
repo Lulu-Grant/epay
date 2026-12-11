@@ -4,8 +4,8 @@ $title='文章管理';
 include './head.php';
 if($islogin==1){}else exit("<script language='javascript'>window.location.href='./login.php';</script>");
 ?>
-  <div class="container" style="padding-top:70px;">
-    <div class="col-sm-12 col-md-10 center-block" style="float: none;">
+  <div class="container">
+    <div class="col-sm-12 col-md-10 center-block">
 <?php
 $my=isset($_GET['my'])?$_GET['my']:null;
 

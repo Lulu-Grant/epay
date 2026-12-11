@@ -22,8 +22,8 @@ if($islogin==1){}else exit("<script language='javascript'>window.location.href='
     </div>
   </div>
 </div>
-  <div class="container" style="padding-top:70px;">
-    <div class="col-xs-12 col-lg-10 center-block" style="float: none;">
+  <div class="container">
+    <div class="col-xs-12 col-lg-10 center-block">
 <?php
 function getkm($len = 18)
 {
@@ -56,7 +56,7 @@ echo '<a href="./invitecode.php" class="btn btn-default btn-block">>>返回邀�
 
 elseif($my=='del'){
 echo '<div class="panel panel-primary">
-<div class="panel-heading w h"><h3 class="panel-title">删除邀请码</h3></div>
+<div class="panel-heading"><h3 class="panel-title">删除邀请码</h3></div>
 <div class="panel-body box">';
 $id=$_GET['id'];
 $sql=$DB->query("DELETE FROM pre_invitecode WHERE id='$id'");
@@ -68,38 +68,38 @@ echo '<hr/><a href="./invitecode.php">>>返回邀请码列表</a></div></div>';
 elseif($my=='qk'){//清空邀请码
 if(!checkRefererHost())exit();
 echo '<div class="panel panel-primary">
-<div class="panel-heading w h"><h3 class="panel-title">清空邀请码</h3></div>
+<div class="panel-heading"><h3 class="panel-title">清空邀请码</h3></div>
 <div class="panel-body box">
 您确认要清空所有邀请码吗？清空后无法恢复！<br><a href="./invitecode.php?my=qk2">确认</a> | <a href="javascript:history.back();">返回</a></div></div>';
 }
 elseif($my=='qk2'){//清空邀请码结果
 if(!checkRefererHost())exit();
 echo '<div class="panel panel-primary">
-<div class="panel-heading w h"><h3 class="panel-title">清空邀请码</h3></div>
+<div class="panel-heading"><h3 class="panel-title">清空邀请码</h3></div>
 <div class="panel-body box">';
 if($DB->query("DELETE FROM pre_invitecode WHERE 1")==true){
-echo '<div class="box">清空成功.</div>';
+echo '<div class="panel-body">清空成功.</div>';
 }else{
-echo'<div class="box">清空失败.</div>';
+echo'<div class="panel-body">清空失败.</div>';
 }
 echo '<hr/><a href="./invitecode.php">>>返回邀请码列表</a></div></div>';
 }
 elseif($my=='qkuse'){//清空已使用邀请码
 if(!checkRefererHost())exit();
 echo '<div class="panel panel-primary">
-<div class="panel-heading w h"><h3 class="panel-title">清空邀请码</h3></div>
+<div class="panel-heading"><h3 class="panel-title">清空邀请码</h3></div>
 <div class="panel-body box">
 您确认要清空所有邀请码吗？清空后无法恢复！<br><a href="./invitecode.php?my=qkuse2">确认</a> | <a href="javascript:history.back();">返回</a></div></div>';
 }
 elseif($my=='qkuse2'){//清空已使用邀请码结果
 if(!checkRefererHost())exit();
 echo '<div class="panel panel-primary">
-<div class="panel-heading w h"><h3 class="panel-title">清空邀请码</h3></div>
+<div class="panel-heading"><h3 class="panel-title">清空邀请码</h3></div>
 <div class="panel-body box">';
 if($DB->exec("DELETE FROM pre_invitecode WHERE status=1")!==false){
-echo '<div class="box">清空成功.</div>';
+echo '<div class="panel-body">清空成功.</div>';
 }else{
-echo'<div class="box">清空失败.</div>';
+echo'<div class="panel-body">清空失败.</div>';
 }
 echo '<hr/><a href="./invitecode.php">>>返回邀请码列表</a></div></div>';
 }

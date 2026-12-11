@@ -1,35 +1,15 @@
-  <!-- / content -->
-
-  <!-- footer -->
-  <footer id="footer" class="app-footer" role="footer">
-        <div class="wrapper b-t bg-light">
-      <span class="pull-right">Powered by <a href="/" target="_blank"><?php echo $conf['sitename']?></a></span>
-    	&copy; 2016-<?php echo date("Y")?> Copyright.
-    </div>
-  </footer>
-  <!-- / footer -->
-
-</div>
-
+<footer class="lp-footer">&copy; 2016-<?php echo date("Y")?> <a href="/" target="_blank" rel="noopener"><?php echo $conf['sitename']?></a></footer>
 <script src="<?php echo $cdnpublic?>jquery/3.4.1/jquery.min.js"></script>
 <script src="<?php echo $cdnpublic?>twitter-bootstrap/3.4.1/js/bootstrap.min.js"></script>
-<script src="./assets/js/ui-load.js"></script>
-<script src="./assets/js/ui-jp.config.js"></script>
-<script src="./assets/js/ui-jp.js"></script>
-<script src="./assets/js/ui-nav.js"></script>
-<script src="./assets/js/ui-toggle.js"></script>
 <script>
 (function(){
-  function bindExpanded(buttonId, targetId, openClass){
-    var button=document.getElementById(buttonId), target=document.getElementById(targetId);
-    if(!button || !target) return;
-    function sync(){ button.setAttribute('aria-expanded', target.classList.contains(openClass) ? 'true' : 'false'); }
-    button.addEventListener('click', function(){ window.setTimeout(sync, 0); });
-    if(window.MutationObserver) new MutationObserver(sync).observe(target, {attributes:true, attributeFilter:['class']});
-    sync();
+  var body=document.body,toggles=document.querySelectorAll('[data-lp-aside]');
+  function set(open){
+    body.classList.toggle('lp-aside-open',open);
+    for(var i=0;i<toggles.length;i++) if(toggles[i].hasAttribute('aria-expanded')) toggles[i].setAttribute('aria-expanded',open?'true':'false');
   }
-  bindExpanded('merchant-account-toggle', 'merchant-account-menu', 'show');
-  bindExpanded('merchant-nav-toggle', 'merchant-primary-nav', 'off-screen');
+  for(var i=0;i<toggles.length;i++) toggles[i].addEventListener('click',function(){set(!body.classList.contains('lp-aside-open'));});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&body.classList.contains('lp-aside-open'))set(false);});
 })();
 </script>
 </body>

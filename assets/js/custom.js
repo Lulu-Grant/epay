@@ -59,6 +59,8 @@ if (typeof $.fn.bootstrapTable !== "undefined") {
 		showColumns: true,
 		minimumCountColumns: 2,
 		showFullscreen: true,
+		iconsPrefix: 'fa',
+		icons: {columns: 'fa-th-list', fullscreen: 'fa-arrows-alt', refresh: 'fa-refresh', toggleOff: 'fa-toggle-off', toggleOn: 'fa-toggle-on', detailOpen: 'fa-plus', detailClose: 'fa-minus', paginationSwitchDown: 'fa-caret-square-o-down', paginationSwitchUp: 'fa-caret-square-o-up', search: 'fa-search', clearSearch: 'fa-trash'},
 		paginationPreText: '前页',
 		paginationNextText: '后页',
 		showJumpTo: true,

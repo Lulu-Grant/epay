@@ -7,8 +7,8 @@ $title='支付插件';
 include './head.php';
 if($islogin==1){}else exit("<script language='javascript'>window.location.href='./login.php';</script>");
 ?>
-  <div class="container" style="padding-top:70px;">
-    <div class="col-sm-12 col-md-10 col-lg-9 center-block" style="float: none;">
+  <div class="container">
+    <div class="col-sm-12 col-md-10 col-lg-9 center-block">
 <?php
 $my=isset($_GET['my'])?$_GET['my']:null;
 if($my=='refresh') {
@@ -34,7 +34,7 @@ echo '<tr><td><b>'.$res['name'].'</b></td><td>'.$res['showname'].'</td><td>'.($r
         </table>
       </div>
 	  <div class="panel-footer">
-          <span class="glyphicon glyphicon-info-sign"></span> 支付插件目录：/plugins/，请将符合要求的支付插件源码解压到支付插件目录，然后点击 刷新插件列表 即可显示在该列表中。
+          <span class="fa fa-info-circle"></span> 支付插件目录：/plugins/，请将符合要求的支付插件源码解压到支付插件目录，然后点击 刷新插件列表 即可显示在该列表中。
         </div>
 	</div>
 <?php }?>

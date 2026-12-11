@@ -7,11 +7,8 @@ $title='批量结算';
 include './head.php';
 if($islogin==1){}else exit("<script language='javascript'>window.location.href='./login.php';</script>");
 ?>
-<style>
-img.logo{width:14px;height:14px;margin:0 5px 0 3px;}
-</style>
-  <div class="container" style="padding-top:70px;">
-    <div class="col-xs-12 col-sm-10 col-lg-8 center-block" style="float: none;">
+  <div class="container">
+    <div class="col-xs-12 col-sm-10 col-lg-8 center-block">
       <div class="panel panel-primary">
         <div class="panel-heading"><h3 class="panel-title">批量结算操作<span class="pull-right"><a href="javascript:createBatch()" class="btn btn-default btn-xs"><i class="fa fa-plus"></i> 生成结算批次</a></span></h3></div>
 		<table class="table table-striped">
@@ -64,7 +61,7 @@ echo'</ul></div>';
 #分页
 ?>
 		<div class="panel-footer">
-          <span class="glyphicon glyphicon-info-sign"></span> 结算标准：金额大于<?php echo $conf['settle_money']?>元，或主动申请的<br/><span class="glyphicon glyphicon-info-sign"></span> 点击 生成结算批次 之后会将所有"<font color="blue">待结算</font>"状态的记录更改为"<font color="orange">正在结算</font>"，通过转账接口转账之后会将状态更改为"<font color="green">已完成</font>"，如果是手动转账，需要手动将状态更改为"<font color="green">已完成</font>"
+          <span class="fa fa-info-circle"></span> 结算标准：金额大于<?php echo $conf['settle_money']?>元，或主动申请的<br/><span class="fa fa-info-circle"></span> 点击 生成结算批次 之后会将所有"<font color="blue">待结算</font>"状态的记录更改为"<font color="orange">正在结算</font>"，通过转账接口转账之后会将状态更改为"<font color="green">已完成</font>"，如果是手动转账，需要手动将状态更改为"<font color="green">已完成</font>"
         </div>
       </div>
     </div>

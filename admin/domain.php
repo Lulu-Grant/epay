@@ -7,7 +7,7 @@ $title='授权支付域名';
 include './head.php';
 if($islogin==1){}else exit("<script language='javascript'>window.location.href='./login.php';</script>");
 ?>
-  <div class="container" style="padding-top:70px;">
+  <div class="container">
     <div class="col-xs-12">
 <form onsubmit="return searchSubmit()" method="GET" class="form-inline" id="searchToolbar">
   <div class="form-group">
@@ -111,7 +111,7 @@ function addDomain(){
 		area: ['350px'],
 		closeBtn: 2,
 		title: '添加授权支付域名',
-		content: '<div style="padding:15px"><div class="form-group"><input class="form-control" type="text" name="adduid" value="'+adduid+'" autocomplete="off" placeholder="商户ID"></div><div class="form-group"><input class="form-control" type="text" name="content" value="" autocomplete="off" placeholder="请输入域名，支持通配符*"></div></div>',
+		content: '<div class="layer-pad"><div class="form-group"><input class="form-control" type="text" name="adduid" value="'+adduid+'" autocomplete="off" placeholder="商户ID"></div><div class="form-group"><input class="form-control" type="text" name="content" value="" autocomplete="off" placeholder="请输入域名，支持通配符*"></div></div>',
 		btn: ['确认', '取消'],
 		yes: function(){
 			var adduid = $("input[name='adduid']").val();

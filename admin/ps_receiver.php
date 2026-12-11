@@ -7,7 +7,7 @@ $title='分账规则列表';
 include './head.php';
 if($islogin==1){}else exit("<script language='javascript'>window.location.href='./login.php';</script>");
 ?>
-  <div class="container" style="padding-top:70px;">
+  <div class="container">
     <div class="col-md-12">
 <?php
 $support_plugins = \lib\ProfitSharing\CommUtil::$plugins;
@@ -27,7 +27,7 @@ if(isset($_GET['value']) && !empty($_GET['value'])) {
 ?>
 <div class="modal" id="modal-store" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" data-backdrop="static">
 	<div class="modal-dialog">
-		<div class="modal-content animated flipInX">
+		<div class="modal-content">
 			<div class="modal-header">
 				<button type="button" class="close" data-dismiss="modal"><span
 							aria-hidden="true">&times;</span><span
@@ -39,7 +39,7 @@ if(isset($_GET['value']) && !empty($_GET['value'])) {
 					<input type="hidden" name="action" id="action"/>
 					<input type="hidden" name="id" id="id"/>
 					<div class="form-group">
-						<label class="col-sm-3 control-label no-padding-right">支付通道</label>
+						<label class="col-sm-3 control-label">支付通道</label>
 						<div class="col-sm-9">
 							<select name="channel" id="channel" class="form-control" onchange="changeChannel()">
 								<option value="0">请选择支付通道</option><?php echo $channel_select; ?>
@@ -48,33 +48,33 @@ if(isset($_GET['value']) && !empty($_GET['value'])) {
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-3 control-label no-padding-right">商户ID</label>
+						<label class="col-sm-3 control-label">商户ID</label>
 						<div class="col-sm-9">
 							<input type="text" class="form-control" name="uid" id="uid" placeholder="可留空，留空则为当前支付通道所有订单">
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-3 control-label no-padding-right">接收方账号</label>
+						<label class="col-sm-3 control-label">接收方账号</label>
 						<div class="col-sm-9">
 							<input type="text" class="form-control" name="account" id="account" placeholder="">
 							<font color="green" id="account_note"></font>
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-3 control-label no-padding-right">接收方姓名</label>
+						<label class="col-sm-3 control-label">接收方姓名</label>
 						<div class="col-sm-9">
 							<input type="text" class="form-control" name="name" id="name" placeholder="可留空，不填写则不校验真实姓名">
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-3 control-label no-padding-right">分账比例</label>
+						<label class="col-sm-3 control-label">分账比例</label>
 						<div class="col-sm-9">
 						<div class="input-group"><input type="text" class="form-control" name="rate" id="rate" placeholder="填写1~100的数字"><span class="input-group-addon">%</span></div>
 						<font color="green">一般限制最高30%（微信还需要减去手续费，例如手续费是0.6%，则填写29.4%）</font>
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-3 control-label no-padding-right">订单最小金额</label>
+						<label class="col-sm-3 control-label">订单最小金额</label>
 						<div class="col-sm-9">
 						<div class="input-group"><input type="text" class="form-control" name="minmoney" id="minmoney" placeholder="订单超过该金额才进行分账"><span class="input-group-addon">元</span></div>
 						</div>
@@ -82,7 +82,7 @@ if(isset($_GET['value']) && !empty($_GET['value'])) {
 				</form>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="btn btn-white" data-dismiss="modal">关闭</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
 				<button type="button" class="btn btn-primary" id="store" onclick="save()">保存</button>
 			</div>
 		</div>

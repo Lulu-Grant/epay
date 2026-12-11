@@ -10,9 +10,9 @@ $loader_ext = $is_win ? 'dll' : 'so';
 $loader_path = ROOT.'assets/loader/swoole_loader_'.$php_v.'_nts.' . $loader_ext;
 $loader_path = str_replace('/', DIRECTORY_SEPARATOR, $loader_path);
 ?>
-<div class="container" style="padding-top:70px;">
+<div class="container">
   <div class="row">
-    <div class="col-xs-12 col-sm-10 col-lg-8 center-block" style="float: none;">
+    <div class="col-xs-12 col-sm-10 col-lg-8 center-block">
 <?php
 if($p_v[0] < 8.0 || $p_v[0] >= 8.1){
     showmsg('当前插件只支持PHP-8.0版本！');

@@ -16,23 +16,10 @@ foreach($rs as $row){
 }
 unset($rs);
 ?>
-<style>
-.form-inline .form-control {
-    display: inline-block;
-    width: auto;
-    vertical-align: middle;
-}
-.form-inline .form-group {
-    display: inline-block;
-    margin-bottom: 0;
-    vertical-align: middle;
-}
-.type-logo{width: 18px;margin-top: -2px;padding-right: 4px;}
-</style>
 
 <div class="modal" id="modal-store" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" data-backdrop="static">
 	<div class="modal-dialog">
-		<div class="modal-content animated flipInX">
+		<div class="modal-content">
 			<div class="modal-header">
 				<button type="button" class="close" data-dismiss="modal"><span
 							aria-hidden="true">&times;</span><span
@@ -44,19 +31,19 @@ unset($rs);
 					<input type="hidden" name="action" id="action"/>
 					<input type="hidden" name="id" id="id"/>
 					<div class="form-group">
-						<label class="col-sm-2 control-label no-padding-right">显示名称</label>
+						<label class="col-sm-2 control-label">显示名称</label>
 						<div class="col-sm-10">
 							<input type="text" class="form-control" name="name" id="name" placeholder="仅显示使用，不要与其他通道名称重复">
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-2 control-label no-padding-right">分成比例</label>
+						<label class="col-sm-2 control-label">分成比例</label>
 						<div class="col-sm-10">
 							<div class="input-group"><input type="text" class="form-control" name="rate" id="rate" placeholder="在没配置用户组的情况下以此费率为准" title="是指给商户的分成比例"><span class="input-group-addon">%</span></div>
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-2 control-label no-padding-right">通道成本</label>
+						<label class="col-sm-2 control-label">通道成本</label>
 						<div class="col-sm-10">
 							<div class="input-group"><input type="text" class="form-control" name="costrate" id="costrate" placeholder="仅用于统计利润，可留空，默认为0"><span class="input-group-addon">%</span></div>
 						</div>
@@ -66,7 +53,7 @@ unset($rs);
 						<div class="col-sm-10">
 							<div class="input-group"><select name="mode" id="mode" class="form-control" onchange="changeMode()">
 								<option value="0">支付金额扣除手续费后加入商户余额（默认）</option><option value="1">支付完成后不给商户加余额，同时需扣手续费</option>
-							</select><a tabindex="0" class="input-group-addon" role="button" data-toggle="popover" data-trigger="focus" title="通道模式说明" data-placement="bottom" data-content="【第一种模式】资金由平台代收，然后结算给商户，手续费从每笔订单直接扣除 【第二种模式】资金由上游直接结算给商户，手续费从商户余额扣除，商户需先充值余额否则无法支付"><span class="glyphicon glyphicon-info-sign"></span></a></div>
+							</select><a tabindex="0" class="input-group-addon" role="button" data-toggle="popover" data-trigger="focus" title="通道模式说明" data-placement="bottom" data-content="【第一种模式】资金由平台代收，然后结算给商户，手续费从每笔订单直接扣除 【第二种模式】资金由上游直接结算给商户，手续费从商户余额扣除，商户需先充值余额否则无法支付"><span class="fa fa-info-circle"></span></a></div>
 						</div>
 					</div>
 					<div class="form-group">
@@ -85,7 +72,7 @@ unset($rs);
 						</div>
 					</div>
 					<div class="form-group">
-						<label class="col-sm-2 control-label no-padding-right">单日限额</label>
+						<label class="col-sm-2 control-label">单日限额</label>
 						<div class="col-sm-10">
 							<input type="text" class="form-control" name="daytop" id="daytop" placeholder="0或留空为没有单日限额，超出限额会暂停使用该通道" title="修改后第二天生效">
 						</div>
@@ -93,14 +80,14 @@ unset($rs);
 					<div class="row">
 					<div class="col-sm-6">
 					<div class="form-group">
-						<label class="col-sm-4 control-label no-padding-right">单笔最小</label>
+						<label class="col-sm-4 control-label">单笔最小</label>
 						<div class="col-sm-8">
 							<input type="text" class="form-control" name="paymin" id="paymin" placeholder="留空无单笔最小限额">
 						</div>
 					</div>
 					</div><div class="col-sm-6">
 					<div class="form-group">
-						<label class="col-sm-4 control-label no-padding-right">单笔最大</label>
+						<label class="col-sm-4 control-label">单笔最大</label>
 						<div class="col-sm-8">
 							<input type="text" class="form-control" name="paymax" id="paymax" placeholder="留空无单笔最大限额">
 						</div>
@@ -110,14 +97,14 @@ unset($rs);
 				</form>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="btn btn-white" data-dismiss="modal">关闭</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
 				<button type="button" class="btn btn-primary" id="store" onclick="save()">保存</button>
 			</div>
 		</div>
 	</div>
 </div>
 
-  <div class="container" style="padding-top:70px;">
+  <div class="container">
   <div class="row">
     <div class="col-xs-12">
 <form onsubmit="return searchSubmit()" method="GET" class="form-inline" id="searchToolbar">
@@ -568,7 +555,7 @@ function testpay(id) {
 	var ii = layer.open({
 		area: [Math.min(360, Math.max(240, window.innerWidth - 24))+'px'],
 		title: '测试支付',
-		content: '<div class="form-group"><div class="input-group"><span class="input-group-addon"><span class="glyphicon glyphicon-shopping-cart"></span></span><input class="form-control" placeholder="订单名称" value="支付测试" name="test_name" type="text"></div></div><div class="form-group"><div class="input-group"><span class="input-group-addon"><span class="glyphicon glyphicon-yen"></span></span><input class="form-control" placeholder="订单金额" value="1" name="test_money" type="text"></div></div>',
+		content: '<div class="form-group"><div class="input-group"><span class="input-group-addon"><span class="fa fa-shopping-cart"></span></span><input class="form-control" placeholder="订单名称" value="支付测试" name="test_name" type="text"></div></div><div class="form-group"><div class="input-group"><span class="input-group-addon"><span class="fa fa-cny"></span></span><input class="form-control" placeholder="订单金额" value="1" name="test_money" type="text"></div></div>',
 		yes: function(){
 			var name = $("input[name='test_name']").val();
 			var money = $("input[name='test_money']").val();

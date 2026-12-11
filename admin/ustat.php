@@ -8,13 +8,7 @@ include './head.php';
 if($islogin==1){}else exit("<script language='javascript'>window.location.href='./login.php';</script>");
 
 ?>
-<style>
-#orderItem .orderTitle{word-break:keep-all;}
-#orderItem .orderContent{word-break:break-all;}
-.dates{max-width: 120px;}
-</style>
-<link href="../assets/css/datepicker.css" rel="stylesheet">
-  <div class="container" style="padding-top:70px;">
+  <div class="container">
     <div class="col-xs-12">
 <form method="GET" class="form-inline" id="searchToolbar">
   <div class="input-group">

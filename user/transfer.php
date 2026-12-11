@@ -4,16 +4,11 @@ if($islogin2==1){}else exit("<script language='javascript'>window.location.href=
 $title='代付管理';
 include './head.php';
 ?>
-<style>
-.fixed-table-toolbar,.fixed-table-pagination{padding: 15px;}
-</style>
- <div id="content" class="app-content" role="main">
-    <div class="app-content-body ">
-
-<div class="bg-light lter b-b wrapper-md hidden-print">
-  <h1 class="m-n font-thin h3">代付管理</h1>
-</div>
-<div class="wrapper-md control">
+ <div id="content" role="main">
+<header class="lp-page-head">
+  <h1>代付管理</h1>
+</header>
+<div class="container">
 <?php if(isset($msg)){?>
 <div class="alert alert-info">
 	<?php echo $msg?>
@@ -21,7 +16,7 @@ include './head.php';
 <?php }?>
 <?php if(!$conf['user_transfer']) showmsg('未开启代付功能');?>
 	<div class="panel panel-default">
-		<div class="panel-heading font-bold">
+		<div class="panel-heading">
 			代付记录
 		</div>
 		<form onsubmit="return searchSubmit()" method="GET" class="form-inline" id="searchToolbar">
@@ -44,7 +39,7 @@ include './head.php';
 	</div>
 </div>
     </div>
-  </div>
+  
 
 <?php include 'foot.php';?>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>

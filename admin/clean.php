@@ -7,8 +7,8 @@ $title='系统数据清理';
 include './head.php';
 if($islogin==1){}else exit("<script language='javascript'>window.location.href='./login.php';</script>");
 ?>
-  <div class="container" style="padding-top:70px;">
-    <div class="col-xs-12 col-sm-10 col-lg-8 center-block" style="float: none;">
+  <div class="container">
+    <div class="col-xs-12 col-sm-10 col-lg-8 center-block">
 <?php
 $mod=isset($_GET['mod'])?$_GET['mod']:null;
 if($mod=='cleancache'){
@@ -88,7 +88,7 @@ showmsg('删除分账记录成功！',1);
 </form><br/>
 </div>
 <div class="panel-footer">
-<span class="glyphicon glyphicon-info-sign"></span>
+<span class="fa fa-info-circle"></span>
 定期清理数据有助于提升网站访问速度
 </div>
 </div>

@@ -4,20 +4,18 @@ if($islogin2==1){}else exit("<script language='javascript'>window.location.href=
 $title='新增代付';
 include './head.php';
 ?>
- <div id="content" class="app-content" role="main">
-    <div class="app-content-body ">
-
-<div class="bg-light lter b-b wrapper-md hidden-print">
-  <h1 class="m-n font-thin h3">新增代付</h1>
-</div>
-<div class="wrapper-md control">
+ <div id="content" role="main">
+<header class="lp-page-head">
+  <h1>新增代付</h1>
+</header>
+<div class="container">
 <?php if(isset($msg)){?>
 <div class="alert alert-info">
 	<?php echo $msg?>
 </div>
 <?php }?>
 <div class="row">
-	<div class="col-sm-12 col-md-10 col-lg-8 center-block" style="float: none;">
+	<div class="col-sm-12 col-md-10 col-lg-8 center-block">
 <?php
 
 if(!$conf['user_transfer']) showmsg('未开启代付功能');
@@ -101,7 +99,7 @@ $out_biz_no = date("YmdHis").rand(11111,99999);
 $desc = $_SESSION['transfer_desc'];
 ?>
 	<div class="panel panel-default">
-		<div class="panel-heading font-bold">
+		<div class="panel-heading">
 			新增代付
 		</div>
 		<div class="panel-body">
@@ -183,7 +181,7 @@ $desc = $_SESSION['transfer_desc'];
         </div>
 		</div>
 		<div class="panel-footer">
-		<h4><span class="glyphicon glyphicon-info-sign"></span>注意事项</h4>
+		<h4><span class="fa fa-info-circle"></span>注意事项</h4>
 		  交易号可以防止重复转账，同一个交易号只能提交同一次转账。<br/>
 		  代付手续费是<?php echo $conf['transfer_rate']; ?>%<?php if($conf['transfer_minmoney']>0)echo '，单笔最小代付'.$conf['transfer_minmoney'].'元'; if($conf['transfer_maxmoney']>0)echo '，单笔最大代付'.$conf['transfer_maxmoney'].'元';?>
 		  <?php if($conf['settle_type']==1){?><br/>可转账余额为截止到前一天你的收入+充值的余额。<?php }?>
@@ -193,7 +191,7 @@ $desc = $_SESSION['transfer_desc'];
     </div>
   </div>
 </div>
-</div>
+
 <?php include 'foot.php';?>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
 <script src="<?php echo $cdnpublic?>jquery.qrcode/1.0/jquery.qrcode.min.js"></script>

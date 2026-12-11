@@ -25,28 +25,11 @@ foreach($types ?: [] as $row){
     $typeOptions .= '<option value="'.intval($row['id']).'">'.merchant_complain_h($row['showname']).'</option>';
 }
 ?>
-<style>
-.complaint-summary{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:10px;margin-bottom:15px}
-.complaint-summary-item{padding:12px 14px;border:1px solid #dee5e7;background:#fff}
-.complaint-summary-label{color:#777;font-size:12px}
-.complaint-summary-value{margin-top:3px;font-size:22px;line-height:1.2}
-.complaint-cell{max-width:300px;white-space:normal;word-break:break-word}
-.complaint-dates{max-width:125px}
-.fixed-table-toolbar,.fixed-table-pagination{padding:15px}
-@media (max-width:767px){
-  .complaint-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .complaint-summary-value{font-size:18px}
-  #searchToolbar .form-group,.input-daterange{display:block;margin:0 0 8px;width:100%}
-  #searchToolbar .form-control{width:100%;max-width:none}
-}
-</style>
-<link href="../assets/css/datepicker.css" rel="stylesheet">
-<div id="content" class="app-content" role="main">
-  <div class="app-content-body">
-    <div class="bg-light lter b-b wrapper-md hidden-print">
-      <h1 class="m-n font-thin h3">交易投诉</h1>
-    </div>
-    <div class="wrapper-md control">
+<div id="content" role="main">
+    <header class="lp-page-head">
+  <h1>交易投诉</h1>
+</header>
+    <div class="container">
       <div class="complaint-summary" aria-label="投诉统计">
         <div class="complaint-summary-item"><div class="complaint-summary-label">全部投诉</div><div class="complaint-summary-value"><?php echo intval($summary['total']);?></div></div>
         <div class="complaint-summary-item"><div class="complaint-summary-label">待处理</div><div class="complaint-summary-value text-danger"><?php echo intval($summary['pending']);?></div></div>
@@ -55,7 +38,7 @@ foreach($types ?: [] as $row){
       </div>
       <div class="alert alert-info">此页面仅展示本商户投诉和关联订单信息。退款、回复及投诉状态处理请联系平台管理员。</div>
       <div class="panel panel-default">
-        <div class="panel-heading font-bold">投诉订单记录</div>
+        <div class="panel-heading">投诉订单记录</div>
         <form onsubmit="return searchSubmit()" method="GET" class="form-inline" id="searchToolbar">
           <div class="form-group">
             <select name="type" class="form-control">
@@ -88,7 +71,7 @@ foreach($types ?: [] as $row){
       </div>
     </div>
   </div>
-</div>
+
 <?php include 'foot.php';?>
 <script src="<?php echo merchant_complain_h($cdnpublic);?>bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
 <script src="<?php echo merchant_complain_h($cdnpublic);?>bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.zh-CN.min.js"></script>

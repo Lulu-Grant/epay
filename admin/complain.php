@@ -14,10 +14,9 @@ foreach($rs as $row){
 }
 unset($rs);
 ?>
-<style>td{overflow: hidden;text-overflow: ellipsis;white-space: nowrap;max-width:330px;}.list-group-item{word-break: break-all;}</style>
 <div class="modal" id="modal-store" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" data-backdrop="static">
 	<div class="modal-dialog">
-		<div class="modal-content animated flipInX">
+		<div class="modal-content">
 			<div class="modal-header">
 				<button type="button" class="close" data-dismiss="modal"><span
 							aria-hidden="true">&times;</span><span
@@ -35,7 +34,7 @@ unset($rs);
 						</div>
 					</div>
 					<div class="form-group" id="subchannel_div" style="display:none">
-						<label class="col-sm-2 control-label no-padding-right">子通道</label>
+						<label class="col-sm-2 control-label">子通道</label>
 						<div class="col-sm-10">
 							<select name="subchannel" id="subchannel" class="form-control"></select>
 						</div>
@@ -92,7 +91,7 @@ unset($rs);
 				</form>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="btn btn-white" data-dismiss="modal">关闭</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
 			</div>
 		</div>
 	</div>
@@ -100,7 +99,7 @@ unset($rs);
 <div class="modal" id="modal-reply" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true"
     data-backdrop="static">
     <div class="modal-dialog">
-        <div class="modal-content animated flipInX">
+        <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span
                         class="sr-only">Close</span></button>
@@ -108,7 +107,7 @@ unset($rs);
             </div>
             <div class="modal-body">
                 <form class="form-horizontal" id="form-reply">
-                    <div class="form-group mb0">
+                    <div class="form-group">
                         <label class="col-sm-2 control-label">回复内容</label>
                         <div class="col-sm-10">
                             <textarea class="form-control" name="content" id="content" rows="5"
@@ -119,16 +118,16 @@ unset($rs);
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-white" data-dismiss="modal">关闭</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
                 <button type="button" class="btn btn-primary" onclick="batchReply()">提交</button>
             </div>
         </div>
     </div>
 </div>
-  <div class="container" style="padding-top:70px;">
+  <div class="container">
   <div class="row">
-    <div class="col-md-12 center-block" style="float: none;">
-<a style="color:red;font-weight:bold" href="./complain_charts.php">查看投诉数据统计&排行榜</a>
+    <div class="col-md-12 center-block">
+<p><a class="btn btn-default" href="./complain_charts.php"><i class="fa fa-bar-chart"></i> 查看投诉数据统计&amp;排行榜</a></p>
 <form onsubmit="return searchSubmit()" method="GET" class="form-inline" id="searchToolbar">
   <div class="form-group">
     <label>搜索</label>
@@ -152,12 +151,12 @@ unset($rs);
   <button type="submit" class="btn btn-primary">搜索</button>
   <a href="javascript:searchClear()" class="btn btn-default" title="刷新记录列表"><i class="fa fa-refresh"></i></a>
   <div class="btn-group" role="group">
-	<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span class="caret"></span></button>
+	<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">批量操作 <span class="caret"></span></button>
 	<ul class="dropdown-menu"><li><a href="javascript:operation(1)">批量删除</a></li><li><a href="javascript:batchFeedback()">批量处理投诉</a></li></ul>
   </div>
   <a href="javascript:getdialog()" class="btn btn-success">获取最新数据</a>
 </form>
-      <table id="listTable">
+      <table id="listTable" class="table-ellipsis">
 	  </table>
     </div>
   </div>

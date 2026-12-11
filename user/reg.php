@@ -22,109 +22,91 @@ $csrf_token = bin2hex(random_bytes(32));
 $_SESSION['csrf_token'] = $csrf_token;
 ?>
 <!DOCTYPE html>
-<html lang="zh-CN" class="lp-dark" data-lp-theme="login">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
 <title>申请商户 | <?php echo $conf['sitename']?></title>
-<style id="lp-dark-boot">html.lp-dark,html.lp-dark body{background:#0B0F14!important;color:#E8EEF5}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="stylesheet" href="<?php echo $cdnpublic?>twitter-bootstrap/3.4.1/css/bootstrap.min.css" type="text/css" />
-<link rel="stylesheet" href="<?php echo $cdnpublic?>animate.css/3.5.2/animate.min.css" type="text/css" />
-<link rel="stylesheet" href="<?php echo $cdnpublic?>font-awesome/4.7.0/css/font-awesome.min.css" type="text/css" />
-<link rel="stylesheet" href="<?php echo $cdnpublic?>simple-line-icons/2.4.1/css/simple-line-icons.min.css" type="text/css" />
-<link rel="stylesheet" href="./assets/css/font.css" type="text/css" />
-<link rel="stylesheet" href="./assets/css/app.css" type="text/css" />
-<style>input:-webkit-autofill{-webkit-box-shadow:0 0 0px 1000px white inset;-webkit-text-fill-color:#333;}img.logo{width:14px;height:14px;margin:0 5px 0 3px;}</style>
-<link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=lp18">
-<link rel="stylesheet" href="/assets/css/lp-dark/bootstrap3.css?v=lp18">
-<link rel="stylesheet" href="/assets/css/lp-dark/plugins.css?v=lp18">
-<link rel="stylesheet" href="/assets/css/lp-dark/login.css?v=lp18">
-<link rel="stylesheet" href="/assets/css/lp-dark/merchant.css?v=lp18">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c1">
+<link rel="stylesheet" href="<?php echo $cdnpublic?>font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="/assets/css/console.css?v=c1" id="layuicss-layer">
 </head>
-<body class="auth-page">
-
-		<div class="modal inmodal fade" id="myModal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="registration-notice-title" aria-hidden="true">
-			<div class="modal-dialog">
-				<div class="modal-content">
-					<div class="modal-header">
-						<button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">关闭</span>
-						</button>
-						<h4 class="modal-title" id="registration-notice-title">注册须知</h4>
-					</div>
-					<div class="modal-body">
+<body>
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="registration-notice-title" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">关闭</span></button>
+        <h4 class="modal-title" id="registration-notice-title">注册须知</h4>
+      </div>
+      <div class="modal-body">
 <?php echo $conf['zhuce']?>
-					</div>
-					<div class="modal-footer">
-						<button type="button" class="btn btn-white" data-dismiss="modal">关闭</button>
-					</div>
-				</div>
-			</div>
-		</div>
-
-<div class="app app-header-fixed  ">
-<div class="container w-xxl w-auto-xs auth-shell" ng-controller="SigninFormController" ng-init="app.settings.container = false;">
-<span class="navbar-brand block m-t" aria-label="乐跑"><img src="/assets/img/lp-brand/lpao-logo-login.webp" srcset="/assets/img/lp-brand/lpao-logo-login.webp 1x, /assets/img/lp-brand/lpao-logo@2x.webp 2x" alt="乐跑" class="lp-brand-logo lp-brand-logo--login" width="160" height="72"></span>
-<div class="m-b-lg">
-<div class="wrapper text-center">
-<strong>自助申请商户</strong>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+      </div>
+    </div>
+  </div>
 </div>
-<form name="form" class="form-validation auth-form"><input type="hidden" name="csrf_token" value="<?php echo $csrf_token?>"><input type="hidden" name="verifytype" value="<?php echo $conf['verifytype']?>">
-<?php if($conf['reg_pay']){?><div class="wrapper">商户申请价格为：<b><?php echo $conf['reg_pay_price']?></b>元</div><?php }?>
-<div class="list-group list-group-sm swaplogin">
+<main class="lp-auth">
+<div class="lp-auth-card">
+<a class="lp-auth-brand" href="/"><img src="/assets/img/lp-brand/lpao-logo-login.webp" srcset="/assets/img/lp-brand/lpao-logo-login.webp 1x, /assets/img/lp-brand/lpao-logo@2x.webp 2x" alt="乐跑" width="160" height="72"></a>
+<div class="panel">
+<div class="panel-body">
+<h1 class="lp-auth-title">自助申请商户</h1>
+<form name="form"><input type="hidden" name="csrf_token" value="<?php echo $csrf_token?>"><input type="hidden" name="verifytype" value="<?php echo $conf['verifytype']?>">
+<?php if($conf['reg_pay']){?><p class="alert alert-info">商户申请价格为：<b><?php echo $conf['reg_pay_price']?></b>元</p><?php }?>
 <?php if($conf['verifytype']==1){?>
-<div class="list-group-item">
-<label class="auth-field-label" for="registration-phone">手机号码（登录账号）</label>
-<input id="registration-phone" type="tel" name="phone" placeholder="请输入手机号码" class="form-control no-border" inputmode="tel" autocomplete="tel" required>
+<div class="form-group">
+<label class="control-label" for="registration-phone">手机号码（登录账号）</label>
+<input id="registration-phone" type="tel" name="phone" placeholder="请输入手机号码" class="form-control input-lg" inputmode="tel" autocomplete="tel" required>
 </div>
-<div class="list-group-item">
-<label class="auth-field-label" for="registration-code">短信验证码</label>
+<div class="form-group">
+<label class="control-label" for="registration-code">短信验证码</label>
 <div class="input-group">
-<input id="registration-code" type="text" name="code" placeholder="请输入短信验证码" class="form-control no-border" inputmode="numeric" autocomplete="one-time-code" required>
-<button type="button" class="input-group-addon auth-code-button" id="sendcode">获取验证码</button>
+<input id="registration-code" type="text" name="code" placeholder="请输入短信验证码" class="form-control input-lg" inputmode="numeric" autocomplete="one-time-code" required>
+<button type="button" class="input-group-addon" id="sendcode">获取验证码</button>
 </div>
 </div>
 <?php }else{?>
-<div class="list-group-item">
-<label class="auth-field-label" for="registration-email">邮箱（登录账号）</label>
-<input id="registration-email" type="email" name="email" placeholder="请输入邮箱" class="form-control no-border" inputmode="email" autocomplete="email" required>
+<div class="form-group">
+<label class="control-label" for="registration-email">邮箱（登录账号）</label>
+<input id="registration-email" type="email" name="email" placeholder="请输入邮箱" class="form-control input-lg" inputmode="email" autocomplete="email" required>
 </div>
-<div class="list-group-item">
-<label class="auth-field-label" for="registration-code">邮箱验证码</label>
+<div class="form-group">
+<label class="control-label" for="registration-code">邮箱验证码</label>
 <div class="input-group">
-<input id="registration-code" type="text" name="code" placeholder="请输入邮箱验证码" class="form-control no-border" inputmode="numeric" autocomplete="one-time-code" required>
-<button type="button" class="input-group-addon auth-code-button" id="sendcode">获取验证码</button>
+<input id="registration-code" type="text" name="code" placeholder="请输入邮箱验证码" class="form-control input-lg" inputmode="numeric" autocomplete="one-time-code" required>
+<button type="button" class="input-group-addon" id="sendcode">获取验证码</button>
 </div>
 </div>
 <?php }?>
-<div class="list-group-item">
-<label class="auth-field-label" for="registration-password">登录密码</label>
-<input id="registration-password" type="password" name="pwd" placeholder="请输入登录密码" class="form-control no-border" autocomplete="new-password" required>
+<div class="form-group">
+<label class="control-label" for="registration-password">登录密码</label>
+<input id="registration-password" type="password" name="pwd" placeholder="请输入登录密码" class="form-control input-lg" autocomplete="new-password" required>
 </div>
-<div class="list-group-item">
-<label class="auth-field-label" for="registration-password-confirm">确认登录密码</label>
-<input id="registration-password-confirm" type="password" name="pwd2" placeholder="请再次输入登录密码" class="form-control no-border" autocomplete="new-password" required>
+<div class="form-group">
+<label class="control-label" for="registration-password-confirm">确认登录密码</label>
+<input id="registration-password-confirm" type="password" name="pwd2" placeholder="请再次输入登录密码" class="form-control input-lg" autocomplete="new-password" required>
 </div>
-<?php if($conf['reg_open']==2){?><div class="list-group-item">
-<label class="auth-field-label" for="registration-invite">邀请码</label>
-<input id="registration-invite" type="text" name="invitecode" placeholder="请输入邀请码" class="form-control no-border" autocomplete="off" required>
-</div><?php }?>
-<div class="checkbox m-b-md m-t-none">
-<label class="i-checks">
-  <input type="checkbox" ng-model="agree" checked required><i></i> 同意<a href="../agreement.html" target="_blank">我们的条款</a>
-</label>
+<?php if($conf['reg_open']==2){?>
+<div class="form-group">
+<label class="control-label" for="registration-invite">邀请码</label>
+<input id="registration-invite" type="text" name="invitecode" placeholder="请输入邀请码" class="form-control input-lg" autocomplete="off" required>
 </div>
+<?php }?>
+<div class="checkbox">
+<label><input type="checkbox" checked required> 同意<a href="../agreement.html" target="_blank">我们的条款</a></label>
 </div>
-<button type="button" id="submit" class="btn btn-lg btn-primary btn-block" ng-click="login()" ng-disabled='form.$invalid'>立即注册</button>
-<a href="login.php" ui-sref="access.signup" class="btn btn-lg btn-default btn-block">返回登录</a>
+<button type="button" id="submit" class="btn btn-lg btn-primary btn-block">立即注册</button>
 </form>
-</div>
-<div class="text-center">
-<p>
-<small class="text-muted"><a href="/"><?php echo $conf['sitename']?></a><br>&copy; 2016~<?php echo date("Y")?></small>
-</p>
+<div class="lp-auth-links"><a href="login.php"><i class="fa fa-angle-left"></i> 返回登录</a></div>
 </div>
 </div>
+<div class="lp-auth-foot"><a href="/"><?php echo $conf['sitename']?></a> · &copy; 2016~<?php echo date("Y")?></div>
 </div>
+</main>
 <script src="<?php echo $cdnpublic?>jquery/3.4.1/jquery.min.js"></script>
 <script src="<?php echo $cdnpublic?>twitter-bootstrap/3.4.1/js/bootstrap.min.js"></script>
 <script src="<?php echo $cdnpublic?>jquery-cookie/1.4.1/jquery.cookie.min.js"></script>

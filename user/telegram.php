@@ -19,13 +19,12 @@ $bind = $DB->find('telegram_bind', '*', ['uid'=>$uid, 'status'=>1], null, 1);
 $code = $service->getActiveBindCode($uid);
 $botName = !empty($conf['telegram_bot_name']) ? $conf['telegram_bot_name'] : '';
 ?>
-<div id="content" class="app-content" role="main">
-	<div class="app-content-body">
-		<div class="bg-light lter b-b wrapper-md">
-			<h1 class="m-n font-thin h3">Telegram 通知</h1>
-			<small class="text-muted">绑定后可在 Telegram 接收订单通知并查询订单统计</small>
-		</div>
-		<div class="wrapper-md">
+<div id="content" role="main">
+		<header class="lp-page-head">
+  <h1>Telegram 通知</h1>
+  <small>绑定后可在 Telegram 接收订单通知并查询订单统计</small>
+</header>
+		<div class="container">
 			<div class="panel panel-default">
 				<div class="panel-heading">绑定状态</div>
 				<div class="panel-body">
@@ -65,7 +64,7 @@ $botName = !empty($conf['telegram_bot_name']) ? $conf['telegram_bot_name'] : '';
 			</div>
 		</div>
 	</div>
-</div>
+
 <?php include './foot.php';?>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
 <script>

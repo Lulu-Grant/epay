@@ -72,59 +72,42 @@ if(isset($_GET['act']) && $_GET['act']=='login'){
 $title='管理员登录';
 include './head.php';
 ?>
-  <nav class="navbar navbar-fixed-top navbar-default">
-    <div class="container">
-      <div class="navbar-header">
-        <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar" aria-expanded="false" aria-controls="navbar">
-          <span class="sr-only">导航按钮</span>
-          <span class="icon-bar"></span>
-          <span class="icon-bar"></span>
-          <span class="icon-bar"></span>
-        </button>
-        <a class="navbar-brand" href="./"><img src="/assets/img/lp-brand/lpao-logo-sm.webp" srcset="/assets/img/lp-brand/lpao-logo-sm.webp 1x, /assets/img/lp-brand/lpao-logo.webp 2x" alt="乐跑管理后台" class="lp-brand-logo lp-brand-logo--nav" width="110" height="49"></a>
-      </div><!-- /.navbar-header -->
-      <div id="navbar" class="collapse navbar-collapse">
-        <ul class="nav navbar-nav navbar-right">
-          <li class="active">
-            <a href="./login.php"><span class="glyphicon glyphicon-user"></span> 登录</a>
-          </li>
-        </ul>
-      </div><!-- /.navbar-collapse -->
-    </div><!-- /.container -->
-  </nav><!-- /.navbar -->
-  <div class="container" style="padding-top:70px;">
-    <div class="col-xs-12 col-sm-10 col-md-8 col-lg-6 center-block" style="float: none;">
-      <div class="panel panel-primary">
-        <div class="panel-heading"><h3 class="panel-title">管理员登录</h3></div>
-        <div class="panel-body">
-          <form class="form-horizontal" role="form" onsubmit="return submitlogin()">
+<main class="lp-auth">
+  <div class="lp-auth-card">
+    <a class="lp-auth-brand" href="./"><img src="/assets/img/lp-brand/lpao-logo.webp" alt="乐跑管理后台" width="150" height="67"></a>
+    <div class="panel">
+      <div class="panel-heading"><h1 class="panel-title">管理员登录</h1></div>
+      <div class="panel-body">
+        <form role="form" onsubmit="return submitlogin()">
+          <div class="form-group">
             <label class="control-label" for="admin-login-user">管理员用户名</label>
             <div class="input-group">
-              <span class="input-group-addon"><span class="glyphicon glyphicon-user"></span></span>
+              <span class="input-group-addon"><i class="fa fa-user"></i></span>
               <input id="admin-login-user" type="text" name="user" value="" class="form-control input-lg" placeholder="请输入管理员用户名" autocomplete="username" required="required"/>
-            </div><br/>
+            </div>
+          </div>
+          <div class="form-group">
             <label class="control-label" for="admin-login-password">管理员密码</label>
             <div class="input-group">
-              <span class="input-group-addon"><span class="glyphicon glyphicon-lock"></span></span>
+              <span class="input-group-addon"><i class="fa fa-lock"></i></span>
               <input id="admin-login-password" type="password" name="pass" class="form-control input-lg" placeholder="请输入管理员密码" autocomplete="current-password" required="required"/>
-            </div><br/>
-			<?php if($verifycode==1){?>
-			<div class="input-group">
-				<span class="input-group-addon"><span class="glyphicon glyphicon-adjust"></span></span>
-				<input type="text" class="form-control input-lg" name="code" placeholder="输入验证码" autocomplete="off" required>
-				<span class="input-group-addon" style="padding: 0">
-					<img id="verifycode" src="./code.php?r=<?php echo time();?>"height="45"onclick="this.src='./code.php?r='+Math.random();" title="点击更换验证码">
-				</span>
-			</div><br/>
-			<?php }?>
-            <div class="form-group">
-              <div class="col-xs-12"><input type="submit" value="立即登录" class="btn btn-primary btn-block btn-lg"/></div>
             </div>
-          </form>
-        </div>
+          </div>
+<?php if($verifycode==1){?>
+          <div class="form-group">
+            <div class="input-group">
+              <span class="input-group-addon"><i class="fa fa-adjust"></i></span>
+              <input type="text" class="form-control input-lg" name="code" placeholder="输入验证码" autocomplete="off" required>
+              <span class="input-group-addon input-group-img"><img id="verifycode" src="./code.php?r=<?php echo time();?>" height="44" onclick="this.src='./code.php?r='+Math.random();" title="点击更换验证码" alt="验证码"></span>
+            </div>
+          </div>
+<?php }?>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">立即登录</button>
+        </form>
       </div>
     </div>
   </div>
+</main>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
 <script>
 function adminLoginValue(name){

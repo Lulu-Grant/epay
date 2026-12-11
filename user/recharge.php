@@ -11,20 +11,18 @@ $paytype = \lib\Channel::getTypes($urow['uid'], $urow['gid']);
 $csrf_token = md5(mt_rand(0,999).time());
 $_SESSION['csrf_token'] = $csrf_token;
 ?>
- <div id="content" class="app-content" role="main">
-    <div class="app-content-body ">
-
-<div class="bg-light lter b-b wrapper-md hidden-print">
-  <h1 class="m-n font-thin h3">余额充值</h1>
-</div>
-<div class="wrapper-md control">
+ <div id="content" role="main">
+<header class="lp-page-head">
+  <h1>余额充值</h1>
+</header>
+<div class="container">
 <?php if(isset($msg)){?>
 <div class="alert alert-info">
 	<?php echo $msg?>
 </div>
 <?php }?>
 	<div class="row">
-	<div class="col-xs-12 col-sm-10 col-md-8 col-lg-6 center-block" style="float: none;">
+	<div class="col-xs-12 col-sm-10 col-md-8 col-lg-6 center-block">
 	<?php if(isset($_GET['ok']) && $_GET['ok']==1){
 	$order = $DB->getRow("SELECT * FROM pre_order WHERE trade_no=:trade_no limit 1", [':trade_no'=>$_GET['trade_no']]);
 	?>
@@ -33,11 +31,11 @@ $_SESSION['csrf_token'] = $csrf_token;
 	  恭喜你成功充值<strong><?php echo $order['money']?></strong>元余额！
 	</div>
 	<?php }?>
-	<div class="alert alert-info text-md">
+	<div class="alert alert-info">
 		<p>充值的余额仅限用于平台消费或订单退款资金，严禁频繁大额充值后提现，否则封禁商户并冻结余额！</p>
 	</div>
 	<div class="panel panel-default">
-		<div class="panel-heading font-bold">
+		<div class="panel-heading">
 			<i class="fa fa-cny"></i>&nbsp;余额充值
 		</div>
 		<div class="panel-body">
@@ -60,7 +58,7 @@ $_SESSION['csrf_token'] = $csrf_token;
 					<div class="col-sm-8">
 						<div class="radio">
 						<?php foreach($paytype as $row){?>
-						  <label class="i-checks"><input type="radio" name="type" value="<?php echo $row['id']?>" rate="<?php echo $row['rate']?>"><i></i><?php echo $row['showname']?>
+						  <label class="radio-inline"><input type="radio" name="type" value="<?php echo $row['id']?>" rate="<?php echo $row['rate']?>"><?php echo $row['showname']?>
 						  </label>&nbsp;
 						<?php }?>
 						</div>
@@ -83,7 +81,7 @@ $_SESSION['csrf_token'] = $csrf_token;
 	</div>
 </div>
     </div>
-  </div>
+  
 
 <?php include 'foot.php';?>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>

@@ -2,36 +2,24 @@
 @header('Content-Type: text/html; charset=UTF-8');
 
 $cdnpublic = '/assets/cdn/';
+$lpLogin = isset($islogin) && $islogin==1;
 ?>
 <!DOCTYPE html>
-<html lang="zh-cn" class="lp-dark" data-lp-theme="<?php echo (isset($islogin) && $islogin==1) ? 'admin' : 'login'; ?>">
+<html lang="zh-cn">
 <head>
   <meta charset="utf-8"/>
   <meta name="renderer" content="webkit">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
   <title><?php echo $title ?></title>
-  <style id="lp-dark-boot">html.lp-dark,html.lp-dark body{background:#0B0F14!important;color:#E8EEF5}</style>
-  <link href="<?php echo $cdnpublic?>twitter-bootstrap/3.4.1/css/bootstrap.min.css" rel="stylesheet"/>
-  <link href="../assets/css/bootstrap.min.css" rel="stylesheet"/>
-  <link href="../assets/css/bootstrap-table.css?v=1" rel="stylesheet"/>
-  <link href="../assets/css/dashboard-responsive.css?v=2" rel="stylesheet"/>
-  <link href="<?php echo $cdnpublic?>font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet"/>
-  <script src="<?php echo $cdnpublic?>modernizr/2.8.3/modernizr.min.js"></script>
+  <link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c1">
+  <link rel="stylesheet" href="<?php echo $cdnpublic?>font-awesome/4.7.0/css/font-awesome.min.css">
+  <link rel="stylesheet" href="/assets/css/console.css?v=c1" id="layuicss-layer">
   <script src="<?php echo $cdnpublic?>jquery/2.1.4/jquery.min.js"></script>
   <script>window.jQuery || document.write('<script src="/assets/cdn/jquery/2.1.4/jquery.min.js"><\/script>')</script>
   <script src="<?php echo $cdnpublic?>twitter-bootstrap/3.4.1/js/bootstrap.min.js"></script>
   <script>window.jQuery && window.jQuery.fn && window.jQuery.fn.modal || document.write('<script src="/assets/cdn/twitter-bootstrap/3.4.1/js/bootstrap.min.js"><\/script>')</script>
   <script src="../assets/js/admin-layer-fallback.js"></script>
-  <style>
-    .admin-accessible-dialog{width:min(520px,calc(100% - 32px));max-width:520px;padding:0;border:1px solid #b8c2cc;border-radius:6px;background:#fff;color:#222;box-shadow:0 12px 36px rgba(0,0,0,.28)}
-    .admin-accessible-dialog::backdrop{background:rgba(0,0,0,.48)}
-    .admin-accessible-dialog__header{padding:15px 18px;border-bottom:1px solid #ddd;font-size:18px;font-weight:600}
-    .admin-accessible-dialog__body{padding:18px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
-    .admin-accessible-dialog__footer{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid #ddd;background:#f7f7f7}
-    .admin-accessible-dialog__footer .btn{min-width:84px;min-height:40px}
-    .admin-accessible-dialog__footer [hidden]{display:none!important}
-    .admin-accessible-dialog :focus-visible{outline:3px solid #1b6ec2;outline-offset:2px}
-  </style>
   <script>
   (function(window,document){
     'use strict';
@@ -89,113 +77,116 @@ $cdnpublic = '/assets/cdn/';
     };
   })(window,document);
   </script>
-  <!--[if lt IE 9]>
-    <script src="<?php echo $cdnpublic?>html5shiv/3.7.3/html5shiv.min.js"></script>
-    <script src="<?php echo $cdnpublic?>respond.js/1.4.2/respond.min.js"></script>
-  <![endif]-->
-  <link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=lp18">
-  <link rel="stylesheet" href="/assets/css/lp-dark/bootstrap3.css?v=lp18">
-  <link rel="stylesheet" href="/assets/css/lp-dark/plugins.css?v=lp18">
-  <link rel="stylesheet" href="/assets/css/lp-dark/admin.css?v=lp18">
-  <?php if(!(isset($islogin) && $islogin==1)){ ?><link rel="stylesheet" href="/assets/css/lp-dark/login.css?v=lp18"><?php } ?>
-  <link rel="stylesheet" href="/assets/css/lp-dark/print.css?v=lp18">
 </head>
-<body class="dashboard-responsive">
-<?php if($islogin==1){?>
-  <nav class="navbar navbar-fixed-top navbar-default">
-    <div class="container">
-      <div class="navbar-header">
-        <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar" aria-expanded="false" aria-controls="navbar">
-          <span class="sr-only">导航按钮</span>
-          <span class="icon-bar"></span>
-          <span class="icon-bar"></span>
-          <span class="icon-bar"></span>
-        </button>
-        <a class="navbar-brand" href="./"><img src="/assets/img/lp-brand/lpao-logo-sm.webp" srcset="/assets/img/lp-brand/lpao-logo-sm.webp 1x, /assets/img/lp-brand/lpao-logo.webp 2x" alt="Lpao" class="lp-brand-logo lp-brand-logo--nav" width="110" height="49"></a>
-      </div><!-- /.navbar-header -->
-      <div id="navbar" class="collapse navbar-collapse">
-        <ul class="nav navbar-nav navbar-right">
-          <li class="<?php echo checkIfActive('index,')?>">
-            <a href="./"><i class="fa fa-home"></i> 平台首页</a>
-          </li>
-		  <li class="<?php echo checkIfActive('order')?>">
-            <a href="./order.php"><i class="fa fa-list"></i> 订单管理</a>
-          </li>
-		  <li class="<?php echo checkIfActive('settle,slist')?>">
-            <a href="./slist.php"><i class="fa fa-cloud"></i> 结算管理</a>
-          </li>
-		  <li class="<?php echo checkIfActive('ulist,glist,group,record,uset,domain,ustat,income_stat,invitecode')?>">
-            <a href="#" class="dropdown-toggle" data-toggle="dropdown"><i class="fa fa-user"></i> 商户管理<b class="caret"></b></a>
-            <ul class="dropdown-menu">
-              <li><a href="./ulist.php">用户列表</a></li>
-			  <li><a href="./glist.php">用户组设置</a></li>
-			  <li><a href="./group.php">用户组购买</a></li>
-			  <li><a href="./record.php">资金明细</a></li>
-        <li><a href="./ustat.php">支付统计</a></li>
-        <li><a href="./income_stat.php">收入看板</a></li>
-        <?php if($conf['pay_domain_forbid']==1 || $conf['pay_domain_open']==1){?><li><a href="./domain.php">授权域名</a></li><?php }?>
-        <?php if($conf['reg_open']==2){?><li><a href="./invitecode.php">邀请码管理</a></li><?php }?>
-            </ul>
-          </li>
-		  <li class="<?php echo checkIfActive('pay_channel,pay_roll,pay_type,pay_plugin,pay_weixin')?>">
-            <a href="#" class="dropdown-toggle" data-toggle="dropdown"><i class="fa fa-credit-card"></i> 支付接口<b class="caret"></b></a>
-            <ul class="dropdown-menu">
-              <li><a href="./pay_channel.php">支付通道</a></li>
-			  <li><a href="./pay_type.php">支付方式</a></li>
-			  <li><a href="./pay_plugin.php">支付插件</a></li>
-        <li><a href="./pay_roll.php">支付通道轮询</a></li>
-        <li><a href="./pay_weixin.php">公众号小程序</a></li>
-            </ul>
-          </li>
-		  <li class="<?php echo checkIfActive('shop_config,shop_goods,shop_orders')?>">
-            <a href="#" class="dropdown-toggle" data-toggle="dropdown"><i class="fa fa-shopping-cart"></i> 商城管理<b class="caret"></b></a>
-            <ul class="dropdown-menu">
-              <li><a href="./shop_config.php">商城配置</a></li>
-              <li><a href="./shop_goods.php">商品管理</a></li>
-              <li><a href="./shop_orders.php">商城订单</a></li>
-            </ul>
-          </li>
-			  <li class="<?php echo checkIfActive('set,gonggao,set_wxkf,telegram_set,health_report,health_report_set')?>">
-            <a href="#" class="dropdown-toggle" data-toggle="dropdown"><i class="fa fa-cog"></i> 系统设置<b class="caret"></b></a>
-            <ul class="dropdown-menu">
-              <li><a href="./set.php?mod=site">网站信息配置</a></li>
-			  <li><a href="./set.php?mod=pay">支付相关配置</a><li>
-        <li><a href="./set.php?mod=settle">结算规则配置</a><li>
-			  <li><a href="./set.php?mod=transfer">企业付款配置</a><li>
-			  <li><a href="./set.php?mod=oauth">快捷登录配置</a><li>
-        <li><a href="./set.php?mod=notice">消息提醒配置</a><li>
-			  <li><a href="./set.php?mod=certificate">实名认证配置</a><li>
-			  <li><a href="./gonggao.php">网站公告配置</a></li>
-			  <li><a href="./set.php?mod=template">首页模板配置</a><li>
-			  <li><a href="./set.php?mod=mail">邮箱与短信配置</a><li>
-			  <li><a href="./set.php?mod=upimg">网站Logo上传</a><li>
-			  <li><a href="./set.php?mod=cron">计划任务配置</a><li>
-	        <li><a href="./set_wxkf.php">H5跳转微信客服支付</a></li>
-	        <li><a href="./telegram_set.php">Telegram通知设置</a></li>
-	        <li><a href="./health_report.php">健康简报</a></li>
-	        <li><a href="./health_report_set.php">健康简报设置</a></li>
-	            </ul>
-	          </li>
-		  <li class="<?php echo checkIfActive('clean,log,transfer,transfer_add,risk,alipayrisk,export,ps_receiver,ps_order,gettoken,blacklist,complain,complain_info')?>">
-            <a href="#" class="dropdown-toggle" data-toggle="dropdown"><i class="fa fa-cube"></i> 其他功能<b class="caret"></b></a>
-            <ul class="dropdown-menu">
-        <li><a href="./export.php">导出订单</a><li>
-			  <li><a href="./transfer_add.php">企业付款</a><li>
-        <li><a href="./transfer.php">付款记录</a><li>
-			  <li><a href="./risk.php">风控记录</a><li>
-			  <li><a href="./log.php">登录日志</a><li>
-			  <li><a href="./clean.php">数据清理</a><li>
-        <li><a href="./ps_receiver.php">分账规则</a><li>
-        <li><a href="./ps_order.php">分账记录</a><li>
-        <li><a href="./gettoken.php">获取用户标识</a><li>
-        <li><a href="./blacklist.php">黑名单管理</a></li>
-        <li><a href="./complain.php">交易投诉</a></li>
-        <li><a href="./help.php?doc=user-manual" target="_blank">使用文档</a></li>
-            </ul>
-          </li>
-          <li><a href="./login.php?logout" onclick="return confirm('是否确定退出登录？')"><i class="fa fa-power-off"></i> 退出登录</a></li>
+<?php if(!$lpLogin){ ?>
+<body>
+<?php return; }
+
+$lpSelf = basename((string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
+$lpMod = isset($_GET['mod']) ? (string)$_GET['mod'] : '';
+$lpIsCurrent = function($href) use ($lpSelf, $lpMod){
+  if(basename((string)parse_url($href, PHP_URL_PATH)) !== $lpSelf) return false;
+  parse_str((string)parse_url($href, PHP_URL_QUERY), $query);
+  return !isset($query['mod']) || $query['mod'] === $lpMod;
+};
+// 菜单：一级项 [链接, 图标, 名称, 高亮匹配]；分组再带子项 [链接, 名称, 新窗口]
+$lpNav = [
+  ['./', 'fa-home', '平台首页', 'index,'],
+  ['./order.php', 'fa-list', '订单管理', 'order'],
+  ['./slist.php', 'fa-cloud', '结算管理', 'settle,slist'],
+  [null, 'fa-user', '商户管理', 'ulist,glist,group,record,uset,domain,ustat,income_stat,invitecode', [
+    ['./ulist.php', '用户列表'],
+    ['./glist.php', '用户组设置'],
+    ['./group.php', '用户组购买'],
+    ['./record.php', '资金明细'],
+    ['./ustat.php', '支付统计'],
+    ['./income_stat.php', '收入看板'],
+    ($conf['pay_domain_forbid']==1 || $conf['pay_domain_open']==1) ? ['./domain.php', '授权域名'] : null,
+    $conf['reg_open']==2 ? ['./invitecode.php', '邀请码管理'] : null,
+  ]],
+  [null, 'fa-credit-card', '支付接口', 'pay_channel,pay_roll,pay_type,pay_plugin,pay_weixin', [
+    ['./pay_channel.php', '支付通道'],
+    ['./pay_type.php', '支付方式'],
+    ['./pay_plugin.php', '支付插件'],
+    ['./pay_roll.php', '支付通道轮询'],
+    ['./pay_weixin.php', '公众号小程序'],
+  ]],
+  [null, 'fa-shopping-cart', '商城管理', 'shop_config,shop_goods,shop_orders', [
+    ['./shop_config.php', '商城配置'],
+    ['./shop_goods.php', '商品管理'],
+    ['./shop_orders.php', '商城订单'],
+  ]],
+  [null, 'fa-cog', '系统设置', 'set,gonggao,set_wxkf,telegram_set,health_report,health_report_set', [
+    ['./set.php?mod=site', '网站信息配置'],
+    ['./set.php?mod=pay', '支付相关配置'],
+    ['./set.php?mod=settle', '结算规则配置'],
+    ['./set.php?mod=transfer', '企业付款配置'],
+    ['./set.php?mod=oauth', '快捷登录配置'],
+    ['./set.php?mod=notice', '消息提醒配置'],
+    ['./set.php?mod=certificate', '实名认证配置'],
+    ['./gonggao.php', '网站公告配置'],
+    ['./set.php?mod=template', '首页模板配置'],
+    ['./set.php?mod=mail', '邮箱与短信配置'],
+    ['./set.php?mod=upimg', '网站Logo上传'],
+    ['./set.php?mod=cron', '计划任务配置'],
+    ['./set_wxkf.php', 'H5跳转微信客服支付'],
+    ['./telegram_set.php', 'Telegram通知设置'],
+    ['./health_report.php', '健康简报'],
+    ['./health_report_set.php', '健康简报设置'],
+  ]],
+  [null, 'fa-cube', '其他功能', 'clean,log,transfer,transfer_add,risk,alipayrisk,export,ps_receiver,ps_order,gettoken,blacklist,complain,complain_info', [
+    ['./export.php', '导出订单'],
+    ['./transfer_add.php', '企业付款'],
+    ['./transfer.php', '付款记录'],
+    ['./risk.php', '风控记录'],
+    ['./log.php', '登录日志'],
+    ['./clean.php', '数据清理'],
+    ['./ps_receiver.php', '分账规则'],
+    ['./ps_order.php', '分账记录'],
+    ['./gettoken.php', '获取用户标识'],
+    ['./blacklist.php', '黑名单管理'],
+    ['./complain.php', '交易投诉'],
+    ['./help.php?doc=user-manual', '使用文档', true],
+  ]],
+];
+?>
+<body class="lp-shell">
+<header class="lp-topbar">
+  <button type="button" class="lp-topbar-btn" data-lp-aside aria-controls="lp-aside" aria-expanded="false" aria-label="打开导航"><i class="fa fa-bars"></i></button>
+  <a class="lp-brand" href="./"><img src="/assets/img/lp-brand/lpao-logo-sm.webp" alt="Lpao" width="110" height="49"></a>
+</header>
+<aside class="lp-aside" id="lp-aside" aria-label="管理后台导航">
+  <a class="lp-brand" href="./"><img src="/assets/img/lp-brand/lpao-logo-sm.webp" srcset="/assets/img/lp-brand/lpao-logo-sm.webp 1x, /assets/img/lp-brand/lpao-logo.webp 2x" alt="Lpao" width="110" height="49"></a>
+  <ul class="lp-nav">
+<?php foreach($lpNav as $node){ $on = checkIfActive($node[3]); if(empty($node[4])){ ?>
+    <li><a class="lp-nav-link <?php echo $on?>" href="<?php echo $node[0]?>"<?php if($on) echo ' aria-current="page"'?>><i class="fa <?php echo $node[1]?>"></i><span><?php echo $node[2]?></span></a></li>
+<?php }else{ ?>
+    <li>
+      <details class="lp-nav-group"<?php if($on) echo ' open'?>>
+        <summary class="lp-nav-link"><i class="fa <?php echo $node[1]?>"></i><span><?php echo $node[2]?></span></summary>
+        <ul class="lp-nav-sub">
+<?php foreach(array_filter($node[4]) as $item){ $cur = $lpIsCurrent($item[0]); ?>
+          <li><a class="lp-nav-link<?php if($cur) echo ' active'?>" href="<?php echo $item[0]?>"<?php if($cur) echo ' aria-current="page"'; if(!empty($item[2])) echo ' target="_blank" rel="noopener"'?>><?php echo $item[1]?></a></li>
+<?php } ?>
         </ul>
-      </div><!-- /.navbar-collapse -->
-    </div><!-- /.container -->
-  </nav><!-- /.navbar -->
-<?php }?>
+      </details>
+    </li>
+<?php } } ?>
+  </ul>
+  <div class="lp-aside-foot">
+    <span class="lp-user"><i class="fa fa-user-circle-o"></i> <?php echo htmlspecialchars((string)$conf['admin_user'], ENT_QUOTES, 'UTF-8')?></span>
+    <a class="btn btn-sm btn-default" href="./login.php?logout" onclick="return confirm('是否确定退出登录？')" title="退出登录" aria-label="退出登录"><i class="fa fa-power-off"></i></a>
+  </div>
+</aside>
+<div class="lp-mask" data-lp-aside></div>
+<script>
+(function(){
+  var body=document.body,toggles=document.querySelectorAll('[data-lp-aside]');
+  function set(open){
+    body.classList.toggle('lp-aside-open',open);
+    for(var i=0;i<toggles.length;i++) if(toggles[i].hasAttribute('aria-expanded')) toggles[i].setAttribute('aria-expanded',open?'true':'false');
+  }
+  for(var i=0;i<toggles.length;i++) toggles[i].addEventListener('click',function(){set(!body.classList.contains('lp-aside-open'));});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&body.classList.contains('lp-aside-open'))set(false);});
+})();
+</script>

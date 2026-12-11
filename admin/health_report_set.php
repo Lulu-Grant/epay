@@ -14,7 +14,6 @@ $keyReady = !empty($secretEnv['HEALTH_AI_API_KEY']) || getenv('HEALTH_AI_API_KEY
 $hosts = isset($secretEnv['HEALTH_AI_ALLOWED_HOSTS']) ? $secretEnv['HEALTH_AI_ALLOWED_HOSTS'] : getenv('HEALTH_AI_ALLOWED_HOSTS');
 $models = isset($secretEnv['HEALTH_AI_ALLOWED_MODELS']) ? $secretEnv['HEALTH_AI_ALLOWED_MODELS'] : getenv('HEALTH_AI_ALLOWED_MODELS');
 ?>
-<style>.health-settings-wrap.health-text-zoom{font-size:200%}.health-settings-wrap.health-text-zoom .btn,.health-settings-wrap.health-text-zoom .form-control,.health-settings-wrap.health-text-zoom .help-block{font-size:1em;height:auto}.health-settings-wrap.health-text-zoom .control-label{font-size:1em}</style>
 <div class="container health-settings-wrap" style="padding-top:70px;padding-bottom:30px;">
   <div class="panel panel-primary">
     <div class="panel-heading"><h3 class="panel-title">每日订单与通道健康简报</h3></div>

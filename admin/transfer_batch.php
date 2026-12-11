@@ -21,7 +21,7 @@ $title=$typename.'批量转账';
 include './head.php';
 if($islogin==1){}else exit("<script language='javascript'>window.location.href='./login.php';</script>");
 ?>
-  <div class="container" style="padding-top:70px;">
+  <div class="container">
 <?php
 if(!isset($_SESSION['paypwd']) || $_SESSION['paypwd']!==$conf['admin_paypwd'])showmsg('支付密码错误，请返回重新进入该页面');
 
@@ -141,17 +141,17 @@ $(document).ready(function(){
 	<table class="table table-bordered table-condensed">
 		<tbody>
 			<tr>
-			<td align="center"><span style="color:silver;"><b>ID</b></span></td>
-			<td align="center"><span style="color:silver;"><b>商户ID</b></span></td>
-			<td align="center"><span style="color:silver;"><b>结算账号</b></span></td>
-			<td align="center"><span style="color:silver;"><b>结算姓名</b></span></td>
-			<td align="center"><span style="color:silver;"><b>金额</b></span></td>
-			<td align="center"><span style="color:silver;"><b>操作</b></span></td>
+			<td align="center"><span class="text-muted"><b>ID</b></span></td>
+			<td align="center"><span class="text-muted"><b>商户ID</b></span></td>
+			<td align="center"><span class="text-muted"><b>结算账号</b></span></td>
+			<td align="center"><span class="text-muted"><b>结算姓名</b></span></td>
+			<td align="center"><span class="text-muted"><b>金额</b></span></td>
+			<td align="center"><span class="text-muted"><b>操作</b></span></td>
 			</tr>
 			<?php
 			echo '<tr><td colspan="6" align="center">总共<span id="hyall">'.count($list).'<span>个记录,已经处理<span id="donenum">0</span>个记录！</td></tr>';
 			foreach($list as $row) {
-			echo '<tr><td uin="'.$row['id'].'"><input name="uins" type="checkbox" id="uins" class="uins" value="'.$row['id'].'" '.($row['transfer_status']!=1?'checked':null).'>'.$row['id'].'</td><td>'.$row['uid'].'</td><td>'.$row['account'].'</td><td>'.$row['username'].'</td><td class="money">'.$row['realmoney'].'</td><td id="id'.$row['id'].'" uin="'.$row['id'].'" class="nocheck recheck" align="center">'.($row['transfer_status']!=1?'<span class="btn btn-xs btn-block btn-primary">立即转账</span>':'<font color="green">已完成</font>').'</td></tr><tr><td><span style="color:silver;">结果</span></td><td colspan="5" id="res'.$row['id'].'"><font color="blue">'.($row['transfer_status']==1?'转账订单号:'.$row['transfer_result'].' 支付时间:'.$row['transfer_date']:$row['transfer_result']).'</font></td></tr>';
+			echo '<tr><td uin="'.$row['id'].'"><input name="uins" type="checkbox" id="uins" class="uins" value="'.$row['id'].'" '.($row['transfer_status']!=1?'checked':null).'>'.$row['id'].'</td><td>'.$row['uid'].'</td><td>'.$row['account'].'</td><td>'.$row['username'].'</td><td class="money">'.$row['realmoney'].'</td><td id="id'.$row['id'].'" uin="'.$row['id'].'" class="nocheck recheck" align="center">'.($row['transfer_status']!=1?'<span class="btn btn-xs btn-block btn-primary">立即转账</span>':'<font color="green">已完成</font>').'</td></tr><tr><td><span class="text-muted">结果</span></td><td colspan="5" id="res'.$row['id'].'"><font color="blue">'.($row['transfer_status']==1?'转账订单号:'.$row['transfer_result'].' 支付时间:'.$row['transfer_date']:$row['transfer_result']).'</font></td></tr>';
 			}
 			?>
 		</tbody>
