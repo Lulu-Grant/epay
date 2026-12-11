@@ -665,6 +665,7 @@ select[size].form-control {
 }
 .form-inline .form-group {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   margin: 0;
@@ -677,10 +678,11 @@ select[size].form-control {
   margin: 0;
 }
 
-/* 输入组：子元素横排，相邻边框重叠 1px，只保留两端圆角 */
+/* 输入组：子元素横排，相邻边框重叠 1px，只保留两端圆角；放不下时换行 */
 .input-group {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   width: 100%;
 }

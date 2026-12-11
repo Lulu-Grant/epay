@@ -97,8 +97,8 @@ if(isset($_GET['value']) && !empty($_GET['value'])) {
     <label><b>搜索</b></label>
 	<select name="column" class="form-control" default="<?php echo @$_GET['column']?>"><option value="channel">通道ID</option><option value="uid">商户ID</option><option value="account">接收方账号</option><option value="name">接收方姓名</option></select>
     <input type="text" class="form-control" name="value" placeholder="输入搜索内容" value="<?php echo @$_GET['value']?>">
-	<button type="submit" class="btn btn-primary"><i class="fa fa-search"></i>&nbsp;搜索</button>&nbsp;
-	<a href="javascript:addframe()" class="btn btn-success"><i class="fa fa-plus"></i>&nbsp;新增</a>&nbsp;
+	<button type="submit" class="btn btn-primary"><i class="fa fa-search"></i>&nbsp;搜索</button>
+	<a href="javascript:addframe()" class="btn btn-success"><i class="fa fa-plus"></i>&nbsp;新增</a>
 	<a href="?" class="btn btn-default" title="刷新列表"><i class="fa fa-refresh"></i></a>
   </div>
 </form>
