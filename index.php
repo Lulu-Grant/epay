@@ -1,7 +1,4 @@
 <?php
-if (version_compare(PHP_VERSION, '7.4.0', '<')) {
-    die('require PHP >= 7.4 !');
-}
 include("./includes/common.php");
 
 if(isset($_GET['doc'])){
@@ -23,14 +20,8 @@ if(isset($_GET['invite'])){
 }
 
 if($mod=='index'){
-    if($conf['homepage']==2){
-        echo '<html><frameset framespacing="0" border="0" rows="0" frameborder="0">
-        <frame name="main" src="'.$conf['homepage_url'].'" scrolling="auto" noresize>
-    </frameset></html>';
-        exit;
-    }elseif($conf['homepage']==1){
-        exit("<script language='javascript'>window.location.href='/user/';</script>");
-    }
+    header('Location: /shopping.php', true, 302);
+    exit;
 }
 
 $loadfile = \lib\Template::load($mod);

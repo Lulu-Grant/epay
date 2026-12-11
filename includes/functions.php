@@ -1,39 +1,76 @@
 <?php
-function curl_get($url)
+function curl_get($url, $follow = false)
 {
 	global $conf;
-	$ch=curl_init($url);
-	if($conf['proxy'] == 1){
-		$proxy_server = $conf['proxy_server'];
-		$proxy_port = intval($conf['proxy_port']);
-		$proxy_userpwd = $conf['proxy_user'].':'.$conf['proxy_pwd'];
-		if($conf['proxy_type'] == 'https'){
-			$proxy_type = CURLPROXY_HTTPS;
-		}elseif($conf['proxy_type'] == 'sock4'){
-			$proxy_type = CURLPROXY_SOCKS4;
-		}elseif($conf['proxy_type'] == 'sock5'){
-			$proxy_type = CURLPROXY_SOCKS5;
-		}else{
-			$proxy_type = CURLPROXY_HTTP;
+	$redirects = $follow ? 3 : 0;
+	$current_url = $url;
+	$content = false;
+	for($i = 0; $i <= $redirects; $i++){
+		$ch=curl_init($current_url);
+		if($conf['proxy'] == 1){
+			$proxy_server = $conf['proxy_server'];
+			$proxy_port = intval($conf['proxy_port']);
+			$proxy_userpwd = $conf['proxy_user'].':'.$conf['proxy_pwd'];
+			if($conf['proxy_type'] == 'https'){
+				$proxy_type = CURLPROXY_HTTPS;
+			}elseif($conf['proxy_type'] == 'sock4'){
+				$proxy_type = CURLPROXY_SOCKS4;
+			}elseif($conf['proxy_type'] == 'sock5'){
+				$proxy_type = CURLPROXY_SOCKS5;
+			}else{
+				$proxy_type = CURLPROXY_HTTP;
+			}
+			curl_setopt($ch, CURLOPT_PROXYAUTH, CURLAUTH_BASIC);
+			curl_setopt($ch, CURLOPT_PROXY, $proxy_server);
+			curl_setopt($ch, CURLOPT_PROXYPORT, $proxy_port);
+			curl_setopt($ch, CURLOPT_PROXYUSERPWD, $proxy_userpwd);
+			curl_setopt($ch, CURLOPT_PROXYTYPE, $proxy_type);
 		}
-		curl_setopt($ch, CURLOPT_PROXYAUTH, CURLAUTH_BASIC);
-		curl_setopt($ch, CURLOPT_PROXY, $proxy_server);
-		curl_setopt($ch, CURLOPT_PROXYPORT, $proxy_port);
-		curl_setopt($ch, CURLOPT_PROXYUSERPWD, $proxy_userpwd);
-		curl_setopt($ch, CURLOPT_PROXYTYPE, $proxy_type);
+		$httpheader = [];
+		$httpheader[] = "Accept: */*";
+		$httpheader[] = "Accept-Language: zh-CN,zh;q=0.8";
+		$httpheader[] = "Connection: close";
+		curl_setopt($ch, CURLOPT_HTTPHEADER, $httpheader);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_HEADER, $follow);
+		curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/78.0.3904.108 Safari/537.36');
+		curl_setopt($ch, CURLOPT_TIMEOUT, 5);
+		$content=curl_exec($ch);
+		if(!$follow || $content === false){
+			curl_close($ch);
+			return $content;
+		}
+		$http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		$header_size = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+		$header = substr($content, 0, $header_size);
+		$body = substr($content, $header_size);
+		curl_close($ch);
+		if($http_code >= 300 && $http_code < 400 && preg_match('/^Location:\s*(.+)$/mi', $header, $match)){
+			$current_url = get_redirect_url($current_url, trim($match[1]));
+			continue;
+		}
+		return $body;
 	}
-	$httpheader[] = "Accept: */*";
-	$httpheader[] = "Accept-Language: zh-CN,zh;q=0.8";
-	$httpheader[] = "Connection: close";
-	curl_setopt($ch, CURLOPT_HTTPHEADER, $httpheader);
-	curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-	curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-	curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-	curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/78.0.3904.108 Safari/537.36');
-	curl_setopt($ch, CURLOPT_TIMEOUT, 5);
-	$content=curl_exec($ch);
-	curl_close($ch);
-	return $content;
+	logMerchantNotifyHttpFailure('redirect_limit', $current_url, 0, 0, 'merchant notify redirect limit exceeded');
+	return false;
+}
+
+function get_redirect_url($base_url, $location)
+{
+	if(parse_url($location, PHP_URL_SCHEME)){
+		return $location;
+	}
+	$base = parse_url($base_url);
+	$scheme = isset($base['scheme']) ? $base['scheme'] : 'http';
+	$host = isset($base['host']) ? $base['host'] : '';
+	$port = isset($base['port']) ? ':'.$base['port'] : '';
+	if(substr($location, 0, 1) == '/'){
+		return $scheme.'://'.$host.$port.$location;
+	}
+	$path = isset($base['path']) ? dirname($base['path']) : '';
+	return $scheme.'://'.$host.$port.rtrim($path, '/').'/'.$location;
 }
 function get_curl($url, $post=0, $referer=0, $cookie=0, $header=0, $ua=0, $nobaody=0, $addheader=0, $location=0)
 {
@@ -511,18 +548,254 @@ function get_main_host($url){
 	return $host;
 }
 
-function do_notify($url){
-	$return = curl_get($url);
-	if(strpos($return,'success')!==false || strpos($return,'SUCCESS')!==false || strpos($return,'Success')!==false){
+function do_notify($url, $uid = null){
+	$return = merchant_notify_request($url, $uid);
+	if(merchantNotifyResponseSucceeded($return)){
 		return true;
 	}else{
 		return false;
 	}
 }
 
+function merchant_notify_request($url, $uid = null){
+	$proxy = getMerchantNotifyProxyConfig();
+	$force_direct = $uid !== null && in_array(intval($uid), $proxy['direct_uids'], true);
+	if(!$proxy['enabled'] && !$force_direct){
+		return curl_get($url, true);
+	}
+	$use_proxy = $proxy['enabled'] && !$force_direct;
+
+	$redirects = 3;
+	$current_url = $url;
+	$content = false;
+	for($i = 0; $i <= $redirects; $i++){
+		$parts = parse_url($current_url);
+		if(
+			!is_array($parts) ||
+			empty($parts['scheme']) ||
+			empty($parts['host']) ||
+			!in_array(strtolower($parts['scheme']), ['http', 'https'], true) ||
+			isset($parts['user']) ||
+			isset($parts['pass']) ||
+			strpos($current_url, "\r") !== false ||
+			strpos($current_url, "\n") !== false
+		){
+			logMerchantNotifyHttpFailure('invalid_url', $current_url, 0, 0, 'invalid merchant notify URL', $use_proxy);
+			return false;
+		}
+
+		$ch = curl_init($current_url);
+		$httpheader = [
+			'Accept: */*',
+			'Accept-Language: zh-CN,zh;q=0.8',
+			'Connection: close',
+		];
+		curl_setopt($ch, CURLOPT_HTTPHEADER, $httpheader);
+		if($use_proxy){
+			curl_setopt($ch, CURLOPT_PROXYAUTH, CURLAUTH_BASIC);
+			curl_setopt($ch, CURLOPT_PROXY, $proxy['server']);
+			curl_setopt($ch, CURLOPT_PROXYPORT, $proxy['port']);
+			curl_setopt($ch, CURLOPT_PROXYTYPE, defined('CURLPROXY_SOCKS5_HOSTNAME') ? CURLPROXY_SOCKS5_HOSTNAME : CURLPROXY_SOCKS5);
+			if($proxy['user'] !== '' || $proxy['password'] !== ''){
+				curl_setopt($ch, CURLOPT_PROXYUSERPWD, $proxy['user'].':'.$proxy['password']);
+			}
+		}else{
+			curl_setopt($ch, CURLOPT_PROXY, '');
+			curl_setopt($ch, CURLOPT_NOPROXY, '*');
+		}
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, $proxy['tls_verify']);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, $proxy['tls_verify'] ? 2 : 0);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_HEADER, true);
+		curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/78.0.3904.108 Safari/537.36');
+		curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, $proxy['connect_timeout']);
+		curl_setopt($ch, CURLOPT_TIMEOUT, $proxy['timeout']);
+		$content = curl_exec($ch);
+		$curl_errno = curl_errno($ch);
+		$curl_error = curl_error($ch);
+		$http_code = intval(curl_getinfo($ch, CURLINFO_HTTP_CODE));
+		$header_size = intval(curl_getinfo($ch, CURLINFO_HEADER_SIZE));
+		if($content === false){
+			logMerchantNotifyHttpFailure('request_failed', $current_url, $http_code, $curl_errno, $curl_error, $use_proxy);
+			curl_close($ch);
+			return false;
+		}
+
+		$header = substr($content, 0, $header_size);
+		$body = substr($content, $header_size);
+		curl_close($ch);
+		if($http_code >= 300 && $http_code < 400 && preg_match('/^Location:\s*(.+)$/mi', $header, $match)){
+			$current_url = get_redirect_url($current_url, trim($match[1]));
+			continue;
+		}
+		return $body;
+	}
+	return $content;
+}
+
+function getMerchantNotifyProxyConfig(){
+	static $config = null;
+	if($config !== null){
+		return $config;
+	}
+
+	$config = [
+		'enabled' => false,
+		'server' => '',
+		'port' => 0,
+		'user' => '',
+		'password' => '',
+		'connect_timeout' => 5,
+		'timeout' => 10,
+		'tls_verify' => true,
+		'direct_uids' => [],
+	];
+	$path = getenv('EPAY_MERCHANT_NOTIFY_PROXY_FILE');
+	if(empty($path)){
+		$path = '/etc/epay/merchant-notify-proxy.ini';
+	}
+	if(!is_readable($path)){
+		return $config;
+	}
+
+	$raw = @parse_ini_file($path, false, INI_SCANNER_RAW);
+	if(!is_array($raw)){
+		return $config;
+	}
+	$enabled = isset($raw['enabled']) && in_array(strtolower(trim((string)$raw['enabled'])), ['1', 'true', 'yes', 'on'], true);
+	if(!$enabled){
+		return $config;
+	}
+
+	$server = isset($raw['server']) ? trim((string)$raw['server']) : '';
+	$port = isset($raw['port']) ? intval($raw['port']) : 0;
+	if($server === '' || $port < 1 || $port > 65535 || preg_match('/[\r\n\/]/', $server)){
+		error_log('[merchant-notify-http] invalid proxy configuration');
+		return $config;
+	}
+
+	$config['enabled'] = true;
+	$config['server'] = $server;
+	$config['port'] = $port;
+	$config['user'] = isset($raw['user']) ? (string)$raw['user'] : '';
+	$config['password'] = isset($raw['password']) ? (string)$raw['password'] : '';
+	if(isset($raw['connect_timeout'])){
+		$config['connect_timeout'] = max(1, min(30, intval($raw['connect_timeout'])));
+	}
+	if(isset($raw['timeout'])){
+		$config['timeout'] = max($config['connect_timeout'], min(60, intval($raw['timeout'])));
+	}
+	if(isset($raw['tls_verify'])){
+		$config['tls_verify'] = in_array(strtolower(trim((string)$raw['tls_verify'])), ['1', 'true', 'yes', 'on'], true);
+	}
+	if(isset($raw['direct_uids'])){
+		$direct_uids = preg_split('/[\s,]+/', trim((string)$raw['direct_uids']), -1, PREG_SPLIT_NO_EMPTY);
+		foreach($direct_uids as $direct_uid){
+			if(ctype_digit($direct_uid) && intval($direct_uid) > 0){
+				$config['direct_uids'][] = intval($direct_uid);
+			}
+		}
+		$config['direct_uids'] = array_values(array_unique($config['direct_uids']));
+	}
+	return $config;
+}
+
+function logMerchantNotifyHttpFailure($event, $url, $http_code, $curl_errno, $reason, $proxy = true){
+	$host = parse_url($url, PHP_URL_HOST);
+	$data = [
+		'event' => preg_replace('/[^a-z0-9_.-]/i', '', (string)$event),
+		'host' => $host ? $host : '',
+		'http_code' => intval($http_code),
+		'curl_errno' => intval($curl_errno),
+		'reason' => str_replace(["\r", "\n"], ' ', substr((string)$reason, 0, 300)),
+		'proxy' => (bool)$proxy,
+	];
+	error_log('[merchant-notify-http] '.json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+}
+
+function merchantNotifyResponseSucceeded($response){
+	return is_string($response) && (strpos($response,'success')!==false || strpos($response,'SUCCESS')!==false || strpos($response,'Success')!==false);
+}
+
+function paymentAmountToCents($value){
+	$value = trim((string)$value);
+	if(!preg_match('/^\d+(?:\.(\d{1,2}))?$/D', $value, $matches)){
+		return false;
+	}
+	$parts = explode('.', $value, 2);
+	if(strlen($parts[0]) > 12){
+		return false;
+	}
+	$fraction = isset($parts[1]) ? str_pad($parts[1], 2, '0') : '00';
+	return (int)$parts[0] * 100 + (int)$fraction;
+}
+
+function getMerchantNotifyRetryTime($endtime, $attempt, $now = null){
+	$delays = [1=>1, 2=>3, 3=>20, 4=>60, 5=>120];
+	$attempt = intval($attempt);
+	if(!isset($delays[$attempt])){
+		return false;
+	}
+	$now = $now === null ? time() : intval($now);
+	$base = !empty($endtime) ? strtotime($endtime) : false;
+	if($base === false){
+		$base = $now;
+	}
+	$target = $base + $delays[$attempt] * 60;
+	if($target < $now + 60){
+		$target = $now + 60;
+	}
+	return date('Y-m-d H:i:s', $target);
+}
+
+function invalidateListReadCache($kind, $uid = null){
+	try {
+		\lib\ListCacheInvalidator::changed($kind, $uid === null ? null : (int)$uid);
+	} catch (\Throwable $e) {
+		// Standalone tools may not load the autoloader; cache failure never affects business writes.
+	}
+}
+
+function scheduleMerchantNotifyRetry($order, $attempt){
+	global $DB;
+	if(!is_array($order) || empty($order['trade_no'])){
+		return false;
+	}
+	$notifytime = getMerchantNotifyRetryTime(isset($order['endtime']) ? $order['endtime'] : null, $attempt);
+	if($notifytime === false){
+		return false;
+	}
+	$result = $DB->update('order', ['notify'=>intval($attempt), 'notifytime'=>$notifytime], ['trade_no'=>$order['trade_no']]);
+	if($result !== false) invalidateListReadCache('payment', $order['uid'] ?? null);
+	return $result;
+}
+
+function generate_trade_no(){
+	// P5 keeps the LP prefix for all newly created system orders.
+	return 'LP'.date('YmdHis').rand(11111, 99999);
+}
+
+function logPaymentCallbackEvent($event, $trade_no = null, $channel_id = null, $reason = null, $context = []){
+	$data = [
+		'event' => preg_replace('/[^a-z0-9_.-]/i', '', (string)$event),
+		'trade_no' => preg_replace('/[^A-Za-z0-9]/', '', (string)$trade_no),
+		'channel' => intval($channel_id),
+		'reason' => str_replace(["\r", "\n"], ' ', (string)$reason),
+	];
+	// Explicit allowlist: never serialize a callback payload or channel credentials.
+	foreach(['app_id', 'app_id_matches', 'sign_type', 'charset', 'notify_type', 'trade_status', 'total_amount', 'seller_id', 'stage', 'previous_channel', 'actual_channel'] as $field){
+		if(!array_key_exists($field, $context))continue;
+		$value = $context[$field];
+		if(is_bool($value) || $value === null)$data[$field] = $value;
+		elseif(is_scalar($value))$data[$field] = substr(preg_replace('/[\x00-\x1f\x7f]/', '', (string)$value), 0, 128);
+	}
+	error_log('[payment-callback] '.json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE));
+}
+
 function checkBlockUser($openid, $trade_no){
 	global $DB, $conf;
 	$DB->update('order', ['buyer'=>$openid], ['trade_no'=>$trade_no]);
+	invalidateListReadCache('payment');
 	$black = $DB->find('blacklist', '*', ['type'=>0, 'content'=>$openid], null, 1);
 	if($black){
 		return ['type'=>'error','msg'=>'系统异常无法完成付款'];
@@ -544,6 +817,92 @@ function processNotify($order, $api_trade_no=null, $buyer=null){
 	\lib\Payment::processOrder(true, $order, $api_trade_no, $buyer);
 }
 
+/**
+ * Complete a paid registration exactly once. The ledger, payer balance record,
+ * merchant row and password are committed together so a retry cannot create a
+ * second account or repeat the registration income.
+ */
+function completePaidRegistration($srow){
+	global $DB,$CACHE,$conf;
+	$tradeNo = isset($srow['trade_no']) ? (string)$srow['trade_no'] : '';
+	if(!preg_match('/^(?:LP)?[0-9]{19}$/D', $tradeNo)) throw new \RuntimeException('注册订单号无效');
+
+	if(!$DB->beginTransaction()) throw new \RuntimeException('无法开始付费注册事务');
+	try{
+		$stmt = $DB->query('INSERT IGNORE INTO pre_registration_completion (trade_no,status,created_at) VALUES (:trade_no,0,NOW())', [':trade_no'=>$tradeNo]);
+		if($stmt === false) throw new \RuntimeException('无法创建注册完成记录');
+		if($stmt->rowCount() === 0){
+			$existing = $DB->getRow('SELECT uid,status FROM pre_registration_completion WHERE trade_no=:trade_no FOR UPDATE', [':trade_no'=>$tradeNo]);
+			if($existing && (int)$existing['status'] === 1 && (int)$existing['uid'] > 0){
+				$DB->commit();
+				return (int)$existing['uid'];
+			}
+			throw new \RuntimeException('付费注册正在处理，请稍后重试');
+		}
+
+		$raw = $CACHE->read('reg_'.$tradeNo);
+		$info = is_string($raw) ? @unserialize($raw, ['allowed_classes'=>false]) : false;
+		if(!is_array($info) || !isset($info['verifytype'],$info['email'],$info['phone'],$info['pwd'],$info['upid'])){
+			throw new \RuntimeException('付费注册资料已失效，需要人工核对');
+		}
+
+		$email = trim((string)$info['email']);
+		$phone = trim((string)$info['phone']);
+		if($email !== ''){
+			$email = \lib\EmailAddress::normalize($email);
+			\lib\EmailAddress::assertStorageCapacity($DB, $email, ['user.email']);
+			if($DB->getRow('SELECT uid FROM pre_user WHERE email=:email LIMIT 1', [':email'=>$email])) throw new \RuntimeException('付费注册邮箱已被使用，需要人工核对');
+		}
+		if($phone !== '' && $DB->getRow('SELECT uid FROM pre_user WHERE phone=:phone LIMIT 1', [':phone'=>$phone])) throw new \RuntimeException('付费注册手机号已被使用，需要人工核对');
+
+		$addmoney = (float)$srow['getmoney'];
+		if($addmoney > 0){
+			$payerUid = (int)$srow['uid'];
+			$oldmoney = $DB->getColumn('SELECT money FROM pre_user WHERE uid=:uid LIMIT 1 FOR UPDATE', [':uid'=>$payerUid]);
+			if($oldmoney === false || $oldmoney === null) throw new \RuntimeException('注册收款商户不存在');
+			$newmoney = round((float)$oldmoney + $addmoney, 2);
+			$stmt = $DB->query('UPDATE pre_user SET money=:money WHERE uid=:uid', [':money'=>$newmoney, ':uid'=>$payerUid]);
+			if($stmt === false || $stmt->rowCount() !== 1) throw new \RuntimeException('注册订单入账失败');
+			if($DB->insert('record', ['uid'=>$payerUid, 'action'=>1, 'money'=>$addmoney, 'oldmoney'=>$oldmoney, 'newmoney'=>$newmoney, 'type'=>'订单收入', 'trade_no'=>$tradeNo, 'date'=>'NOW()']) === false){
+				throw new \RuntimeException('注册订单资金记录写入失败');
+			}
+		}
+
+		$key = random(32);
+		$paystatus = $conf['user_review']==1?2:1;
+		$uid = $DB->insert('user', ['upid'=>(int)$info['upid'], 'key'=>$key, 'money'=>'0.00', 'email'=>$email, 'phone'=>$phone, 'addtime'=>'NOW()', 'pay'=>$paystatus, 'settle'=>1, 'keylogin'=>0, 'apply'=>0, 'status'=>1]);
+		if($uid === false) throw new \RuntimeException('付费注册商户创建失败');
+		$uid = (int)$uid;
+		$pwd = getMd5Pwd((string)$info['pwd'], $uid);
+		$stmt = $DB->query('UPDATE pre_user SET pwd=:pwd WHERE uid=:uid', [':pwd'=>$pwd, ':uid'=>$uid]);
+		if($stmt === false || $stmt->rowCount() !== 1) throw new \RuntimeException('付费注册密码写入失败');
+		if($email !== '') \lib\EmailAddress::assertUserStored($DB, $uid, $email);
+
+		if(isset($info['invitecodeid']) && (int)$info['invitecodeid'] > 0){
+			if($DB->update('invitecode', ['status'=>1, 'uid'=>$uid, 'usetime'=>'NOW()'], ['id'=>(int)$info['invitecodeid']]) === false){
+				throw new \RuntimeException('付费注册邀请码更新失败');
+			}
+		}
+
+		$stmt = $DB->query('UPDATE pre_registration_completion SET uid=:uid,status=1,completed_at=NOW() WHERE trade_no=:trade_no AND status=0', [':uid'=>$uid, ':trade_no'=>$tradeNo]);
+		if($stmt === false || $stmt->rowCount() !== 1) throw new \RuntimeException('付费注册完成状态写入失败');
+		if(!$DB->commit()) throw new \RuntimeException('提交付费注册事务失败');
+		invalidateListReadCache('ledger', $srow['uid']);
+	}catch(\Throwable $e){
+		try{ $DB->rollBack(); }catch(\Throwable $ignored){}
+		throw $e;
+	}
+
+	$CACHE->delete('reg_'.$tradeNo);
+	if($email !== ''){
+		$sub = $conf['sitename'].' - 注册成功通知';
+		$msg = '<h2>商户注册成功通知</h2>感谢您注册'.$conf['sitename'].'！<br/>您的登录账号：'.$email.'<br/>您的商户ID：'.$uid.'<br/>您的商户秘钥：'.$key.'<br/>'.$conf['sitename'].'官网：<a href="http://'.$_SERVER['HTTP_HOST'].'/" target="_blank">'.$_SERVER['HTTP_HOST'].'</a><br/>【<a href="http://'.$_SERVER['HTTP_HOST'].'/user/" target="_blank">商户管理后台</a>】';
+		send_mail($email, $sub, $msg);
+	}
+	if($paystatus == 2) \lib\MsgNotice::send('regaudit', 0, ['uid'=>$uid, 'account'=>$email !== '' ? $email : $phone]);
+	return $uid;
+}
+
 function processOrder($srow,$notify=true){
 	global $DB,$CACHE,$conf,$channel;
 	$addmoney = $srow['getmoney'];
@@ -555,31 +914,10 @@ function processOrder($srow,$notify=true){
 		$profitmoney = round($profitmoney - $srow['realmoney'] * $channel['costrate'] / 100, 2);
 	}
 	$DB->update('order', ['profitmoney'=>$profitmoney], ['trade_no'=>$srow['trade_no']]);
+	invalidateListReadCache('payment', $srow['uid']);
 
 	if($srow['tid']==1){ //商户注册
-		changeUserMoney($srow['uid'], $addmoney, true, '订单收入', $srow['trade_no']);
-		$info = unserialize($CACHE->read('reg_'.$srow['trade_no']));
-		if($info){
-			$key = random(32);
-			$paystatus = $conf['user_review']==1?2:1;
-			$sds=$DB->exec("INSERT INTO `pre_user` (`upid`, `key`, `money`, `email`, `phone`, `addtime`, `pay`, `settle`, `keylogin`, `apply`, `status`) VALUES (:upid, :key, '0.00', :email, :phone, NOW(), :paystatus, 1, 0, 0, 1)", [':upid'=>$info['upid'], ':key'=>$key, ':email'=>$info['email'], ':phone'=>$info['phone'], ':paystatus'=>$paystatus]);
-			$uid=$DB->lastInsertId();
-			$pwd = getMd5Pwd($info['pwd'], $uid);
-			$DB->exec("UPDATE `pre_user` SET `pwd`='{$pwd}' WHERE `uid`='$uid'");
-			if($sds){
-				if(!empty($info['email'])){
-					$sub = $conf['sitename'].' - 注册成功通知';
-					$msg = '<h2>商户注册成功通知</h2>感谢您注册'.$conf['sitename'].'！<br/>您的登录账号：'.$info['email'].'<br/>您的商户ID：'.$uid.'<br/>您的商户秘钥：'.$key.'<br/>'.$conf['sitename'].'官网：<a href="http://'.$_SERVER['HTTP_HOST'].'/" target="_blank">'.$_SERVER['HTTP_HOST'].'</a><br/>【<a href="http://'.$_SERVER['HTTP_HOST'].'/user/" target="_blank">商户管理后台</a>】';
-					send_mail($info['email'], $sub, $msg);
-				}
-				if(isset($info['invitecodeid']) && $info['invitecodeid']>0){
-					$DB->update('invitecode', ['status'=>1, 'uid'=>$uid, 'usetime'=>'NOW()'], ['id'=>$info['invitecodeid']]);
-				}
-				if($paystatus == 2){
-					\lib\MsgNotice::send('regaudit', 0, ['uid'=>$uid, 'account'=>$info['email']?$info['email']:$info['phone']]);
-				}
-			}
-		}
+		completePaidRegistration($srow);
 	}else if($srow['tid']==2){ //充值余额
 		changeUserMoney($srow['uid'], $addmoney, true, '余额充值', $srow['trade_no']);
 	}else if($srow['tid']==3){ //聚合收款码
@@ -599,13 +937,21 @@ function processOrder($srow,$notify=true){
 		}else{
 			changeUserMoney($srow['uid'], $addmoney, true, '订单收入', $srow['trade_no']);
 		}
-		$url=creat_callback($srow);
-		if(do_notify($url['notify'])){
-			$DB->exec("UPDATE pre_order SET notify=0 WHERE trade_no='{$srow['trade_no']}'");
-		}elseif($notify==true){
-			//通知时间：1分钟，3分钟，20分钟，1小时，2小时
-			$DB->exec("UPDATE pre_order SET notify=1,notifytime=date_add(now(), interval 1 minute) WHERE trade_no='{$srow['trade_no']}'");
-		}
+			if(\lib\Shop\OrderService::isShopPaymentOrder($srow) || \lib\Shop\ConfigService::shouldRecordMerchant($srow['uid'])){
+				try{
+					\lib\Shop\OrderService::reconcilePaymentOrder($srow['trade_no']);
+				}catch(Exception $e){
+					error_log('商城订单状态同步失败 trade_no='.$srow['trade_no'].' '.$e->getMessage());
+				}
+			}
+				$url=creat_callback($srow);
+				if($notify==true && !scheduleMerchantNotifyRetry($srow, 1)){
+					logPaymentCallbackEvent('merchant_notify_schedule_failed', $srow['trade_no'], $srow['channel'], 'initial retry could not be scheduled');
+				}
+				if(do_notify($url['notify'], $srow['uid'])){
+					$DB->update('order', ['notify'=>0, 'notifytime'=>null], ['trade_no'=>$srow['trade_no']]);
+					invalidateListReadCache('payment', $srow['uid']);
+				}
 	}
 	if($srow['tid']==0 || $srow['tid']==3){
 		//发送订单通知
@@ -664,6 +1010,7 @@ function changeUserMoney($uid, $money, $add=true, $type=null, $orderid=null){
 	$res = $DB->exec("UPDATE pre_user SET money=:money WHERE uid=:uid", [':money'=>$newmoney, ':uid'=>$uid]);
 	$DB->insert('record', ['uid'=>$uid, 'action'=>$action, 'money'=>$money, 'oldmoney'=>$oldmoney, 'newmoney'=>$newmoney, 'type'=>$type, 'trade_no'=>$orderid, 'date'=>'NOW()']);
 	$DB->commit();
+	invalidateListReadCache('ledger', $uid);
 	return $res;
 }
 

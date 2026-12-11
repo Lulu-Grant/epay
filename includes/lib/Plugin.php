@@ -38,7 +38,7 @@ class Plugin {
 
 	static public function loadForPay($s){
 		global $DB,$conf,$order,$channel,$ordername;
-		if(preg_match('/^(.[a-zA-Z0-9]+)\/([0-9]+)\/$/',$s, $matchs)){
+		if(preg_match('/^(.[a-zA-Z0-9]+)\/([A-Za-z0-9]+)\/$/',$s, $matchs)){
 			$func = $matchs[1];
 			$trade_no = $matchs[2];
 			
@@ -59,6 +59,9 @@ class Plugin {
 				$ordername = !empty($conf['ordername'])?ordername_replace($conf['ordername'],$order['name'],$order['uid'],$trade_no,$order['out_trade_no']):$order['name'];
 			}
 
+            if($order && in_array($func,['submit','qrcode'],true) && class_exists('\\lib\\PayerIp')){
+                \lib\PayerIp::observe($order,$func==='submit'?'pay_submit':'pay_qrcode');
+            }
 			$result = self::loadClass($channel['plugin'], $func, $trade_no);
 			if($func == 'submit') {
 				$result['submit'] = true;
@@ -71,7 +74,7 @@ class Plugin {
 
 	static public function loadForSubmit($plugin, $trade_no, $ismapi=false){
 		global $DB,$conf,$order,$channel,$ordername,$userrow;
-		if(preg_match('/^(.[a-zA-Z0-9]+)$/',$plugin) && preg_match('/^(.[0-9]+)$/',$trade_no)){
+		if(preg_match('/^(.[a-zA-Z0-9]+)$/',$plugin) && preg_match('/^[A-Za-z0-9]+$/',$trade_no)){
 			$func = 'submit';
 			if($ismapi) $func = 'mapi';
 			
@@ -82,6 +85,7 @@ class Plugin {
 			if(!empty($userrow['ordername']))$conf['ordername']=$userrow['ordername'];
 			$ordername = !empty($conf['ordername'])?ordername_replace($conf['ordername'],$order['name'],$order['uid'],$trade_no,$order['out_trade_no']):$order['name'];
 
+            if(!$ismapi && class_exists('\\lib\\PayerIp'))\lib\PayerIp::observe($order,'web_submit');
 			return self::loadClass($plugin, $func, $trade_no);
 		}else{
 			throw new Exception('URL参数不符合规范');
@@ -95,6 +99,10 @@ class Plugin {
 			if(!defined("IN_PLUGIN")) define("IN_PLUGIN", true);
             define("PAY_ROOT", PLUGIN_ROOT.$plugin.'/');
             define("TRADE_NO", $trade_no);
+            if(class_exists('\\lib\\Defense\\Runtime')){
+                $defenseResult = \lib\Defense\Runtime::beforePlugin($plugin, $func, $trade_no);
+                if($defenseResult !== null)return $defenseResult;
+            }
             include $filename;
             if (class_exists($classname, false) && method_exists($classname, $func)) {
                 return $classname::$func();
@@ -138,7 +146,7 @@ class Plugin {
 
 	static public function refund($refund_no, $trade_no, $money, &$message){
 		global $order,$channel,$DB;
-		if(!preg_match('/^(.[0-9]+)$/',$trade_no))return false;
+		if(!preg_match('/^[A-Za-z0-9]+$/',$trade_no))return false;
 		$channel = $order['subchannel'] > 0 ? \lib\Channel::getSub($order['subchannel']) : \lib\Channel::get($order['channel'], $DB->findColumn('user', 'channelinfo', ['uid'=>$order['uid']]));
 		if(!$channel){
 			$message = '当前支付通道信息不存在';

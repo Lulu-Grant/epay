@@ -14,6 +14,7 @@ case 'getcount':
 
 	$orders=$DB->getColumn("SELECT count(*) FROM pre_order WHERE uid={$uid} AND status=1");
 	$orders_today=$DB->getColumn("SELECT count(*) from pre_order WHERE uid={$uid} AND status=1 AND date='$today'");
+	$orders_lastday=$DB->getColumn("SELECT count(*) from pre_order WHERE uid={$uid} AND status=1 AND date='$lastday'");
 
 	$settle_money=$DB->getColumn("SELECT sum(realmoney) FROM pre_settle WHERE uid={$uid} and status=1");
 	$settle_money=round($settle_money,2);
@@ -26,10 +27,11 @@ case 'getcount':
 	foreach($types as $row){
 		$order_today = round($DB->getColumn("SELECT sum(money) FROM pre_order WHERE uid={$uid} AND status=1 AND date='$today' AND type={$row['id']}"),2);
 		$order_lastday = round($DB->getColumn("SELECT sum(money) FROM pre_order WHERE uid={$uid} AND status=1 AND date='$lastday' AND type={$row['id']}"),2);
-		$channels[] = ['name'=>$row['name'], 'showname'=>$row['showname'], 'rate'=>round(100-$row['rate'], 2), 'order_today'=>$order_today, 'order_lastday'=>$order_lastday];
+		$rate = isset($row['rate']) && is_numeric($row['rate']) ? (float)$row['rate'] : 100.00;
+		$channels[] = ['name'=>$row['name'], 'showname'=>$row['showname'], 'rate'=>round(100-$rate, 2), 'order_today'=>$order_today, 'order_lastday'=>$order_lastday];
 	}
 
-	$result=['code'=>0, 'orders'=>$orders, 'orders_today'=>$orders_today, 'settle_money'=>$settle_money, 'order_today_all'=>$order_today_all, 'order_lastday_all'=>$order_lastday_all, 'channels'=>$channels];
+	$result=['code'=>0, 'orders'=>$orders, 'orders_today'=>$orders_today, 'orders_lastday'=>$orders_lastday, 'settle_money'=>$settle_money, 'order_today_all'=>$order_today_all, 'order_lastday_all'=>$order_lastday_all, 'channels'=>$channels];
 	exit(json_encode($result));
 break;
 case 'sendcode':
@@ -62,8 +64,11 @@ case 'sendcode':
 		$type = 1;
 	}else{
 		if($situation=='bind'){
-			if(!preg_match('/^[A-z0-9._-]+@[A-z0-9._-]+\.[A-z0-9._-]+$/', $target)){
-				exit('{"code":-1,"msg":"邮箱格式不正确"}');
+			try{
+				$target = \lib\EmailAddress::normalize($target);
+				\lib\EmailAddress::assertStorageCapacity($DB, $target, ['user.email','regcode.to']);
+			}catch(\InvalidArgumentException|\RuntimeException $e){
+				exit(json_encode(['code'=>-1,'msg'=>$e->getMessage()], JSON_UNESCAPED_UNICODE));
 			}
 			if($target==$userrow['email']){
 				exit('{"code":-1,"msg":"你填写的邮箱和之前一样"}');
@@ -111,7 +116,7 @@ case 'completeinfo':
 	$type=intval($_POST['stype']);
 	$account=htmlspecialchars(strip_tags(trim($_POST['account'])));
 	$username=htmlspecialchars(strip_tags(trim($_POST['username'])));
-	$email=htmlspecialchars(strip_tags(trim($_POST['email'])));
+	$email=trim((string)$_POST['email']);
 	$qq=htmlspecialchars(strip_tags(trim($_POST['qq'])));
 	$url=htmlspecialchars(strip_tags(trim($_POST['url'])));
 
@@ -138,10 +143,16 @@ case 'completeinfo':
 	}
 	$data = ['settle_id'=>$type, 'account'=>$account, 'username'=>$username, 'qq'=>$qq, 'url'=>$url];
 	if($conf['verifytype']==1){
-		if(!preg_match('/^[A-z0-9._-]+@[A-z0-9._-]+\.[A-z0-9._-]+$/', $email)){
-			exit('{"code":-1,"msg":"邮箱格式不正确"}');
+		$emailChanged = !hash_equals((string)$userrow['email'], $email);
+		try{
+			if($emailChanged){
+				$email = \lib\EmailAddress::normalize($email);
+				\lib\EmailAddress::assertStorageCapacity($DB, $email, ['user.email']);
+			}
+		}catch(\InvalidArgumentException|\RuntimeException $e){
+			exit(json_encode(['code'=>-1,'msg'=>$e->getMessage()], JSON_UNESCAPED_UNICODE));
 		}
-		if($email!=$userrow['email']){
+		if($emailChanged){
 			$row=$DB->getRow("select * from pre_user where email=:email limit 1", [':email'=>$email]);
 			if($row){
 				exit('{"code":-1,"msg":"该邮箱已经绑定过其它商户，如需找回，请退出登录后找回密码"}');
@@ -149,10 +160,18 @@ case 'completeinfo':
 			$data['email'] = $email;
 		}
 	}
-	if($DB->update('user', $data, ['uid'=>$uid])!==false){
+	try{
+		if(isset($data['email'])) \lib\EmailAddress::updateUser($DB, (int)$uid, $data['email'], $data);
+		elseif($DB->update('user', $data, ['uid'=>$uid])===false) throw new \RuntimeException('保存失败');
+		$saved = true;
+	}catch(\InvalidArgumentException|\RuntimeException $e){
+		$saved = false;
+		$saveError = $e->getMessage();
+	}
+	if($saved){
 		exit('{"code":1,"msg":"succ"}');
 	}else{
-		exit('{"code":-1,"msg":"保存失败！'.$DB->error().'"}');
+		exit(json_encode(['code'=>-1,'msg'=>$saveError ?: '保存失败'], JSON_UNESCAPED_UNICODE));
 	}
 break;
 case 'edit_settle':
@@ -188,7 +207,7 @@ case 'edit_settle':
 	}
 break;
 case 'edit_info':
-	$email=htmlspecialchars(strip_tags(trim($_POST['email'])));
+	$email=trim((string)$_POST['email']);
 	$qq=htmlspecialchars(strip_tags(trim($_POST['qq'])));
 	$url=htmlspecialchars(strip_tags(trim($_POST['url'])));
 	$keylogin=intval($_POST['keylogin']);
@@ -205,23 +224,37 @@ case 'edit_info':
 		exit('{"code":-1,"msg":"请填写正确的网站域名！"}');
 	}
 	if($conf['verifytype']==1){
-		if($email!=$userrow['email']){
+		$emailChanged = !hash_equals((string)$userrow['email'], $email);
+		if($emailChanged){
+			try{
+				$email = \lib\EmailAddress::normalize($email);
+				\lib\EmailAddress::assertStorageCapacity($DB, $email, ['user.email']);
+			}catch(\InvalidArgumentException|\RuntimeException $e){
+				exit(json_encode(['code'=>-1,'msg'=>$e->getMessage()], JSON_UNESCAPED_UNICODE));
+			}
 			$row=$DB->getRow("select * from pre_user where email=:email limit 1", [':email'=>$email]);
 			if($row){
 				exit('{"code":-1,"msg":"该邮箱已经绑定过其它商户，如需找回，请退出登录后找回密码"}');
 			}
-			if(!preg_match('/^[A-z0-9._-]+@[A-z0-9._-]+\.[A-z0-9._-]+$/', $email)){
-				exit('{"code":-1,"msg":"邮箱格式不正确"}');
-			}
 		}
-		$sqs = $DB->update('user', ['email'=>$email, 'qq'=>$qq, 'url'=>$url, 'keylogin'=>$keylogin, 'refund'=>$refund, 'transfer'=>$transfer], ['uid'=>$uid]);
+		if($emailChanged){
+			try{
+				\lib\EmailAddress::updateUser($DB, (int)$uid, $email, ['qq'=>$qq, 'url'=>$url, 'keylogin'=>$keylogin, 'refund'=>$refund, 'transfer'=>$transfer]);
+				$sqs = true;
+			}catch(\InvalidArgumentException|\RuntimeException $e){
+				$sqs = false;
+				$saveError = $e->getMessage();
+			}
+		}else{
+			$sqs = $DB->update('user', ['qq'=>$qq, 'url'=>$url, 'keylogin'=>$keylogin, 'refund'=>$refund, 'transfer'=>$transfer], ['uid'=>$uid]);
+		}
 	}else{
 		$sqs = $DB->update('user', ['qq'=>$qq, 'url'=>$url, 'keylogin'=>$keylogin, 'refund'=>$refund, 'transfer'=>$transfer], ['uid'=>$uid]);
 	}
 	if($sqs!==false){
 		exit('{"code":1,"msg":"succ"}');
 	}else{
-		exit('{"code":-1,"msg":"保存失败！'.$DB->error().'"}');
+		exit(json_encode(['code'=>-1,'msg'=>$saveError ?: ('保存失败！'.$DB->error())], JSON_UNESCAPED_UNICODE));
 	}
 break;
 case 'edit_keytype':
@@ -271,7 +304,7 @@ case 'edit_msgconfig':
 	}
 break;
 case 'edit_bind':
-	$email=htmlspecialchars(strip_tags(trim($_POST['email'])));
+	$email=trim((string)$_POST['email']);
 	$phone=htmlspecialchars(strip_tags(trim($_POST['phone'])));
 	$code=trim($_POST['code']);
 
@@ -289,6 +322,14 @@ case 'edit_bind':
 		$sendto = $phone;
 		$type = 1;
 	}else{
+		try{
+			$email = \lib\EmailAddress::normalize($email);
+			\lib\EmailAddress::assertStorageCapacity($DB, $email, ['user.email','regcode.to']);
+		}catch(\InvalidArgumentException|\RuntimeException $e){
+			exit(json_encode(['code'=>-1,'msg'=>$e->getMessage()], JSON_UNESCAPED_UNICODE));
+		}
+		$existingEmail = $DB->getRow('SELECT uid FROM pre_user WHERE email=:email AND uid<>:uid LIMIT 1', [':email'=>$email, ':uid'=>$uid]);
+		if($existingEmail) exit('{"code":-1,"msg":"该邮箱已经绑定过其它商户"}');
 		$sendto = $email;
 		$type = 0;
 	}
@@ -299,13 +340,19 @@ case 'edit_bind':
 	if($conf['verifytype']==1 || $conf['verifytype']==0 && empty($email) && !empty($phone)){
 		$sqs=$DB->update('user', ['phone'=>$phone], ['uid'=>$uid]);
 	}else{
-		$sqs=$DB->update('user', ['email'=>$email], ['uid'=>$uid]);
+		try{
+			\lib\EmailAddress::updateUser($DB, (int)$uid, $email);
+			$sqs = true;
+		}catch(\InvalidArgumentException|\RuntimeException $e){
+			$sqs = false;
+			$saveError = $e->getMessage();
+		}
 	}
 	if($sqs!==false){
 		\lib\VerifyCode::void_code();
 		exit('{"code":1,"msg":"succ"}');
 	}else{
-		exit('{"code":-1,"msg":"保存失败！'.$DB->error().'"}');
+		exit(json_encode(['code'=>-1,'msg'=>$saveError ?: ('保存失败！'.$DB->error())], JSON_UNESCAPED_UNICODE));
 	}
 break;
 case 'checkbind':
@@ -557,13 +604,15 @@ case 'notify':
 		exit('{"code":-1,"msg":"当前订单不存在！"}');
 	if($row['status']==0)exit('{"code":-1,"msg":"订单尚未支付，无法重新通知！"}');
 	$url=creat_callback($row);
-	if($row['notify']>0)
+	if($row['notify']>0){
 		$DB->exec("update pre_order set notify=0 where trade_no='$trade_no'");
+		invalidateListReadCache('payment', $uid);
+	}
 	exit('{"code":0,"url":"'.($_POST['isreturn']==1?$url['return']:$url['notify']).'"}');
 break;
 case 'settle_result':
 	$id=intval($_GET['id']);
-	$row=$DB->getRow("select result from pre_settle where id='$id' limit 1");
+	$row=$DB->getRow("select result from pre_settle where id=:id and uid=:uid limit 1", [':id'=>$id, ':uid'=>$uid]);
 	if(!$row)
 		exit('{"code":-1,"msg":"当前结算记录不存在！"}');
 	$result = ['code'=>0,'msg'=>$row['result']?$row['result']:'未知'];
@@ -579,10 +628,11 @@ case 'recharge':
 	if($money<=0 || !is_numeric($money) || !preg_match('/^[0-9.]+$/', $money))exit('{"code":-1,"msg":"金额不合法"}');
 	if($conf['pay_maxmoney']>0 && $money>$conf['pay_maxmoney'])exit('{"code":-1,"msg":"最大支付金额是'.$conf['pay_maxmoney'].'元"}');
 	if($conf['pay_minmoney']>0 && $money<$conf['pay_minmoney'])exit('{"code":-1,"msg":"最小支付金额是'.$conf['pay_minmoney'].'元"}');
-	$trade_no=date("YmdHis").rand(11111,99999);
+	$trade_no=generate_trade_no();
 	$return_url=$siteurl.'user/recharge.php?ok=1&trade_no='.$trade_no;
 	$domain=getdomain($return_url);
 	if(!$DB->exec("INSERT INTO `pre_order` (`trade_no`,`out_trade_no`,`uid`,`tid`,`addtime`,`name`,`money`,`notify_url`,`return_url`,`domain`,`ip`,`status`) VALUES (:trade_no, :out_trade_no, :uid, 2, NOW(), :name, :money, :notify_url, :return_url, :domain, :clientip, 0)", [':trade_no'=>$trade_no, ':out_trade_no'=>$trade_no, ':uid'=>$uid, ':name'=>$name, ':money'=>$money, ':notify_url'=>$return_url, ':return_url'=>$return_url, ':domain'=>$domain, ':clientip'=>$clientip]))exit('{"code":-1,"msg":"创建订单失败，请返回重试！"}');
+	invalidateListReadCache('payment', $uid);
 	unset($_SESSION['csrf_token']);
 	$result = ['code'=>0, 'msg'=>'succ', 'url'=>'../submit2.php?typeid='.$typeid.'&trade_no='.$trade_no];
 	exit(json_encode($result));
@@ -628,11 +678,12 @@ case 'groupbuy':
 		exit(json_encode($result));
 	}else{
 		$name = '购买会员-'.$row['name'];
-		$trade_no=date("YmdHis").rand(11111,99999);
+		$trade_no=generate_trade_no();
 		$return_url=$siteurl.'user/groupbuy.php?ok=1&trade_no='.$trade_no;
 		$domain=getdomain($return_url);
 		$param = json_encode(['gid'=>$gid, 'endtime'=>$endtime]);
 		if(!$DB->exec("INSERT INTO `pre_order` (`trade_no`,`out_trade_no`,`uid`,`tid`,`addtime`,`name`,`money`,`notify_url`,`return_url`,`domain`,`ip`,`status`,`param`) VALUES (:trade_no, :out_trade_no, :uid, 4, NOW(), :name, :money, :notify_url, :return_url, :domain, :clientip, 0, :param)", [':trade_no'=>$trade_no, ':out_trade_no'=>$trade_no, ':uid'=>$uid, ':name'=>$name, ':money'=>$money, ':notify_url'=>$return_url, ':return_url'=>$return_url, ':domain'=>$domain, ':clientip'=>$clientip, ':param'=>$param]))exit('{"code":-1,"msg":"创建订单失败，请返回重试！"}');
+		invalidateListReadCache('payment', $uid);
 		unset($_SESSION['csrf_token']);
 		$result = ['code'=>0, 'msg'=>'succ', 'url'=>'../submit2.php?typeid='.$typeid.'&trade_no='.$trade_no];
 		exit(json_encode($result));
@@ -657,91 +708,24 @@ case 'delDomain':
 break;
 
 case 'orderList':
-	$paytype = [];
-	$paytypes = [];
-	$rs = $DB->getAll("SELECT * FROM pre_type WHERE status=1");
-	foreach($rs as $row){
-		$paytype[$row['id']] = $row['showname'];
-		$paytypes[$row['id']] = $row['name'];
-	}
-	unset($rs);
-
-	$sql=" uid=$uid";
-	if(isset($_POST['paytype']) && !empty($_POST['paytype'])) {
-		$type = intval($_POST['paytype']);
-		$sql.=" AND A.`type`='$type'";
-	}elseif(isset($_POST['channel']) && !empty($_POST['channel'])) {
-		$channel = intval($_POST['channel']);
-		$sql.=" AND A.`channel`='$channel'";
-	}elseif(isset($_POST['subchannel']) && !empty($_POST['subchannel'])) {
-		$subchannel = intval($_POST['subchannel']);
-		$sql.=" AND A.`subchannel`='$subchannel'";
-	}
-	if(isset($_POST['dstatus']) && $_POST['dstatus']>-1) {
-		$dstatus = intval($_POST['dstatus']);
-		$sql.=" AND A.status='{$dstatus}'";
-	}
-	if(!empty($_POST['starttime']) || !empty($_POST['endtime'])){
-		if(!empty($_POST['starttime'])){
-			$starttime = daddslashes($_POST['starttime']);
-			$sql.=" AND A.addtime>='{$starttime} 00:00:00'";
-		}
-		if(!empty($_POST['endtime'])){
-			$endtime = daddslashes($_POST['endtime']);
-			$sql.=" AND A.addtime<='{$endtime} 23:59:59'";
-		}
-	}
-	if(isset($_POST['kw']) && !empty($_POST['kw'])) {
-		$kw=daddslashes($_POST['kw']);
-		if($_POST['type']==1){
-			$sql.=" AND A.`trade_no`='{$kw}'";
-		}elseif($_POST['type']==2){
-			$sql.=" AND A.`out_trade_no`='{$kw}'";
-		}elseif($_POST['type']==3){
-			$sql.=" AND A.`name` like '%{$kw}%'";
-		}elseif($_POST['type']==4){
-			$sql.=" AND A.`money`='{$kw}'";
-		}elseif($_POST['type']==5){
-			$sql.=" AND A.`realmoney`='{$kw}'";
-		}elseif($_POST['type']==6){
-			$sql.=" AND A.`domain`='{$kw}'";
-		}elseif($_POST['type']==7){
-			$sql.=" AND A.`ip`='{$kw}'";
-		}elseif($_POST['type']==8){
-			$sql.=" AND A.`buyer`='{$kw}'";
-		}
-	}
-	$offset = intval($_POST['offset']);
-	$limit = intval($_POST['limit']);
-	$total = $DB->getColumn("SELECT count(*) from pre_order A WHERE{$sql}");
-	$list = $DB->getAll("SELECT A.*,B.plugin FROM pre_order A LEFT JOIN pre_channel B ON A.channel=B.id WHERE{$sql} order by trade_no desc limit $offset,$limit");
-	$list2 = [];
-	foreach($list as $row){
-		$row['typename'] = $paytypes[$row['type']];
-		$row['typeshowname'] = $paytype[$row['type']];
-		$list2[] = $row;
-	}
-
-	exit(json_encode(['total'=>$total, 'rows'=>$list2]));
-break;
+case 'orderSummary':
 case 'recordList':
-	$sql=" uid=$uid";
-	if(isset($_POST['kw']) && !empty($_POST['kw'])) {
-		$kw=daddslashes($_POST['kw']);
-		if($_POST['type']==1){
-			$sql.=" AND `type`='{$kw}'";
-		}elseif($_POST['type']==2){
-			$sql.=" AND `money`='{$kw}'";
-		}elseif($_POST['type']==3){
-			$sql.=" AND `trade_no`='{$kw}'";
-		}
-	}
-	$offset = intval($_POST['offset']);
-	$limit = intval($_POST['limit']);
-	$total = $DB->getColumn("SELECT count(*) from pre_record WHERE{$sql}");
-	$list = $DB->getAll("SELECT * FROM pre_record WHERE{$sql} order by id desc limit $offset,$limit");
-
-	exit(json_encode(['total'=>$total, 'rows'=>$list]));
+    $listRequestId = \lib\ListQueryFilter::requestId($_GET['rid'] ?? null);
+    if ($listRequestId !== '') header('X-Request-Id: '.$listRequestId);
+    try {
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+        $result = match ($act) {
+            'orderList' => \lib\ListQueryReader::paymentList($DB, $_POST, (int)$uid),
+            'orderSummary' => \lib\ListQueryReader::paymentSummary($DB, $_POST, (int)$uid),
+            'recordList' => \lib\ListQueryReader::ledgerList($DB, $_POST, (int)$uid),
+        };
+        exit(json_encode($result, JSON_UNESCAPED_UNICODE));
+    } catch (\InvalidArgumentException $e) {
+        exit(json_encode(['code'=>-1, 'msg'=>$e->getMessage()], JSON_UNESCAPED_UNICODE));
+    } catch (\Throwable $e) {
+        error_log('list_query_failed merchant_list');
+        exit(json_encode(['code'=>-1, 'msg'=>'列表查询失败，请重试'], JSON_UNESCAPED_UNICODE));
+    }
 break;
 case 'settleList':
 	$sql=" uid=$uid";
@@ -780,7 +764,7 @@ break;
 
 case 'transfer_result':
 	$biz_no=trim($_GET['biz_no']);
-	$row=$DB->getRow("select result from pre_transfer where biz_no='$biz_no' limit 1");
+	$row=$DB->getRow("select result from pre_transfer where biz_no=:biz_no and uid=:uid limit 1", [':biz_no'=>$biz_no, ':uid'=>$uid]);
 	if(!$row)
 		exit('{"code":-1,"msg":"当前付款记录不存在！"}');
 	$result = ['code'=>0,'msg'=>$row['result']?$row['result']:'未知'];
@@ -788,11 +772,17 @@ case 'transfer_result':
 break;
 case 'transfer_query':
 	$biz_no=trim($_GET['biz_no']);
+	$row=$DB->getRow("select biz_no from pre_transfer where biz_no=:biz_no and uid=:uid limit 1", [':biz_no'=>$biz_no, ':uid'=>$uid]);
+	if(!$row)
+		exit('{"code":-1,"msg":"当前付款记录不存在！"}');
 	$result = \lib\Transfer::status($biz_no);
 	exit(json_encode($result));
 break;
 case 'transfer_proof':
 	$biz_no=trim($_POST['biz_no']);
+	$row=$DB->getRow("select biz_no from pre_transfer where biz_no=:biz_no and uid=:uid limit 1", [':biz_no'=>$biz_no, ':uid'=>$uid]);
+	if(!$row)
+		exit('{"code":-1,"msg":"当前付款记录不存在！"}');
 	$result = \lib\Transfer::proof($biz_no);
 	exit(json_encode($result));
 break;

@@ -11,6 +11,7 @@ $sitename=base64_decode(daddslashes($_GET['sitename']));
 $row=$DB->getRow("SELECT * FROM pre_order WHERE trade_no='{$trade_no}' limit 1");
 if(!$row)sysmsg('该订单号不存在，请返回来源地重新发起请求！');
 if($row['status']==1)sysmsg('该订单已完成支付，请勿重复支付');
+if(class_exists('\\lib\\PayerIp'))\lib\PayerIp::observe($row,'cashier');
 $gid = $DB->getColumn("SELECT gid FROM pre_user WHERE uid='{$row['uid']}' limit 1");
 $paytype = \lib\Channel::getTypes($row['uid'], $gid);
 
@@ -26,18 +27,21 @@ if(strpos($_SERVER['HTTP_USER_AGENT'], 'MicroMessenger')!==false){
 }
 ?>
 <!DOCTYPE html>
-<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<html class="lp-dark" data-lp-theme="pay"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=0" name="viewport">
+<style id="lp-dark-boot">html.lp-dark,html.lp-dark body{background:#0B0F14!important;color:#E8EEF5}</style>
 <title>收银台 | <?php echo $sitename?$sitename:$conf['sitename']?> </title>
 <link href="/assets/css/reset.css" rel="stylesheet" type="text/css">
 <link href="/assets/css/main12.css?v=2" rel="stylesheet" type="text/css">
+<link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=lp18">
+<link rel="stylesheet" href="/assets/css/lp-dark/cashier.css?v=lp18">
 </head>
 <body style="background-color:#f9f9f9">
 <!--导航-->
 <div class="w100 navBD12">
     <div class="w1080 nav12">
         <div class="nav12-left">
-            <img src="/assets/img/logo.png">
+            <img src="/assets/img/lp-brand/lpao-logo-sm.webp" srcset="/assets/img/lp-brand/lpao-logo-sm.webp 1x, /assets/img/lp-brand/lpao-logo.webp 2x" alt="Lpao" class="lp-brand-logo lp-brand-logo--nav" width="110" height="49">
         </div>
 		<div class="nav12-right">
             收银台

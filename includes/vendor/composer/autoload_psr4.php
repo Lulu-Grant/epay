@@ -9,7 +9,9 @@ return array(
     'WeChatPay\\' => array($vendorDir . '/cccyun/wechatpay-sdk/src'),
     'Rtgm\\' => array($vendorDir . '/lpilp/guomi/src'),
     'QQPay\\' => array($vendorDir . '/cccyun/qqpay-sdk/src'),
-    'Mdanter\\Ecc\\' => array($vendorDir . '/mdanter/ecc/src'),
-    'FG\\' => array($vendorDir . '/fgrosse/phpasn1/lib'),
+    'Mdanter\\Ecc\\' => array($vendorDir . '/paragonie/ecc/src'),
+    'FG\\' => array($vendorDir . '/genkgo/php-asn1/lib'),
+    'DASPRiD\\Enum\\' => array($vendorDir . '/dasprid/enum/src'),
+    'BaconQrCode\\' => array($vendorDir . '/bacon/bacon-qr-code/src'),
     'Alipay\\' => array($vendorDir . '/cccyun/alipay-sdk/src'),
 );

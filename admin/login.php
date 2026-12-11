@@ -2,15 +2,24 @@
 /**
  * 登录
 **/
-$verifycode = 1;//验证码开关
+$verifycode = 0;//管理域已有 HTTP 基础认证，关闭容易产生会话问题的图片验证码
 $login_limit_count = 5;//登录失败次数
 $login_limit_file = '@login.lock';
+
+function checkLoginRequestHost(){
+  if(checkRefererHost()) return true;
+  if(empty($_SERVER['HTTP_ORIGIN'])) return false;
+  $originHost = parse_url($_SERVER['HTTP_ORIGIN'], PHP_URL_HOST);
+  $requestHost = $_SERVER['HTTP_HOST'];
+  if(strpos($requestHost, ':') !== false) $requestHost = substr($requestHost, 0, strpos($requestHost, ':'));
+  return is_string($originHost) && hash_equals(strtolower($requestHost), strtolower($originHost));
+}
 
 if(!function_exists("imagecreate") || !file_exists('code.php'))$verifycode=0;
 include("../includes/common.php");
 
 if(isset($_GET['act']) && $_GET['act']=='login'){
-  if(!checkRefererHost())exit('{"code":403}');
+  if(!checkLoginRequestHost())exit('{"code":403}');
   $username = trim($_POST['username']);
   $password = trim($_POST['password']);
   $code = trim($_POST['code']);
@@ -31,7 +40,8 @@ if(isset($_GET['act']) && $_GET['act']=='login'){
 		$session=md5($username.$password.$password_hash);
 		$expiretime=time() + 2592000;
 		$token=authcode("{$username}\t{$session}\t{$expiretime}", 'ENCODE', SYS_KEY);
-		setcookie("admin_token", $token, $expiretime, null, null, null, true);
+		$adminCookiePath = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/admin/login.php'))), '/').'/';
+		setcookie("admin_token", $token, ['expires'=>$expiretime,'path'=>$adminCookiePath,'secure'=>is_https(),'httponly'=>true,'samesite'=>(\lib\AdminSso::enabled($conf) && is_https())?'None':'Lax']);
     unset($_SESSION['vc_code']);
     exit(json_encode(['code'=>0]));
   }else{
@@ -52,12 +62,14 @@ if(isset($_GET['act']) && $_GET['act']=='login'){
   }
 }elseif(isset($_GET['logout'])){
 	if(!checkRefererHost())exit();
-	setcookie("admin_token", "", time() - 2592000);
+	try{ \lib\AdminSso::revokeIssuer($DB, (string)($_COOKIE['admin_token'] ?? '')); }catch(\Throwable $e){ error_log('Administrator merchant sessions could not be revoked during logout'); }
+	$adminCookiePath = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/admin/login.php'))), '/').'/';
+	setcookie("admin_token", "", ['expires'=>time()-2592000,'path'=>$adminCookiePath,'secure'=>is_https(),'httponly'=>true,'samesite'=>(\lib\AdminSso::enabled($conf) && is_https())?'None':'Lax']);
 	exit("<script language='javascript'>window.location.href='./login.php';</script>");
 }elseif($islogin==1){
 	exit("<script language='javascript'>alert('您已登录！');window.location.href='./';</script>");
 }
-$title='用户登录';
+$title='管理员登录';
 include './head.php';
 ?>
   <nav class="navbar navbar-fixed-top navbar-default">
@@ -69,7 +81,7 @@ include './head.php';
           <span class="icon-bar"></span>
           <span class="icon-bar"></span>
         </button>
-        <a class="navbar-brand" href="./">支付管理中心</a>
+        <a class="navbar-brand" href="./"><img src="/assets/img/lp-brand/lpao-logo-sm.webp" srcset="/assets/img/lp-brand/lpao-logo-sm.webp 1x, /assets/img/lp-brand/lpao-logo.webp 2x" alt="乐跑管理后台" class="lp-brand-logo lp-brand-logo--nav" width="110" height="49"></a>
       </div><!-- /.navbar-header -->
       <div id="navbar" class="collapse navbar-collapse">
         <ul class="nav navbar-nav navbar-right">
@@ -86,13 +98,15 @@ include './head.php';
         <div class="panel-heading"><h3 class="panel-title">管理员登录</h3></div>
         <div class="panel-body">
           <form class="form-horizontal" role="form" onsubmit="return submitlogin()">
+            <label class="control-label" for="admin-login-user">管理员用户名</label>
             <div class="input-group">
               <span class="input-group-addon"><span class="glyphicon glyphicon-user"></span></span>
-              <input type="text" name="user" value="" class="form-control input-lg" placeholder="用户名" required="required"/>
+              <input id="admin-login-user" type="text" name="user" value="" class="form-control input-lg" placeholder="请输入管理员用户名" autocomplete="username" required="required"/>
             </div><br/>
+            <label class="control-label" for="admin-login-password">管理员密码</label>
             <div class="input-group">
               <span class="input-group-addon"><span class="glyphicon glyphicon-lock"></span></span>
-              <input type="password" name="pass" class="form-control input-lg" placeholder="密码" required="required"/>
+              <input id="admin-login-password" type="password" name="pass" class="form-control input-lg" placeholder="请输入管理员密码" autocomplete="current-password" required="required"/>
             </div><br/>
 			<?php if($verifycode==1){?>
 			<div class="input-group">
@@ -113,34 +127,66 @@ include './head.php';
   </div>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
 <script>
-function submitlogin(){
-    var user = $("input[name='user']").val();
-	  var pass = $("input[name='pass']").val();
-    var code = $("input[name='code']").val();
-    if(user=='' || pass==''){layer.alert('用户名或密码不能为空！');return false;}
-    var ii = layer.load(2);
-    $.ajax({
-      type : 'POST',
-      url : '?act=login',
-      data: {username:user, password:pass, code:code},
-      dataType : 'json',
-      success : function(data) {
-        layer.close(ii);
-        if(data.code == 0){
-          layer.msg('登录成功，正在跳转', {icon: 1,shade: 0.01,time: 15000});
-          window.location.href='./';
-        }else{
-          if(data.vcode==1){
-            $("#verifycode").attr('src', './code.php?r='+Math.random())
-          }
-          layer.alert(data.msg, {icon: 2});
+function adminLoginValue(name){
+    var input = document.querySelector("input[name='" + name + "']");
+    return input ? input.value : '';
+}
+function adminLoginNotice(message, type){
+    if(window.layer){
+        if(type === 'msg' && layer.msg){
+            layer.msg(message);
+            return;
         }
-      },
-      error:function(data){
-        layer.close(ii);
-        layer.msg('服务器错误');
-      }
-    });
+        if(layer.alert){
+            layer.alert(message, type === 'error' ? {icon: 2} : undefined);
+            return;
+        }
+    }
+    alert(message);
+}
+function submitlogin(){
+    var user = adminLoginValue('user');
+    var pass = adminLoginValue('pass');
+    var code = adminLoginValue('code');
+    if(user=='' || pass==''){
+        adminLoginNotice('用户名或密码不能为空！', 'error');
+        return false;
+    }
+    var loading = null;
+    if(window.layer && layer.load){
+        loading = layer.load(2);
+    }
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '?act=login', true);
+    xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded; charset=UTF-8');
+    xhr.onreadystatechange = function(){
+        if(xhr.readyState !== 4) return;
+        if(window.layer && layer.close && loading !== null){
+            layer.close(loading);
+        }
+        if(xhr.status < 200 || xhr.status >= 300){
+            adminLoginNotice('服务器错误', 'error');
+            return;
+        }
+        var data = null;
+        try{
+            data = JSON.parse(xhr.responseText);
+        }catch(e){
+            adminLoginNotice('服务器返回异常', 'error');
+            return;
+        }
+        if(data.code == 0){
+            adminLoginNotice('登录成功，正在跳转', 'msg');
+            window.location.href = './';
+        }else{
+            var verifycode = document.getElementById('verifycode');
+            if(data.vcode == 1 && verifycode){
+                verifycode.src = './code.php?r=' + Math.random();
+            }
+            adminLoginNotice(data.msg || '登录失败', 'error');
+        }
+    };
+    xhr.send('username=' + encodeURIComponent(user) + '&password=' + encodeURIComponent(pass) + '&code=' + encodeURIComponent(code));
     return false;
 }
 </script>
