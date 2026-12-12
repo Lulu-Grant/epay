@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: 语法与静态检查
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, gmp, bcmath, openssl, curl, pdo_mysql
+          coverage: none
+      - name: PHP 语法检查
+        run: sh tools/php84/lint-all.sh
+      - name: 禁用的旧函数
+        run: sh tools/php84/check-deprecated-patterns.sh
+      - name: 签名、下载、伪静态、插件元数据
+        run: |
+          php tools/php84/check-signatures.php
+          php tools/php84/check-download-safety.php
+          php tools/php84/check-rewrite-rules.php
+          php tools/php84/check-plugin-metadata.php
+      - name: 回归脚本
+        run: |
+          php scripts/order-number-regression.php
+          php scripts/complaint-sync-regression.php
+          php scripts/complaint-risk-sync-regression.php
+          php scripts/merchant-complaint-readonly-regression.php
+
+  ledger:
+    name: 资金流程回归（MariaDB）
+    runs-on: ubuntu-24.04
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root
+          MARIADB_DATABASE: epay_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_mysql
+          coverage: none
+      - name: 用 install.sql 初始化测试库
+        run: |
+          cat > config.php <<'PHP'
+          <?php
+          $dbconfig=array('host'=>'127.0.0.1','port'=>3306,'user'=>'root','pwd'=>'ci-root','dbname'=>'epay_test','dbqz'=>'pay');
+          PHP
+          sed 's/pre_/pay_/g' install/install.sql | mysql --protocol=tcp -h127.0.0.1 -uroot -pci-root --init-command="SET SESSION sql_mode=''" epay_test
+          mysql --protocol=tcp -h127.0.0.1 -uroot -pci-root epay_test -e "INSERT INTO pay_config VALUES ('syskey','ci-syskey-0123456789abcdef012345')"
+          touch install/install.lock
+      - name: 资金流程回归
+        env:
+          EPAY_LEDGER_TEST: '1'
+        run: php scripts/ledger-regression.php
