@@ -81,10 +81,10 @@ unset($rs);
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
 <script src="<?php echo $cdnpublic?>bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
 <script src="<?php echo $cdnpublic?>bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.zh-CN.min.js"></script>
-<script src="../assets/js/bootstrap-table.min.js"></script>
-<script src="../assets/js/bootstrap-table-page-jump-to.min.js"></script>
-<script src="../assets/js/custom.js?v=c3"></script>
-<script src="../assets/js/list-read-ui.js?v=3"></script>
+<script src="../assets/js/bootstrap-table.min.js?v=2"></script>
+<script src="../assets/js/bootstrap-table-page-jump-to.min.js?v=2"></script>
+<script src="../assets/js/custom.js?v=c4"></script>
+<script src="../assets/js/list-read-ui.js?v=4"></script>
 <script>
 var is_user_refund = '<?php echo $conf['user_refund']?>';
 $(document).ready(function(){
@@ -94,7 +94,7 @@ $(document).ready(function(){
 	const pageSize = typeof window.$_GET['pageSize'] != 'undefined' ? parseInt(window.$_GET['pageSize']) : defaultPageSize;
 
 	$("#listTable").bootstrapTable({
-        ajax: ListReadUI.ajax('#listTable'),
+        ajax: window.ListReadUI ? ListReadUI.ajax('#listTable') : undefined, // list-read-ui.js 没加载到时列表照常显示
 		url: 'ajax2.php?act=orderList',
 		pageNumber: pageNumber,
 		pageSize: pageSize,
@@ -113,7 +113,8 @@ $(document).ready(function(){
 			},
 			{
 				field: 'name',
-				title: '商品名称'
+				title: '商品名称',
+				class: 'cell-wrap'
 			},
 			{
 				field: 'money',
@@ -132,6 +133,7 @@ $(document).ready(function(){
 			{
 				field: 'addtime',
 				title: '创建时间/完成时间',
+				class: 'cell-nowrap',
 				formatter: function(value, row, index) {
 					return value+'<br/>'+(row.endtime??'&nbsp;');
 				}

@@ -163,9 +163,9 @@ unset($rs);
   </div>
 </div>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
-<script src="../assets/js/bootstrap-table.min.js"></script>
-<script src="../assets/js/bootstrap-table-page-jump-to.min.js"></script>
-<script src="../assets/js/custom.js?v=c3"></script>
+<script src="../assets/js/bootstrap-table.min.js?v=2"></script>
+<script src="../assets/js/bootstrap-table-page-jump-to.min.js?v=2"></script>
+<script src="../assets/js/custom.js?v=c4"></script>
 <script>
 $(document).ready(function(){
 	updateToolbar();
@@ -221,6 +221,7 @@ $(document).ready(function(){
 			{
 				field: 'title',
 				title: '投诉原因<br/>投诉详情',
+				class: 'cell-fill',
 				formatter: function(value, row, index) {
 					return value+'<br/>'+row.content;
 				}

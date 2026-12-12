@@ -43,9 +43,9 @@ include './head.php';
 
 <?php include 'foot.php';?>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
-<script src="../assets/js/bootstrap-table.min.js"></script>
-<script src="../assets/js/bootstrap-table-page-jump-to.min.js"></script>
-<script src="../assets/js/custom.js?v=c3"></script>
+<script src="../assets/js/bootstrap-table.min.js?v=2"></script>
+<script src="../assets/js/bootstrap-table-page-jump-to.min.js?v=2"></script>
+<script src="../assets/js/custom.js?v=c4"></script>
 <script>
 $(document).ready(function(){
 	updateToolbar();

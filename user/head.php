@@ -17,14 +17,15 @@ if(!empty($admin_sso_session)){
 <head>
   <meta charset="utf-8" />
   <title><?php echo $title?> | <?php echo $conf['sitename']?></title>
+  <script><?php readfile(__DIR__.'/../assets/js/script-error.js'); ?></script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#191919">
   <link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c3">
   <link rel="preload" href="/assets/fonts/lp-icons.woff2?v=e516ed42" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/lp-icons.css?v=e516ed42">
-  <link rel="stylesheet" href="/assets/css/console.css?v=c5" id="layuicss-layer">
-  <script src="/assets/js/console-shell.js?v=1" defer></script>
+  <link rel="stylesheet" href="/assets/css/console.css?v=c6" id="layuicss-layer">
+  <script src="/assets/js/console-shell.js?v=2" defer></script>
 </head>
 <body class="lp-shell">
 <header class="lp-topbar">
