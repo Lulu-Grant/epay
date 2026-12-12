@@ -95,9 +95,9 @@ $csrf_token = $_SESSION['shop_csrf_token'];
 </div>
 
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
-<script src="../assets/js/bootstrap-table.min.js"></script>
-<script src="../assets/js/bootstrap-table-page-jump-to.min.js"></script>
-<script src="../assets/js/list-read-ui.js?v=3"></script>
+<script src="../assets/js/bootstrap-table.min.js?v=2"></script>
+<script src="../assets/js/bootstrap-table-page-jump-to.min.js?v=2"></script>
+<script src="../assets/js/list-read-ui.js?v=4"></script>
 <script>
 var shopCsrfToken = <?php echo json_encode($csrf_token);?>;
 function escapeHtml(str){
@@ -111,7 +111,7 @@ function queryParams(params){
 $(function(){
   $('#goodsTable').bootstrapTable({
     url: 'ajax_shop.php?act=goodsList',
-    ajax: ListReadUI.ajax('#goodsTable'),
+    ajax: window.ListReadUI ? ListReadUI.ajax('#goodsTable') : undefined, // list-read-ui.js 没加载到时列表照常显示
     method: 'post',
     contentType: 'application/x-www-form-urlencoded',
     toolbar: '#toolbar',

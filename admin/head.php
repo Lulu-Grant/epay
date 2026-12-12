@@ -13,6 +13,7 @@ $lpLogin = isset($islogin) && $islogin==1;
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#191919">
   <title><?php echo $title ?></title>
+  <script><?php readfile(__DIR__.'/../assets/js/script-error.js'); ?></script>
   <link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c3">
   <link rel="preload" href="/assets/fonts/lp-icons.woff2?v=e516ed42" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/lp-icons.css?v=e516ed42">
@@ -21,8 +22,8 @@ $lpLogin = isset($islogin) && $islogin==1;
   <script>window.jQuery || document.write('<script src="/assets/cdn/jquery/3.7.1/jquery.min.js"><\/script>')</script>
   <script src="<?php echo $cdnpublic?>twitter-bootstrap/3.4.1/js/bootstrap.min.js"></script>
   <script>window.jQuery && window.jQuery.fn && window.jQuery.fn.modal || document.write('<script src="/assets/cdn/twitter-bootstrap/3.4.1/js/bootstrap.min.js"><\/script>')</script>
-  <script src="../assets/js/admin-layer-fallback.js"></script>
-  <script src="/assets/js/console-shell.js?v=1" defer></script>
+  <script src="../assets/js/admin-layer-fallback.js?v=2"></script>
+  <script src="/assets/js/console-shell.js?v=2" defer></script>
   <script>
   (function(window,document){
     'use strict';

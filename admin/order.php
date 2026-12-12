@@ -66,9 +66,9 @@ $orderRecent = \lib\ListQueryFilter::recentWindow();
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
 <script src="<?php echo $cdnpublic?>bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
 <script src="<?php echo $cdnpublic?>bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.zh-CN.min.js"></script>
-<script src="../assets/js/bootstrap-table.min.js"></script>
-<script src="../assets/js/bootstrap-table-page-jump-to.min.js"></script>
-<script src="../assets/js/custom.js?v=c3"></script>
+<script src="../assets/js/bootstrap-table.min.js?v=2"></script>
+<script src="../assets/js/bootstrap-table-page-jump-to.min.js?v=2"></script>
+<script src="../assets/js/custom.js?v=c4"></script>
 <script>
 function searchClear(){
 	$('#searchToolbar').find('input[name]').each(function() {
@@ -81,7 +81,7 @@ function searchClear(){
 	$('#listTable').bootstrapTable('refresh');
 }
 </script>
-<script src="../assets/js/list-read-ui.js?v=3"></script>
+<script src="../assets/js/list-read-ui.js?v=4"></script>
 <script>
 var ORDER_DATE_DEFAULT = <?php echo json_encode(['start'=>$orderRecent['start'], 'end'=>$orderRecent['end']], JSON_UNESCAPED_UNICODE); ?>;
 var orderDateLock = false;
@@ -181,7 +181,7 @@ $(document).ready(function(){
 	const pageSize = typeof window.$_GET['pageSize'] != 'undefined' ? parseInt(window.$_GET['pageSize']) : defaultPageSize;
 
 	$("#listTable").bootstrapTable({
-        ajax: ListReadUI.ajax('#listTable'),
+        ajax: window.ListReadUI ? ListReadUI.ajax('#listTable') : undefined, // list-read-ui.js 没加载到时列表照常显示
 		url: 'ajax_order.php?act=orderList',
 		pageNumber: pageNumber,
 		pageSize: pageSize,
