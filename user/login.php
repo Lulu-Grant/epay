@@ -96,7 +96,7 @@ $login_mode = isset($_GET['m']) && $_GET['m'] === 'key' ? 'key' : 'password';
 <div class="lp-auth-foot"><a href="/"><?php echo $login_display_name?></a> · &copy; 2016~<?php echo date("Y")?></div>
 </div>
 </main>
-<script src="<?php echo $cdnpublic?>jquery/3.4.1/jquery.min.js"></script>
+<script src="<?php echo $cdnpublic?>jquery/3.7.1/jquery.min.js"></script>
 <script src="<?php echo $cdnpublic?>twitter-bootstrap/3.4.1/js/bootstrap.min.js"></script>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
 <script src="/assets/cdn/geetest/static/tools/gt.js"></script>

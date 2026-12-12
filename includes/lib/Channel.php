@@ -215,72 +215,65 @@ class Channel {
 	// 获取当前商户可用支付方式
 	static public function getTypes($uid, $gid=0){
 		global $DB;
-		if(checkmobile()==true){
-			$sqls = " AND (device=0 OR device=2)";
-		}else{
-			$sqls = " AND (device=0 OR device=1)";
-		}
-		$rows = $DB->getAll("SELECT * FROM pre_type WHERE status=1{$sqls} ORDER BY id ASC");
+		$uid = intval($uid);
+		$gid = intval($gid);
+		$device = checkmobile()==true ? 2 : 1;
 		$paytype = [];
-		foreach($rows as $row){
+		foreach($DB->getAll("SELECT * FROM pre_type WHERE status=1 AND (device=0 OR device=:device) ORDER BY id ASC", [':device'=>$device]) as $row){
 			$paytype[$row['id']] = $row;
 		}
-		if($gid>0)$groupinfo=$DB->getColumn("SELECT info FROM pre_group WHERE gid='$gid' LIMIT 1");
-		if(!$groupinfo)$groupinfo=$DB->getColumn("SELECT info FROM pre_group WHERE gid=0 LIMIT 1");
+
+		// 每种支付方式第一个已开启的通道，用到时一次查齐（原来每种支付方式各查两次）
+		$firstChannels = null;
+		$firstChannel = function($typeid) use (&$firstChannels, $DB){
+			if($firstChannels === null){
+				$firstChannels = [];
+				foreach($DB->getAll("SELECT id,type,rate FROM pre_channel WHERE status=1 ORDER BY id ASC") as $channel){
+					if(!isset($firstChannels[$channel['type']])) $firstChannels[$channel['type']] = $channel;
+				}
+			}
+			return $firstChannels[$typeid] ?? null;
+		};
+
+		$groupinfo = $gid>0 ? $DB->getColumn("SELECT info FROM pre_group WHERE gid=:gid LIMIT 1", [':gid'=>$gid]) : null;
+		if(!$groupinfo) $groupinfo = $DB->getColumn("SELECT info FROM pre_group WHERE gid=0 LIMIT 1");
 		if($groupinfo){
-			$info = json_decode($groupinfo,true);
-			foreach($info as $id=>$row){
+			foreach((array)json_decode($groupinfo, true) as $id=>$row){
 				if(!isset($paytype[$id]))continue;
-				if($row['channel']==0){
+				if($row['channel']==0){ //关闭
 					unset($paytype[$id]);
-					}elseif($row['channel']==-1){
-						$channel=$DB->getRow("SELECT rate,status FROM pre_channel WHERE type='$id' AND status=1 LIMIT 1");
-						if(!$channel){
-							unset($paytype[$id]);
-						}elseif(empty($row['rate'])){
-							$paytype[$id]['rate']=self::normalizeRate($channel['rate']);
-						}else{
-							$paytype[$id]['rate']=self::normalizeRate($row['rate']);
-						}
-					}elseif($row['channel']==-2){
-						$channel=$DB->getRow("SELECT A.id,A.status,rate FROM pre_subchannel B INNER JOIN pre_channel A ON B.channel=A.id WHERE B.uid='$uid' AND A.type='$id' AND A.status=1 AND B.status=1 LIMIT 1");
-						if(!$channel){
-							unset($paytype[$id]);
-						}elseif(empty($row['rate'])){
-							$paytype[$id]['rate']=self::normalizeRate($channel['rate']);
-						}else{
-							$paytype[$id]['rate']=self::normalizeRate($row['rate']);
-						}
+				}elseif($row['channel']==-1){ //任意可用通道
+					$channel = $firstChannel($id);
+					if(!$channel) unset($paytype[$id]);
+					else $paytype[$id]['rate'] = empty($row['rate']) ? $channel['rate'] : $row['rate'];
+				}elseif($row['channel']==-2){ //商户自己的子通道
+					$channel = $DB->getRow("SELECT A.rate FROM pre_subchannel B INNER JOIN pre_channel A ON B.channel=A.id WHERE B.uid=:uid AND A.type=:type AND A.status=1 AND B.status=1 LIMIT 1", [':uid'=>$uid, ':type'=>$id]);
+					if(!$channel) unset($paytype[$id]);
+					else $paytype[$id]['rate'] = empty($row['rate']) ? $channel['rate'] : $row['rate'];
+				}else{ //指定通道或轮询组
+					$isRoll = ($row['type'] ?? '')=='roll';
+					$status = $DB->getColumn($isRoll ? "SELECT status FROM pre_roll WHERE id=:id LIMIT 1" : "SELECT status FROM pre_channel WHERE id=:id LIMIT 1", [':id'=>$row['channel']]);
+					if(!$status){
+						unset($paytype[$id]);
 					}else{
-						if($row['type']=='roll'){
-							$status=$DB->getColumn("SELECT status FROM pre_roll WHERE id='{$row['channel']}' LIMIT 1");
-						}else{
-							$status=$DB->getColumn("SELECT status FROM pre_channel WHERE id='{$row['channel']}' LIMIT 1");
-						}
-						if(!$status || $status==0)unset($paytype[$id]);
-						else{
-							$rate = $row['rate'];
-							if(empty($rate)){
-								$rate = $row['type']=='roll' ? self::getRateFromRoll($row['channel'], $id) : self::getRateFromChannel($row['channel'], $id);
-							}
-							$paytype[$id]['rate']=self::normalizeRate($rate);
-						}
-					}
-				}
-			}else{
-				foreach($paytype as $id=>$row){
-					$status=$DB->getColumn("SELECT status FROM pre_channel WHERE type='$id' AND status=1 limit 1");
-					if(!$status || $status==0)unset($paytype[$id]);
-					else{
-						$paytype[$id]['rate']=self::normalizeRate($DB->getColumn("SELECT rate FROM pre_channel WHERE type='$id' AND status=1 limit 1"));
+						$rate = $row['rate'];
+						if(empty($rate)) $rate = $isRoll ? self::getRateFromRoll($row['channel'], $id) : self::getRateFromChannel($row['channel'], $id);
+						$paytype[$id]['rate'] = $rate;
 					}
 				}
 			}
+		}else{ //没有用户组配置：只保留有已开启通道的支付方式
 			foreach($paytype as $id=>$row){
-				$paytype[$id]['rate'] = self::normalizeRate($row['rate']);
+				$channel = $firstChannel($id);
+				if(!$channel) unset($paytype[$id]);
+				else $paytype[$id]['rate'] = $channel['rate'];
 			}
-			return $paytype;
 		}
+		foreach($paytype as $id=>$row){
+			$paytype[$id]['rate'] = self::normalizeRate($row['rate'] ?? null);
+		}
+		return $paytype;
+	}
 
 	static private function normalizeRate($rate){
 		return is_numeric($rate) ? $rate : '100.00';

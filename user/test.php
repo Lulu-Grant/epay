@@ -76,7 +76,7 @@ if(isset($_GET['ok']) && isset($_GET['trade_no'])){
 <div class="lp-auth-foot"><?php echo $conf['sitename']?> © <?php echo date("Y")?> All Rights Reserved.</div>
 </div>
 </main>
-<script src="<?php echo $cdnpublic?>jquery/3.4.1/jquery.min.js"></script>
+<script src="<?php echo $cdnpublic?>jquery/3.7.1/jquery.min.js"></script>
 <script src="<?php echo $cdnpublic?>twitter-bootstrap/3.4.1/js/bootstrap.min.js"></script>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
 <script src="/assets/cdn/geetest/static/tools/gt.js"></script>

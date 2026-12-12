@@ -15,8 +15,8 @@ $lpLogin = isset($islogin) && $islogin==1;
   <link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c2">
   <link rel="stylesheet" href="<?php echo $cdnpublic?>font-awesome/4.7.0/css/font-awesome.min.css">
   <link rel="stylesheet" href="/assets/css/console.css?v=c2" id="layuicss-layer">
-  <script src="<?php echo $cdnpublic?>jquery/2.1.4/jquery.min.js"></script>
-  <script>window.jQuery || document.write('<script src="/assets/cdn/jquery/2.1.4/jquery.min.js"><\/script>')</script>
+  <script src="<?php echo $cdnpublic?>jquery/3.7.1/jquery.min.js"></script>
+  <script>window.jQuery || document.write('<script src="/assets/cdn/jquery/3.7.1/jquery.min.js"><\/script>')</script>
   <script src="<?php echo $cdnpublic?>twitter-bootstrap/3.4.1/js/bootstrap.min.js"></script>
   <script>window.jQuery && window.jQuery.fn && window.jQuery.fn.modal || document.write('<script src="/assets/cdn/twitter-bootstrap/3.4.1/js/bootstrap.min.js"><\/script>')</script>
   <script src="../assets/js/admin-layer-fallback.js"></script>

@@ -945,7 +945,7 @@ function completePaidRegistration($srow){
  * 入账任何一步失败都会回滚订单状态并抛出异常，支付平台重发回调时可以重新处理。
  * 商户通知、消息推送、注册开户等事务外的操作在提交之后执行。
  */
-function markOrderPaid($order, array $data = [], $notify = true){
+function markOrderPaid($order, array $data = [], $notify = true, $deferNotify = false){
 	global $DB;
 	if(!$DB->beginTransaction()) throw new \RuntimeException('无法开始订单入账事务');
 	try{
@@ -965,7 +965,7 @@ function markOrderPaid($order, array $data = [], $notify = true){
 	}
 	invalidateListReadCache('payment', $order['uid']);
 	foreach(array_unique($uids) as $uid) invalidateListReadCache('ledger', $uid);
-	processOrderAfterPaid($order, $notify);
+	processOrderAfterPaid($order, $notify, $deferNotify);
 	return true;
 }
 
@@ -1032,8 +1032,10 @@ function processOrderLedger($srow){
 /**
  * 入账提交之后的操作：通道单日限额、商城订单同步、商户异步通知、订单消息、付费注册开户。
  * 前几项失败只记日志；付费注册失败会抛异常，回调重发时 Payment::processOrder 会再次尝试开户。
+ * $deferNotify 为 true 时（支付平台异步回调），通知商户放到响应支付平台之后再做；
+ * 通知前已登记重试，进程中途退出也会由计划任务补发。
  */
-function processOrderAfterPaid($srow, $notify=true){
+function processOrderAfterPaid($srow, $notify=true, $deferNotify=false){
 	global $DB,$channel;
 	$tid = (int)$srow['tid'];
 	try{
@@ -1054,10 +1056,15 @@ function processOrderAfterPaid($srow, $notify=true){
 		if($notify==true && !scheduleMerchantNotifyRetry($srow, 1)){
 			logPaymentCallbackEvent('merchant_notify_schedule_failed', $srow['trade_no'], $srow['channel'], 'initial retry could not be scheduled');
 		}
-		if(do_notify($url['notify'], $srow['uid'])){
-			$DB->update('order', ['notify'=>0, 'notifytime'=>null], ['trade_no'=>$srow['trade_no']]);
-			invalidateListReadCache('payment', $srow['uid']);
-		}
+		$sendNotify = function() use ($url, $srow){
+			global $DB;
+			if(do_notify($url['notify'], $srow['uid'])){
+				$DB->update('order', ['notify'=>0, 'notifytime'=>null], ['trade_no'=>$srow['trade_no']]);
+				invalidateListReadCache('payment', $srow['uid']);
+			}
+		};
+		if($deferNotify) runAfterResponse($sendNotify);
+		else $sendNotify();
 	}
 
 	if($tid==0 || $tid==3){
@@ -1071,6 +1078,25 @@ function processOrderAfterPaid($srow, $notify=true){
 	if($tid==1){ //商户注册：自带事务和完成记录，可以安全重试
 		completePaidRegistration($srow);
 	}
+}
+
+/**
+ * 在响应发给客户端之后执行任务：php-fpm 下先用 fastcgi_finish_request 结束响应。
+ * 不支持提前结束响应的环境下在脚本结束时执行，和原来同步执行的效果一样。
+ */
+function runAfterResponse(callable $task){
+	static $tasks = null;
+	if($tasks === null){
+		$tasks = [];
+		register_shutdown_function(function() use (&$tasks){
+			if(function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+			elseif(function_exists('litespeed_finish_request')) litespeed_finish_request();
+			foreach($tasks as $task){
+				try{ $task(); }catch(\Throwable $e){ error_log('after_response_task_failed '.$e->getMessage()); }
+			}
+		});
+	}
+	$tasks[] = $task;
 }
 
 /**

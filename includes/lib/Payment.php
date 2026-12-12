@@ -246,8 +246,9 @@ class Payment {
             $order['api_trade_no'] = $api_trade_no;
 
             // 改状态和入账在同一事务里；入账失败时抛异常、订单保持未支付，等支付平台重发回调。
-            // 同步返回先到达时，商户通知失败也必须进入重试队列，所以这里固定传 true。
-            markOrderPaid($order, $data, true);
+            // 同步返回先到达时，商户通知失败也必须进入重试队列，所以 $notify 固定传 true。
+            // 异步回调时先响应支付平台再通知商户；同步返回仍先通知商户，再把用户带回商户页面。
+            markOrderPaid($order, $data, true, $isnotify);
         }elseif(empty($order['api_trade_no']) && !empty($api_trade_no)){
             $data = ['api_trade_no'=>$api_trade_no];
             if(!empty($buyer)) $data['buyer'] = $buyer;

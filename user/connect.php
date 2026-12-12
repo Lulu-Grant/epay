@@ -134,7 +134,7 @@ if($_GET['code'] && ($conf['login_qq']==1 || $conf['login_qq']==3 || $conf['logi
 <div class="lp-auth-foot"><a href="/"><?php echo $conf['sitename']?></a> · &copy; 2016~<?php echo date("Y")?></div>
 </div>
 </main>
-<script src="<?php echo $cdnpublic?>jquery/3.4.1/jquery.min.js"></script>
+<script src="<?php echo $cdnpublic?>jquery/3.7.1/jquery.min.js"></script>
 <script src="<?php echo $cdnpublic?>twitter-bootstrap/3.4.1/js/bootstrap.min.js"></script>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
 <script src="./assets/js/qrlogin.js"></script>

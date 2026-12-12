@@ -59,7 +59,7 @@ $_SESSION['csrf_token'] = $csrf_token;
 <div class="lp-auth-foot"><a href="/"><?php echo $conf['sitename']?></a> · &copy; 2016~<?php echo date("Y")?></div>
 </div>
 </main>
-<script src="<?php echo $cdnpublic?>jquery/3.4.1/jquery.min.js"></script>
+<script src="<?php echo $cdnpublic?>jquery/3.7.1/jquery.min.js"></script>
 <script src="<?php echo $cdnpublic?>twitter-bootstrap/3.4.1/js/bootstrap.min.js"></script>
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
 <script src="<?php echo $cdnpublic?>jquery.qrcode/1.0/jquery.qrcode.min.js"></script>
