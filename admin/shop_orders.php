@@ -32,7 +32,7 @@ $csrf_token = $_SESSION['shop_csrf_token'];
           </select>
         </div>
         <div class="form-group"><label class="sr-only" for="shop-search-keyword">关键词</label><input id="shop-search-keyword" type="text" class="form-control" name="keyword" maxlength="255" placeholder="输入完整支付单号"></div>
-        <div class="form-group">
+        <div class="form-group filter-more">
           <select class="form-control" name="pay_status">
             <option value="-1">全部支付状态</option>
             <option value="0">未支付</option>
@@ -41,7 +41,7 @@ $csrf_token = $_SESSION['shop_csrf_token'];
             <option value="3">已退款</option>
           </select>
         </div>
-        <div class="form-group">
+        <div class="form-group filter-more">
           <select class="form-control" name="order_status">
             <option value="-1">全部履约状态</option>
             <option value="0">待支付</option>
@@ -53,6 +53,7 @@ $csrf_token = $_SESSION['shop_csrf_token'];
           </select>
         </div>
         <button type="submit" class="btn btn-primary">搜索</button>
+        <button type="button" class="btn btn-default list-filter-toggle" data-filter-toggle aria-expanded="false"><i class="fa fa-filter"></i> 筛选<span class="list-filter-count" hidden></span></button>
         <button type="button" class="btn btn-default" onclick="resetOrders()">重置</button>
         <a href="./shop_config.php" class="btn btn-default">商城配置</a>
         <a href="./shop_goods.php" class="btn btn-default">商品管理</a>
@@ -165,6 +166,14 @@ $(function(){
     queryParamsType: 'limit',
     queryParams: queryParams,
     classes: 'table table-striped table-hover table-bordered',
+    // 与其他列表页（assets/js/custom.js）一致：手机上每条记录显示为卡片，可切回表格；提示文字用中文
+    cardView: window.matchMedia('(max-width: 767px)').matches,
+    showToggle: window.matchMedia('(max-width: 767px)').matches,
+    iconsPrefix: 'fa',
+    icons: {toggleOff: 'fa-toggle-off', toggleOn: 'fa-toggle-on'},
+    formatShowingRows: function(from,to,total){return '显示第 '+from+' 到第 '+to+' 条, 总共 <b>'+total+'</b> 条';},
+    formatRecordsPerPage: function(n){return '每页显示 '+n+' 条';},
+    formatNoMatches: function(){return '没有找到匹配的记录';},
     columns: [
       {field:'shop_trade_no', title:'商城订单号<br>支付订单号', formatter:function(value,row){return '<a href="javascript:openOrder('+row.id+')">'+escapeHtml(value)+'</a><br>'+escapeHtml(row.pay_trade_no);}},
       {field:'merchant_uid', title:'原商户UID', formatter:function(value){return escapeHtml(value || '');}},

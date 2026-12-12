@@ -59,6 +59,9 @@ if (typeof $.fn.bootstrapTable !== "undefined") {
 		showColumns: true,
 		minimumCountColumns: 2,
 		showFullscreen: true,
+		// 手机上以卡片显示每条记录（每个字段一行），工具栏可切回表格
+		cardView: !!(window.matchMedia && window.matchMedia('(max-width: 767px)').matches),
+		showToggle: !!(window.matchMedia && window.matchMedia('(max-width: 767px)').matches),
 		iconsPrefix: 'fa',
 		icons: {columns: 'fa-th-list', fullscreen: 'fa-arrows-alt', refresh: 'fa-refresh', toggleOff: 'fa-toggle-off', toggleOn: 'fa-toggle-on', detailOpen: 'fa-plus', detailClose: 'fa-minus', paginationSwitchDown: 'fa-caret-square-o-down', paginationSwitchUp: 'fa-caret-square-o-up', search: 'fa-search', clearSearch: 'fa-trash'},
 		paginationPreText: '前页',

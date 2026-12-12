@@ -14,16 +14,17 @@ if($islogin==1){}else exit("<script language='javascript'>window.location.href='
     <label>搜索</label>
 	<input type="text" class="form-control" name="value" placeholder="交易号/收款账号/姓名">
   </div>
-  <div class="form-group">
+  <div class="form-group filter-more">
     <input type="text" class="form-control" name="uid" style="width: 100px;" placeholder="商户号" value="">
   </div>
-  <div class="form-group">
+  <div class="form-group filter-more">
 	<select name="type" class="form-control"><option value="">所有付款方式</option><option value="alipay">支付宝</option><option value="wxpay">微信</option><option value="qqpay">QQ钱包</option><option value="bank">银行卡</option></select>
   </div>
-  <div class="form-group">
+  <div class="form-group filter-more">
 	<select name="dstatus" class="form-control"><option value="-1">全部状态</option><option value="0">状态正在处理</option><option value="1">状态转账成功</option><option value="2">状态转账失败</option></select>
   </div>
   <button type="submit" class="btn btn-primary">搜索</button>
+  <button type="button" class="btn btn-default list-filter-toggle" data-filter-toggle aria-expanded="false"><i class="fa fa-filter"></i> 筛选<span class="list-filter-count" hidden></span></button>
   <a href="./transfer_add.php" class="btn btn-success">新增付款</a>
   <a href="javascript:searchClear()" class="btn btn-default" title="刷新付款记录"><i class="fa fa-refresh"></i></a>
   <div class="btn-group" role="group">
@@ -39,7 +40,7 @@ if($islogin==1){}else exit("<script language='javascript'>window.location.href='
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
 <script src="../assets/js/bootstrap-table.min.js"></script>
 <script src="../assets/js/bootstrap-table-page-jump-to.min.js"></script>
-<script src="../assets/js/custom.js?v=c2"></script>
+<script src="../assets/js/custom.js?v=c3"></script>
 <script>
 $(document).ready(function(){
 	updateToolbar();
@@ -123,9 +124,10 @@ $(document).ready(function(){
 				}
 			},
 			{
-				field: 'status',
+				field: 'operate',
 				title: '操作',
 				formatter: function(value, row, index) {
+					value = row.status;
 					let html = '';
 					if(row.status == '1'){
 						html += '<a href="javascript:setStatus(\''+row.biz_no+'\', 2)" class="btn btn-warning btn-xs">改为失败</a> <a href="javascript:delItem(\''+row.biz_no+'\')" class="btn btn-danger btn-xs">删除</a><br/><a href="javascript:getProof(\''+row.biz_no+'\')" class="btn btn-default btn-xs">获取凭证</a>';

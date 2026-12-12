@@ -47,7 +47,7 @@ include './head.php';
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
 <script src="../assets/js/bootstrap-table.min.js"></script>
 <script src="../assets/js/bootstrap-table-page-jump-to.min.js"></script>
-<script src="../assets/js/custom.js?v=c2"></script>
+<script src="../assets/js/custom.js?v=c3"></script>
 <script src="../assets/js/list-read-ui.js?v=3"></script>
 <script>
 $(document).ready(function(){

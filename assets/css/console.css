@@ -1953,6 +1953,32 @@ textarea.layui-layer-input {
 .bs-bars > .list-toolbar {
   margin: 0;
 }
+/* 手机卡片视图（custom.js 在窄屏开启 cardView）：每条记录一张卡片，字段名在左、值在右 */
+.bootstrap-table .card-views {
+  display: grid;
+  gap: 4px;
+  white-space: normal;
+}
+.bootstrap-table .card-view {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.bootstrap-table .card-view-title {
+  flex: none;
+  width: 8.5em;
+  color: var(--lp-text-3);
+  font-size: var(--lp-fs-sm);
+  line-height: calc(var(--lp-fs) * 1.6);
+  word-break: keep-all; /* 中文字段名只在"/""("处换行，不拆词 */
+  overflow-wrap: anywhere;
+}
+.bootstrap-table .card-view-value {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 /* 加载中不显示"没有记录"：加载层是半透明的，会透出下面的空状态文字 */
 .bootstrap-table .fixed-table-loading.open ~ .table .no-records-found {
   visibility: hidden;
@@ -2534,6 +2560,30 @@ div.fixed-table-scroll-outer {
   margin: 0;
 }
 
+/* 手机上筛选栏只露出主搜索和操作按钮，其余筛选项（.filter-more）收进"筛选"按钮（assets/js/console-shell.js） */
+.list-filter-toggle {
+  display: none;
+}
+.list-filter-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--lp-brand);
+  color: var(--lp-text-inv);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+@media (max-width: 767px) {
+  .list-filter-toggle {
+    display: inline-flex;
+  }
+  .list-toolbar:not(.filters-open) .filter-more {
+    display: none;
+  }
+}
+
 /* 列表筛选栏（商户订单 / 资金明细 / 投诉） */
 .filter-toolbar {
   align-items: flex-end;
@@ -3098,6 +3148,30 @@ div.fixed-table-scroll-outer {
 /* hidden 属性：与组件类同为一个属性/类的优先级，放在所有组件之后，按书写顺序生效 */
 [hidden] {
   display: none;
+}
+
+/* 触屏：按钮、输入框、菜单和分页的点按区域放大（约 40px） */
+@media (pointer: coarse) {
+  :root {
+    --ctl-h: 40px;
+  }
+  .btn-sm,
+  .input-sm {
+    height: 36px;
+  }
+  .btn-xs {
+    height: 32px;
+    padding: 0 10px;
+  }
+  .lp-nav-link {
+    min-height: 44px;
+  }
+  .pagination > li > a,
+  .pagination > li > span {
+    min-width: 40px;
+    height: 40px;
+    line-height: 38px;
+  }
 }
 
 /* 13 打印 ------------------------------------------------------------------ */

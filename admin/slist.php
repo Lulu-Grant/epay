@@ -16,16 +16,17 @@ if($islogin==1){}else exit("<script language='javascript'>window.location.href='
 	<label>搜索</label>
     <input type="text" class="form-control" name="value" placeholder="结算账号/姓名">
   </div>
-  <div class="form-group">
+  <div class="form-group filter-more">
     <input type="text" class="form-control" name="uid" style="width: 100px;" placeholder="商户号" value="">
   </div>
-  <div class="form-group">
+  <div class="form-group filter-more">
 	<select name="type" class="form-control"><option value="0">所有结算方式</option><option value="1">支付宝</option><option value="2">微信</option><option value="3">QQ钱包</option><option value="4">银行卡</option></select>
   </div>
-  <div class="form-group">
+  <div class="form-group filter-more">
 	<select name="dstatus" class="form-control"><option value="-1">全部状态</option><option value="0">状态待结算</option><option value="1">状态已完成</option><option value="2">状态正在结算</option><option value="3">状态结算失败</option></select>
   </div>
   <button type="submit" class="btn btn-primary">搜索</button>
+  <button type="button" class="btn btn-default list-filter-toggle" data-filter-toggle aria-expanded="false"><i class="fa fa-filter"></i> 筛选<span class="list-filter-count" hidden></span></button>
   <a href="settle.php" class="btn btn-success">批量结算</a>
   <a href="javascript:searchClear()" class="btn btn-default" title="刷新记录列表"><i class="fa fa-refresh"></i></a>
   <div class="btn-group" role="group">
@@ -41,7 +42,7 @@ if($islogin==1){}else exit("<script language='javascript'>window.location.href='
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
 <script src="../assets/js/bootstrap-table.min.js"></script>
 <script src="../assets/js/bootstrap-table-page-jump-to.min.js"></script>
-<script src="../assets/js/custom.js?v=c2"></script>
+<script src="../assets/js/custom.js?v=c3"></script>
 <script>
 $(document).ready(function(){
 	updateToolbar();
@@ -129,7 +130,7 @@ $(document).ready(function(){
 				}
 			},
 			{
-				field: '',
+				field: 'operate',
 				title: '操作',
 				formatter: function(value, row, index) {
 					return '<select onChange="javascript:setStatus(\''+row.id+'\',this.value)" class=""><option selected>变更状态</option><option value="0">待结算</option><option value="1">已完成</option><option value="2">正在结算</option><option value="3">结算失败</option><option value="4">删除记录</option></select>';

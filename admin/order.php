@@ -28,26 +28,27 @@ $orderRecent = \lib\ListQueryFilter::recentWindow();
   <div class="form-group">
     <input type="text" class="form-control" name="value" placeholder="搜索内容" value="">
   </div>
-  <div class="form-group">
+  <div class="form-group filter-more">
     <input type="text" class="form-control" name="uid" style="width: 100px;" placeholder="商户号" value="">
   </div>
-  <div class="form-group">
+  <div class="form-group filter-more">
     <select name="type" class="form-control"><?php echo $type_select?></select>
   </div>
-  <div class="form-group">
+  <div class="form-group filter-more">
     <input type="text" class="form-control" name="channel" style="width: 80px;" placeholder="通道ID" value="">
   </div>
-  <div class="input-group input-daterange">
+  <div class="input-group input-daterange filter-more">
 	<input type="text" id="starttime" name="starttime" class="form-control dates" placeholder="开始日期" autocomplete="off" title="默认最近7天" value="<?php echo htmlspecialchars($orderRecent['start'], ENT_QUOTES, 'UTF-8'); ?>">
 	<span class="input-group-addon" onclick="resetOrderDatesToRecent();return false;" title="恢复最近7天"><i class="fa fa-chevron-right"></i></span>
 	<input type="text" id="endtime" name="endtime" class="form-control dates" placeholder="结束日期" autocomplete="off" title="默认最近7天" value="<?php echo htmlspecialchars($orderRecent['end'], ENT_QUOTES, 'UTF-8'); ?>">
   </div>
-  <button type="button" class="btn btn-default" id="btnOrderAllDates" title="不按创建时间过滤">全部日期</button>
+  <button type="button" class="btn btn-default filter-more" id="btnOrderAllDates" title="不按创建时间过滤">全部日期</button>
   <input type="hidden" name="date_scope" id="date_scope" value="recent">
-  <div class="form-group">
+  <div class="form-group filter-more">
 	<select name="dstatus" class="form-control"><option value="-1">全部状态</option><option value="0">状态未支付</option><option value="1">状态已支付</option><option value="2">状态已退款</option><option value="3">状态已冻结</option><option value="4">状态预授权</option></select>
   </div>
   <button type="submit" class="btn btn-primary">&nbsp;搜索&nbsp;</button>
+  <button type="button" class="btn btn-default list-filter-toggle" data-filter-toggle aria-expanded="false"><i class="fa fa-filter"></i> 筛选<span class="list-filter-count" hidden></span></button>
   <a href="javascript:searchClear()" class="btn btn-default" title="刷新订单列表"><i class="fa fa-refresh"></i></a>
   <a href="javascript:showOrderSummary()" class="btn btn-info" title="按当前筛选条件统计订单概况"><i class="fa fa-bar-chart"></i> 统计概况</a>
   <div class="btn-group" role="group">
@@ -67,7 +68,7 @@ $orderRecent = \lib\ListQueryFilter::recentWindow();
 <script src="<?php echo $cdnpublic?>bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.zh-CN.min.js"></script>
 <script src="../assets/js/bootstrap-table.min.js"></script>
 <script src="../assets/js/bootstrap-table-page-jump-to.min.js"></script>
-<script src="../assets/js/custom.js?v=c2"></script>
+<script src="../assets/js/custom.js?v=c3"></script>
 <script>
 function searchClear(){
 	$('#searchToolbar').find('input[name]').each(function() {
@@ -283,9 +284,10 @@ $(document).ready(function(){
 				}
 			},
 			{
-				field: 'status',
+				field: 'operate',
 				title: '操作',
 				formatter: function(value, row, index) {
+					value = row.status;
 					let html = '<div class="btn-group dropdown-group" role="group"><button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">操作订单 <span class="caret"></span></button><ul class="dropdown-menu">';
 					if(row.plugin=='alipayd' && (row.settle=='1'||row.settle=='3')){
 						html += '<li><a href="javascript:alipaydSettle(\''+row.trade_no+'\')">确认结算</a></li>';

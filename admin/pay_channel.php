@@ -114,16 +114,17 @@ unset($rs);
 	<label>搜索</label>
     <input type="text" class="form-control" name="kw" placeholder="通道ID/名称">
   </div>
-  <div class="form-group">
+  <div class="form-group filter-more">
     <input type="text" class="form-control" name="plugin" style="width: 100px;" placeholder="支付插件" value="">
   </div>
-  <div class="form-group">
+  <div class="form-group filter-more">
     <select name="type" class="form-control"><?php echo $type_select?></select>
   </div>
-  <div class="form-group">
+  <div class="form-group filter-more">
 	<select name="dstatus" class="form-control"><option value="-1">全部状态</option><option value="1">状态已开启</option><option value="0">状态已关闭</option></select>
   </div>
   <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> 搜索</button>
+  <button type="button" class="btn btn-default list-filter-toggle" data-filter-toggle aria-expanded="false"><i class="fa fa-filter"></i> 筛选<span class="list-filter-count" hidden></span></button>
   <a href="javascript:searchClear()" class="btn btn-default"><i class="fa fa-refresh"></i> 重置</a>
   <a href="javascript:addframe()" class="btn btn-success"><i class="fa fa-plus"></i> 新增</a>
 </form>
@@ -137,7 +138,7 @@ unset($rs);
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
 <script src="../assets/js/bootstrap-table.min.js"></script>
 <script src="../assets/js/bootstrap-table-page-jump-to.min.js"></script>
-<script src="../assets/js/custom.js?v=c2"></script>
+<script src="../assets/js/custom.js?v=c3"></script>
 <script>
 $(document).ready(function(){
 	updateToolbar();
@@ -190,21 +191,21 @@ $(document).ready(function(){
 				}
 			},
 			{
-				field: '',
+				field: 'today',
 				title: '今日收款',
 				formatter: function(value, row, index) {
 					return '<a onclick="getAll(0,'+row.id+',this)" title="点此获取最新数据">[刷新]</a>';
 				}
 			},
 			{
-				field: '',
+				field: 'lastday',
 				title: '昨日收款',
 				formatter: function(value, row, index) {
 					return '<a onclick="getAll(1,'+row.id+',this)" title="点此获取最新数据">[刷新]</a>';
 				}
 			},
 			{
-                field: '',
+                field: 'success_rate',
                 title: '订单成功率',
 				visible: false,
                 formatter: function(value, row, index) {
@@ -223,7 +224,7 @@ $(document).ready(function(){
 				}
 			},
 			{
-				field: '',
+				field: 'operate',
 				title: '操作',
 				formatter: function(value, row, index) {
 					return '<a class="btn btn-xs btn-primary" onclick="editInfo('+row.id+')">配置密钥</a>&nbsp;<a class="btn btn-xs btn-info" onclick="editframe('+row.id+')">编辑</a>&nbsp;<a class="btn btn-xs btn-danger" onclick="delItem('+row.id+')">删除</a>&nbsp;<a href="./order.php?channel='+row.id+'" target="_blank" class="btn btn-xs btn-default">订单</a>&nbsp;<a onclick="copyframe('+row.id+')" class="btn btn-xs btn-default"><i class="fa fa-copy"></i></a>&nbsp;<a onclick="testpay('+row.id+')" class="btn btn-xs btn-default">测试</a>';

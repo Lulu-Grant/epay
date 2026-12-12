@@ -14,14 +14,15 @@ $lpLogin = isset($islogin) && $islogin==1;
   <meta name="theme-color" content="#191919">
   <title><?php echo $title ?></title>
   <link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c3">
-  <link rel="preload" href="/assets/fonts/lp-icons.woff2?v=4fea6a3b" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/lp-icons.css?v=4fea6a3b">
-  <link rel="stylesheet" href="/assets/css/console.css?v=c4" id="layuicss-layer">
+  <link rel="preload" href="/assets/fonts/lp-icons.woff2?v=e516ed42" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/lp-icons.css?v=e516ed42">
+  <link rel="stylesheet" href="/assets/css/console.css?v=c5" id="layuicss-layer">
   <script src="<?php echo $cdnpublic?>jquery/3.7.1/jquery.min.js"></script>
   <script>window.jQuery || document.write('<script src="/assets/cdn/jquery/3.7.1/jquery.min.js"><\/script>')</script>
   <script src="<?php echo $cdnpublic?>twitter-bootstrap/3.4.1/js/bootstrap.min.js"></script>
   <script>window.jQuery && window.jQuery.fn && window.jQuery.fn.modal || document.write('<script src="/assets/cdn/twitter-bootstrap/3.4.1/js/bootstrap.min.js"><\/script>')</script>
   <script src="../assets/js/admin-layer-fallback.js"></script>
+  <script src="/assets/js/console-shell.js?v=1" defer></script>
   <script>
   (function(window,document){
     'use strict';
@@ -181,14 +182,3 @@ $lpNav = [
   </div>
 </aside>
 <div class="lp-mask" data-lp-aside></div>
-<script>
-(function(){
-  var body=document.body,toggles=document.querySelectorAll('[data-lp-aside]');
-  function set(open){
-    body.classList.toggle('lp-aside-open',open);
-    for(var i=0;i<toggles.length;i++) if(toggles[i].hasAttribute('aria-expanded')) toggles[i].setAttribute('aria-expanded',open?'true':'false');
-  }
-  for(var i=0;i<toggles.length;i++) toggles[i].addEventListener('click',function(){set(!body.classList.contains('lp-aside-open'));});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&body.classList.contains('lp-aside-open'))set(false);});
-})();
-</script>

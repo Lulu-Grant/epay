@@ -110,9 +110,9 @@ $_SESSION['openid'] = $openId;
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#191919">
 <link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c3">
-<link rel="preload" href="/assets/fonts/lp-icons.woff2?v=4fea6a3b" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/lp-icons.css?v=4fea6a3b">
-<link rel="stylesheet" href="/assets/css/console.css?v=c4" id="layuicss-layer">
+<link rel="preload" href="/assets/fonts/lp-icons.woff2?v=e516ed42" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/lp-icons.css?v=e516ed42">
+<link rel="stylesheet" href="/assets/css/console.css?v=c5" id="layuicss-layer">
 </head>
 <body>
 <main class="lp-auth">

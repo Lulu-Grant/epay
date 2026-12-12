@@ -49,7 +49,7 @@ unset($rs);
 			  <label class="filter-label" for="order-search-keyword">关键词</label>
 			  <input id="order-search-keyword" type="text" class="form-control filter-keyword" name="kw" placeholder="输入要搜索的内容">
 			</div>
-			<div class="form-group filter-date-group">
+			<div class="form-group filter-date-group filter-more">
 			<label class="filter-label" for="starttime">创建日期</label>
 			<div class="input-group input-daterange">
 				<input type="text" id="starttime" name="starttime" class="form-control dates" placeholder="开始日期" autocomplete="off" title="留空则不限时间范围">
@@ -57,15 +57,16 @@ unset($rs);
 				<input type="text" id="endtime" name="endtime" class="form-control dates" placeholder="结束日期" autocomplete="off" title="留空则不限时间范围">
 			</div>
 			</div>
-			<div class="form-group">
+			<div class="form-group filter-more">
 			  <label class="filter-label" for="order-pay-type">支付方式</label>
 			  <select id="order-pay-type" name="paytype" class="form-control"><?php echo $type_select?></select>
 		    </div>
-			<div class="form-group">
+			<div class="form-group filter-more">
 				<label class="filter-label" for="order-status">订单状态</label>
 				<select id="order-status" name="dstatus" class="form-control"><option value="-1">全部状态</option><option value="0">状态未支付</option><option value="1">状态已支付</option><option value="2">状态已退款</option><option value="3">状态已冻结</option></select>
 			</div>
 			<button class="btn btn-primary" type="submit"><i class="fa fa-search"></i> 搜索</button>
+			<button type="button" class="btn btn-default list-filter-toggle" data-filter-toggle aria-expanded="false"><i class="fa fa-filter"></i> 筛选<span class="list-filter-count" hidden></span></button>
 			<a href="javascript:searchClear()" class="btn btn-default"><i class="fa fa-refresh"></i> 重置</a>
 			<a href="javascript:showOrderSummary()" class="btn btn-info"><i class="fa fa-bar-chart"></i> 统计概况</a>
 		</form>
@@ -82,7 +83,7 @@ unset($rs);
 <script src="<?php echo $cdnpublic?>bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.zh-CN.min.js"></script>
 <script src="../assets/js/bootstrap-table.min.js"></script>
 <script src="../assets/js/bootstrap-table-page-jump-to.min.js"></script>
-<script src="../assets/js/custom.js?v=c2"></script>
+<script src="../assets/js/custom.js?v=c3"></script>
 <script src="../assets/js/list-read-ui.js?v=3"></script>
 <script>
 var is_user_refund = '<?php echo $conf['user_refund']?>';

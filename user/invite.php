@@ -93,7 +93,7 @@ $money_get = round(100*$conf['invite_rate']/100,2);
 <script src="<?php echo $cdnpublic?>clipboard.js/1.7.1/clipboard.min.js"></script>
 <script src="../assets/js/bootstrap-table.min.js"></script>
 <script src="../assets/js/bootstrap-table-page-jump-to.min.js"></script>
-<script src="../assets/js/custom.js?v=c2"></script>
+<script src="../assets/js/custom.js?v=c3"></script>
 <script>
 $(document).ready(function(){
 	var clipboard = new Clipboard('.copy-btn');

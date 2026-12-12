@@ -17,13 +17,14 @@ if($islogin==1){}else exit("<script language='javascript'>window.location.href='
   <div class="form-group">
     <input type="text" class="form-control" name="value" placeholder="搜索内容">
   </div>
-  <div class="form-group">
+  <div class="form-group filter-more">
     <input type="text" class="form-control" name="rid" style="width: 120px;" placeholder="分账规则ID" value="">
   </div>
-  <div class="form-group">
+  <div class="form-group filter-more">
 	<select name="dstatus" class="form-control"><option value="-1">全部状态</option><option value="0">待分账</option><option value="1">已提交</option><option value="2">分账成功</option><option value="3">分账失败</option></select>
   </div>
   <button type="submit" class="btn btn-primary">搜索</button>
+  <button type="button" class="btn btn-default list-filter-toggle" data-filter-toggle aria-expanded="false"><i class="fa fa-filter"></i> 筛选<span class="list-filter-count" hidden></span></button>
   <a href="javascript:searchClear()" class="btn btn-default" title="刷新记录列表"><i class="fa fa-refresh"></i></a>
 </form>
 
@@ -34,7 +35,7 @@ if($islogin==1){}else exit("<script language='javascript'>window.location.href='
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
 <script src="../assets/js/bootstrap-table.min.js"></script>
 <script src="../assets/js/bootstrap-table-page-jump-to.min.js"></script>
-<script src="../assets/js/custom.js?v=c2"></script>
+<script src="../assets/js/custom.js?v=c3"></script>
 <script>
 $(document).ready(function(){
 	updateToolbar();
@@ -91,9 +92,10 @@ $(document).ready(function(){
 				}
 			},
 			{
-				field: 'status',
+				field: 'operate',
 				title: '操作',
 				formatter: function(value, row, index) {
+					value = row.status;
 					if(value == '1'){
 						return '<a href="javascript:do_query('+row.id+')" class="btn btn-info btn-xs">查询结果</a>';
 					}else if(value == '2'){

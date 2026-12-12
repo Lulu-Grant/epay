@@ -136,19 +136,20 @@ unset($rs);
   <div class="form-group">
     <input type="text" class="form-control" name="value" placeholder="搜索内容">
   </div>
-  <div class="form-group">
+  <div class="form-group filter-more">
     <input type="text" class="form-control" name="uid" style="width: 100px;" placeholder="商户号" value="">
   </div>
-  <div class="form-group">
+  <div class="form-group filter-more">
     <select name="paytype" class="form-control"><?php echo $type_select?></select>
   </div>
-  <div class="form-group">
+  <div class="form-group filter-more">
     <input type="text" class="form-control" name="channel" style="width: 80px;" placeholder="通道ID" value="">
   </div>
-  <div class="form-group">
+  <div class="form-group filter-more">
 	<select name="dstatus" class="form-control"><option value="-1">全部状态</option><option value="0">待处理</option><option value="1">处理中</option><option value="2">处理完成</option></select>
   </div>
   <button type="submit" class="btn btn-primary">搜索</button>
+  <button type="button" class="btn btn-default list-filter-toggle" data-filter-toggle aria-expanded="false"><i class="fa fa-filter"></i> 筛选<span class="list-filter-count" hidden></span></button>
   <a href="javascript:searchClear()" class="btn btn-default" title="刷新记录列表"><i class="fa fa-refresh"></i></a>
   <div class="btn-group" role="group">
 	<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">批量操作 <span class="caret"></span></button>
@@ -164,7 +165,7 @@ unset($rs);
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
 <script src="../assets/js/bootstrap-table.min.js"></script>
 <script src="../assets/js/bootstrap-table-page-jump-to.min.js"></script>
-<script src="../assets/js/custom.js?v=c2"></script>
+<script src="../assets/js/custom.js?v=c3"></script>
 <script>
 $(document).ready(function(){
 	updateToolbar();
@@ -245,9 +246,10 @@ $(document).ready(function(){
 				}
 			},
 			{
-				field: 'status',
+				field: 'operate',
 				title: '操作',
 				formatter: function(value, row, index) {
+					value = row.status;
 					return '<a href="complain_info.php?id='+row.id+'" class="btn btn-info btn-xs">详情</a>&nbsp;<a href="javascript:delItem('+row.id+')" class="btn btn-danger btn-xs">删除</a>';
 				}
 			},

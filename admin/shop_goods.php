@@ -120,6 +120,14 @@ $(function(){
     pageSize: 20,
     queryParams: queryParams,
     classes: 'table table-striped table-hover table-bordered',
+    // 与其他列表页（assets/js/custom.js）一致：手机上每条记录显示为卡片，可切回表格；提示文字用中文
+    cardView: window.matchMedia('(max-width: 767px)').matches,
+    showToggle: window.matchMedia('(max-width: 767px)').matches,
+    iconsPrefix: 'fa',
+    icons: {toggleOff: 'fa-toggle-off', toggleOn: 'fa-toggle-on'},
+    formatShowingRows: function(from,to,total){return '显示第 '+from+' 到第 '+to+' 条, 总共 <b>'+total+'</b> 条';},
+    formatRecordsPerPage: function(n){return '每页显示 '+n+' 条';},
+    formatNoMatches: function(){return '没有找到匹配的记录';},
     columns: [
       {field:'id', title:'ID', width:60},
       {field:'image', title:'图片', formatter:function(value){return value ? '<img src="'+escapeHtml(value)+'" class="shop-thumb">' : '';}},
@@ -129,7 +137,8 @@ $(function(){
       {field:'sort', title:'排序'},
       {field:'status', title:'状态', formatter:function(value){return parseInt(value,10) === 1 ? '<span class="label label-success">上架</span>' : '<span class="label label-default">下架</span>';}},
       {field:'addtime', title:'创建时间'},
-      {field:'id', title:'操作', formatter:function(value,row){
+      {field:'operate', title:'操作', formatter:function(value,row){
+        value = row.id;
         var nextStatus = parseInt(row.status,10) === 1 ? 0 : 1;
         var statusText = nextStatus === 1 ? '上架' : '下架';
         return '<button class="btn btn-xs btn-info" onclick="openGoodsModal('+value+')">编辑</button> '+
