@@ -40,10 +40,6 @@ if(!function_exists("is_https")){
 
 $siteurl = (is_https() ? 'https://' : 'http://').$_SERVER['HTTP_HOST'].'/';
 
-if(is_file(SYSTEM_ROOT.'360safe/360webscan.php')){//360网站卫士
-//    require_once(SYSTEM_ROOT.'360safe/360webscan.php');
-}
-
 include_once(SYSTEM_ROOT."autoloader.php");
 Autoloader::register();
 

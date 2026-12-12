@@ -25,8 +25,8 @@ includes/
 │   └── qrcodedecoder/  # 二维码解码器
 ├── vendor/             # Composer依赖包
 │   ├── composer/       # Composer核心
-│   ├── fgrosse/phpasn1/# ASN.1编码解码
-│   ├── mdanter/ecc/    # 椭圆曲线加密
+│   ├── genkgo/php-asn1/# ASN.1编码解码（FG\ 命名空间）
+│   ├── paragonie/ecc/  # 椭圆曲线加密（Mdanter\Ecc\ 命名空间）
 │   ├── cccyun/         # 支付SDK
 │   └── ...             # 其他第三方库
 └── autoloader.php      # 自动加载器

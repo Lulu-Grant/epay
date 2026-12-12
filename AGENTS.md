@@ -13,7 +13,7 @@
 ├── api.php         # 商户API接口
 ├── index.php       # 前端入口
 ├── user/           # 用户中心
-├── plugins/        # 支付插件目录(87个支付渠道)
+├── plugins/        # 支付插件目录(45个支付渠道)
 ├── template/       # 模板目录
 ├── includes/       # 核心功能库
 └── pay.php         # 支付页面入口
@@ -53,7 +53,7 @@
 ```
 
 ## 注意事项
-1. 需要PHP 7.4+ 和 MySQL 5.7环境
+1. 需要 PHP 8.4（includes/common.php 只允许 8.4.x）和 MySQL 5.7 / MariaDB 10.x
 2. 必须关闭跨站攻击防护
 3. 需要配置nginx伪静态规则
-4. 管理后台默认账号密码: admin/123456
+4. 管理后台默认账号密码: admin/123456（首次登录后自动转为哈希存储，请尽快修改）
