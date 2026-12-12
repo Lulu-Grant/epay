@@ -19,16 +19,17 @@ $login_display_name = '乐跑商户登录';
 $login_mode = isset($_GET['m']) && $_GET['m'] === 'key' ? 'key' : 'password';
 ?>
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lp-theme="console">
 <head>
 <meta charset="utf-8" />
 <title>登录 | <?php echo $login_display_name?></title>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="color-scheme" content="dark">
-<link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c2">
+<meta name="theme-color" content="#191919">
+<link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c3">
 <link rel="preload" href="/assets/fonts/lp-icons.woff2?v=4fea6a3b" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/lp-icons.css?v=4fea6a3b">
-<link rel="stylesheet" href="/assets/css/console.css?v=c3" id="layuicss-layer">
+<link rel="stylesheet" href="/assets/css/console.css?v=c4" id="layuicss-layer">
 </head>
 <body>
 <main class="lp-auth">

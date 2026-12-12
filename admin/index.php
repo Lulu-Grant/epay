@@ -174,7 +174,7 @@ function getData(getnew){
 function speedModeNotice(){
 	var ua = window.navigator.userAgent;
 	if(ua.indexOf('Windows NT')>-1 && ua.indexOf('Trident/')>-1){
-		var html = "<div class=\"panel panel-default\"><div class=\"panel-body\">当前浏览器是兼容模式，为确保后台功能正常使用，请切换到<b style='color:#51b72f'>极速模式</b>！<br>操作方法：点击浏览器地址栏右侧的IE符号<b style='color:#51b72f;'><i class='fa fa-internet-explorer fa-fw'></i></b>→选择“<b style='color:#51b72f;'><i class='fa fa-flash fa-fw'></i></b><b style='color:#51b72f;'>极速模式</b>”</div></div>";
+		var html = "<div class=\"panel panel-default\"><div class=\"panel-body\">当前浏览器是兼容模式，为确保后台功能正常使用，请切换到<b class='text-success'>极速模式</b>！<br>操作方法：点击浏览器地址栏右侧的IE符号<b class='text-success'><i class='fa fa-internet-explorer fa-fw'></i></b>→选择“<b class='text-success'><i class='fa fa-flash fa-fw'></i></b><b class='text-success'>极速模式</b>”</div></div>";
 		$("#browser-notice").html(html)
 	}
 }

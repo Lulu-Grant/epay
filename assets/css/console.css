@@ -780,9 +780,6 @@ button.input-group-addon:hover {
   font-size: 14px;
   font-weight: 600;
 }
-.panel-success > .panel-heading { color: var(--lp-ok); }
-.panel-warning > .panel-heading { color: var(--lp-warn); }
-.panel-danger > .panel-heading { color: var(--lp-wait); }
 .panel-body {
   display: flow-root;
   padding: 16px;
@@ -913,17 +910,17 @@ button.list-group-item:hover {
   position: relative;
   margin-bottom: 16px;
   padding: 11px 16px;
-  border: 1px solid var(--lp-line);
-  border-left-width: 3px;
+  border: 0;
+  border-left: 3px solid var(--lp-line-2);
   border-radius: var(--lp-r-sm);
   background: var(--lp-bg-2);
   color: var(--lp-text);
   font-size: 13px;
 }
-.alert-success { border-color: var(--lp-ok); background: var(--lp-ok-soft); }
-.alert-info { border-color: var(--lp-info); background: var(--lp-info-soft); }
-.alert-warning { border-color: var(--lp-warn); background: var(--lp-warn-soft); }
-.alert-danger { border-color: var(--lp-wait); background: var(--lp-wait-soft); }
+.alert-success { border-left-color: var(--lp-ok); background: var(--lp-ok-soft); }
+.alert-info { border-left-color: var(--lp-info); background: var(--lp-info-soft); }
+.alert-warning { border-left-color: var(--lp-warn); background: var(--lp-warn-soft); }
+.alert-danger { border-left-color: var(--lp-wait); background: var(--lp-wait-soft); }
 .alert > p:last-child,
 .alert > ul:last-child {
   margin-bottom: 0;

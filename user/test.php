@@ -19,16 +19,17 @@ if(isset($_GET['ok']) && isset($_GET['trade_no'])){
 }
 ?>
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lp-theme="console">
 <head>
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<meta name="color-scheme" content="dark">
+	<meta name="theme-color" content="#191919">
 	<title><?php echo $conf['sitename']?> - 测试支付</title>
-	<link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c2">
+	<link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c3">
 	<link rel="preload" href="/assets/fonts/lp-icons.woff2?v=4fea6a3b" as="font" type="font/woff2" crossorigin>
 	<link rel="stylesheet" href="/assets/css/lp-icons.css?v=4fea6a3b">
-	<link rel="stylesheet" href="/assets/css/console.css?v=c3" id="layuicss-layer">
+	<link rel="stylesheet" href="/assets/css/console.css?v=c4" id="layuicss-layer">
 </head>
 <body>
 <main class="lp-auth">

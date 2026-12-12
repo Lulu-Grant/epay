@@ -5,17 +5,18 @@ $cdnpublic = '/assets/cdn/';
 $lpLogin = isset($islogin) && $islogin==1;
 ?>
 <!DOCTYPE html>
-<html lang="zh-cn">
+<html lang="zh-cn" data-lp-theme="console">
 <head>
   <meta charset="utf-8"/>
   <meta name="renderer" content="webkit">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#191919">
   <title><?php echo $title ?></title>
-  <link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c2">
+  <link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c3">
   <link rel="preload" href="/assets/fonts/lp-icons.woff2?v=4fea6a3b" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/lp-icons.css?v=4fea6a3b">
-  <link rel="stylesheet" href="/assets/css/console.css?v=c3" id="layuicss-layer">
+  <link rel="stylesheet" href="/assets/css/console.css?v=c4" id="layuicss-layer">
   <script src="<?php echo $cdnpublic?>jquery/3.7.1/jquery.min.js"></script>
   <script>window.jQuery || document.write('<script src="/assets/cdn/jquery/3.7.1/jquery.min.js"><\/script>')</script>
   <script src="<?php echo $cdnpublic?>twitter-bootstrap/3.4.1/js/bootstrap.min.js"></script>

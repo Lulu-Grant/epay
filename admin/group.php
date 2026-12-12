@@ -16,7 +16,7 @@ $list2 = $DB->getAll("SELECT * FROM pre_group WHERE isbuy=0");
 ?>
 <div class="panel panel-primary">
 <div class="panel-body">
-<div class="list-group-item">用户组购买开关：<?php echo $conf['group_buy']==1?'<span style="color:green">已开启</span>&nbsp;&nbsp;<a href="javascript:changeSetting(0)" class="btn btn-danger btn-sm">点击关闭</a>':'<span style="color:red">已关闭</span>&nbsp;&nbsp;<a href="javascript:changeSetting(1)" class="btn btn-success btn-sm">点击开启</a>';?></div>
+<div class="list-group-item">用户组购买开关：<?php echo $conf['group_buy']==1?'<span class="text-success">已开启</span>&nbsp;&nbsp;<a href="javascript:changeSetting(0)" class="btn btn-danger btn-sm">点击关闭</a>':'<span class="text-danger">已关闭</span>&nbsp;&nbsp;<a href="javascript:changeSetting(1)" class="btn btn-success btn-sm">点击开启</a>';?></div>
 </div>
 </div>
 <div class="panel panel-success">

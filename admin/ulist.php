@@ -96,7 +96,7 @@ $(document).ready(function(){
 				formatter: function(value, row, index) {
 					let groupname = row.groupname;
 					if(groupname!=null && groupname.length > 14) groupname = groupname.substring(0,14);
-					return '<b>'+value+'</b>[<a href="javascript:showKey('+value+',\''+row.key+'\')">查看密钥</a>]<br/><span onclick="editGroup('+value+','+row.gid+',\''+row.endtime+'\')" style="color:blue" title="到期时间：'+(row.endtime==null?'永久':row.endtime)+'">'+groupname+'</span>';
+					return '<b>'+value+'</b>[<a href="javascript:showKey('+value+',\''+row.key+'\')">查看密钥</a>]<br/><span onclick="editGroup('+value+','+row.gid+',\''+row.endtime+'\')" class="text-primary" role="button" title="到期时间：'+(row.endtime==null?'永久':row.endtime)+'">'+groupname+'</span>';
 				}
 			},
 			{

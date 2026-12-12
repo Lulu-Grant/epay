@@ -130,7 +130,7 @@ if($mod=='site'){
 	</div><br/>
 	<div class="form-group">
 	  <label class="col-sm-2 control-label">商户中心强调色</label>
-	  <div class="col-sm-10"><select class="form-control" name="user_style" default="<?php echo intval($conf['user_style']) - intval($conf['user_style']) % 2?>"><option value="0">默认蓝</option><option value="2">琥珀</option><option value="4">青蓝</option><option value="6">紫色</option></select></div>
+	  <div class="col-sm-10"><select class="form-control" name="user_style" default="<?php echo intval($conf['user_style']) - intval($conf['user_style']) % 2?>"><option value="0">默认（香槟金）</option><option value="2">琥珀</option><option value="4">青蓝</option><option value="6">紫色</option></select></div>
 	</div><br/>
 	<div class="form-group">
 	  <label class="col-sm-2 control-label">公共静态资源CDN</label>

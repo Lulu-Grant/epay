@@ -3,7 +3,7 @@
 if($userrow['status']==0){
 	sysmsg('该商户账户已停用，请联系平台管理员。');
 }
-// 后台「用户中心风格」只决定强调色：0/1 默认蓝，2/3 琥珀，4/5 青蓝，6/7 紫色
+// 后台「用户中心风格」只决定强调色：0/1 默认香槟金，2/3 琥珀，4/5 青蓝，6/7 紫色
 $lpAccent = [2=>'amber',3=>'amber',4=>'cyan',5=>'cyan',6=>'violet',7=>'violet'][(int)$conf['user_style']] ?? '';
 $groupconfig = getGroupConfig($userrow['gid']);
 $conf = array_merge($conf, $groupconfig);
@@ -13,16 +13,17 @@ if(!empty($admin_sso_session)){
 }
 ?>
 <!DOCTYPE html>
-<html lang="zh-CN"<?php if($lpAccent) echo ' data-lp-accent="'.$lpAccent.'"'?>>
+<html lang="zh-CN" data-lp-theme="console"<?php if($lpAccent) echo ' data-lp-accent="'.$lpAccent.'"'?>>
 <head>
   <meta charset="utf-8" />
   <title><?php echo $title?> | <?php echo $conf['sitename']?></title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="dark">
-  <link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c2">
+  <meta name="theme-color" content="#191919">
+  <link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c3">
   <link rel="preload" href="/assets/fonts/lp-icons.woff2?v=4fea6a3b" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/lp-icons.css?v=4fea6a3b">
-  <link rel="stylesheet" href="/assets/css/console.css?v=c3" id="layuicss-layer">
+  <link rel="stylesheet" href="/assets/css/console.css?v=c4" id="layuicss-layer">
 </head>
 <body class="lp-shell">
 <header class="lp-topbar">
