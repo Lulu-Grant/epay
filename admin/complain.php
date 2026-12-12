@@ -128,7 +128,7 @@ unset($rs);
   <div class="row">
     <div class="col-md-12 center-block">
 <p><a class="btn btn-default" href="./complain_charts.php"><i class="fa fa-bar-chart"></i> 查看投诉数据统计&amp;排行榜</a></p>
-<form onsubmit="return searchSubmit()" method="GET" class="form-inline" id="searchToolbar">
+<form onsubmit="return searchSubmit()" method="GET" class="form-inline list-toolbar" id="searchToolbar">
   <div class="form-group">
     <label>搜索</label>
 	<select name="column" class="form-control"><option value="trade_no">关联订单号</option><option value="thirdid">第三方单号</option><option value="type">问题类型</option><option value="title">投诉原因</option><option value="content">投诉详情</option><option value="phone">联系电话</option></select>

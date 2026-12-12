@@ -107,7 +107,7 @@ unset($rs);
   <div class="container">
   <div class="row">
     <div class="col-xs-12">
-<form onsubmit="return searchSubmit()" method="GET" class="form-inline" id="searchToolbar">
+<form onsubmit="return searchSubmit()" method="GET" class="form-inline list-toolbar" id="searchToolbar">
 <input type="hidden" class="form-control" name="id">
 <input type="hidden" class="form-control" name="batch">
   <div class="form-group">

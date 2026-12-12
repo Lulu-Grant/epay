@@ -19,7 +19,7 @@ include './head.php';
 		<div class="panel-heading">
 			代付记录
 		</div>
-		<form onsubmit="return searchSubmit()" method="GET" class="form-inline" id="searchToolbar">
+		<form onsubmit="return searchSubmit()" method="GET" class="form-inline list-toolbar" id="searchToolbar">
 			<div class="form-group">
 				<label>搜索</label>
 				<input type="text" class="form-control" name="value" placeholder="收款账号/姓名">

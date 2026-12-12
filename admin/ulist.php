@@ -50,7 +50,7 @@ unset($rs);
 		</div>
 	</div>
 </div>
-<form onsubmit="return searchSubmit()" method="GET" class="form-inline" id="searchToolbar">
+<form onsubmit="return searchSubmit()" method="GET" class="form-inline list-toolbar" id="searchToolbar">
 <input type="hidden" class="form-control" name="gid">
 <input type="hidden" class="form-control" name="upid">
   <div class="form-group">

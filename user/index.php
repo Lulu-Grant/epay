@@ -39,6 +39,9 @@ $settle_rows = array_reverse($DB->getAll("SELECT money,addtime FROM pre_settle W
 $has_settle_data = count($settle_rows) > 0;
 
 $list = $DB->getAll("SELECT * FROM pre_anounce WHERE status=1 ORDER BY sort ASC");
+
+// 通道表格的表头和费率在服务端输出，异步只填金额，加载时表格高度不变
+$dash_types = \lib\Channel::getTypes($uid, $userrow['gid']);
 ?>
  <div id="content" role="main">
 		<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="welcome-dialog-title" aria-hidden="true">
@@ -122,8 +125,12 @@ if(empty($userrow['pwd'])){
       <div class="panel-heading"><h3 class="panel-title">收入统计与通道费率</h3></div>
       <div class="table-responsive">
         <table class="table table-striped text-center">
-          <thead><tr id="paytypes"></tr></thead>
-          <tbody><tr id="order_today"></tr><tr id="order_lastday"></tr><tr id="payrates"></tr></tbody>
+          <thead><tr id="paytypes"><?php foreach($dash_types as $row){ ?><th class="text-center"><img src="/assets/icon/<?php echo htmlspecialchars($row['name'], ENT_QUOTES, 'UTF-8')?>.ico" width="18" height="18" alt="">&nbsp;<?php echo htmlspecialchars($row['showname'], ENT_QUOTES, 'UTF-8')?></th><?php } ?></tr></thead>
+          <tbody>
+            <tr id="order_today"><?php foreach($dash_types as $row){ ?><td>今日：<span data-channel="<?php echo htmlspecialchars($row['name'], ENT_QUOTES, 'UTF-8')?>">—</span> 元</td><?php } ?></tr>
+            <tr id="order_lastday"><?php foreach($dash_types as $row){ ?><td>昨日：<span data-channel="<?php echo htmlspecialchars($row['name'], ENT_QUOTES, 'UTF-8')?>">—</span> 元</td><?php } ?></tr>
+            <tr id="payrates"><?php foreach($dash_types as $row){ $rate = isset($row['rate']) && is_numeric($row['rate']) ? (float)$row['rate'] : 100.00; ?><td>费率：<?php echo round(100-$rate, 2)?> %</td><?php } ?></tr>
+          </tbody>
         </table>
       </div>
     </div>
@@ -201,13 +208,11 @@ $(document).ready(function(){
 			$('#settle_money').html(data.settle_money);
 			$('#order_today_all').html(data.order_today_all);
 			$('#order_lastday_all').html(data.order_lastday_all);
+			var todayCells = $('#order_today [data-channel]'), lastdayCells = $('#order_lastday [data-channel]');
 			$.each(data.channels, function (i, item) {
-				$('#paytypes').append('<th style="text-align:center;"><img src="/assets/icon/'+item.name+'.ico" width="18px">&nbsp;'+item.showname+'</th>');
-			});
-			$.each(data.channels, function (i, item) {
-				$('#order_today').append('<td>今日：'+item.order_today+' 元</td>');
-				$('#order_lastday').append('<td>昨日：'+item.order_lastday+' 元</td>');
-				$('#payrates').append('<td>费率：'+item.rate+' %</td>');
+				var match = function(){ return this.getAttribute('data-channel') === item.name; };
+				todayCells.filter(match).text(item.order_today);
+				lastdayCells.filter(match).text(item.order_lastday);
 			});
 			$('#dashboard-data-status').text('首页统计已更新');
 		},

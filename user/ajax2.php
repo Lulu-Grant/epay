@@ -13,20 +13,29 @@ case 'getcount':
 	$today=date("Y-m-d");
 
 	$orders=$DB->getColumn("SELECT count(*) FROM pre_order WHERE uid={$uid} AND status=1");
-	$orders_today=$DB->getColumn("SELECT count(*) from pre_order WHERE uid={$uid} AND status=1 AND date='$today'");
-	$orders_lastday=$DB->getColumn("SELECT count(*) from pre_order WHERE uid={$uid} AND status=1 AND date='$lastday'");
 
 	$settle_money=$DB->getColumn("SELECT sum(realmoney) FROM pre_settle WHERE uid={$uid} and status=1");
 	$settle_money=round($settle_money,2);
 
-	$order_today_all = round($DB->getColumn("SELECT sum(money) FROM pre_order WHERE uid={$uid} AND status=1 AND date='$today'"),2);
-	$order_lastday_all = round($DB->getColumn("SELECT sum(money) FROM pre_order WHERE uid={$uid} AND status=1 AND date='$lastday'"),2);
+	// 今日、昨日的笔数和金额按支付方式一次查出，不再每个支付方式各查两次
+	$daily = ['today'=>['count'=>0, 'money'=>0, 'types'=>[]], 'lastday'=>['count'=>0, 'money'=>0, 'types'=>[]]];
+	$rows = $DB->getAll("SELECT date,type,count(*) AS cnt,sum(money) AS total FROM pre_order WHERE uid=:uid AND status=1 AND date IN (:today,:lastday) GROUP BY date,type", [':uid'=>$uid, ':today'=>$today, ':lastday'=>$lastday]);
+	foreach($rows as $row){
+		$key = $row['date'] == $today ? 'today' : 'lastday';
+		$daily[$key]['count'] += (int)$row['cnt'];
+		$daily[$key]['money'] += (float)$row['total'];
+		$daily[$key]['types'][(int)$row['type']] = (float)$row['total'];
+	}
+	$orders_today = $daily['today']['count'];
+	$orders_lastday = $daily['lastday']['count'];
+	$order_today_all = round($daily['today']['money'],2);
+	$order_lastday_all = round($daily['lastday']['money'],2);
 
 	$channels = [];
 	$types = \lib\Channel::getTypes($uid, $userrow['gid']);
 	foreach($types as $row){
-		$order_today = round($DB->getColumn("SELECT sum(money) FROM pre_order WHERE uid={$uid} AND status=1 AND date='$today' AND type={$row['id']}"),2);
-		$order_lastday = round($DB->getColumn("SELECT sum(money) FROM pre_order WHERE uid={$uid} AND status=1 AND date='$lastday' AND type={$row['id']}"),2);
+		$order_today = round($daily['today']['types'][(int)$row['id']] ?? 0,2);
+		$order_lastday = round($daily['lastday']['types'][(int)$row['id']] ?? 0,2);
 		$rate = isset($row['rate']) && is_numeric($row['rate']) ? (float)$row['rate'] : 100.00;
 		$channels[] = ['name'=>$row['name'], 'showname'=>$row['showname'], 'rate'=>round(100-$rate, 2), 'order_today'=>$order_today, 'order_lastday'=>$order_lastday];
 	}

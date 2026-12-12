@@ -109,8 +109,9 @@ $_SESSION['openid'] = $openId;
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c2">
-<link rel="stylesheet" href="<?php echo $cdnpublic?>font-awesome/4.7.0/css/font-awesome.min.css">
-<link rel="stylesheet" href="/assets/css/console.css?v=c2" id="layuicss-layer">
+<link rel="preload" href="/assets/fonts/lp-icons.woff2?v=4fea6a3b" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/lp-icons.css?v=4fea6a3b">
+<link rel="stylesheet" href="/assets/css/console.css?v=c3" id="layuicss-layer">
 </head>
 <body>
 <main class="lp-auth">

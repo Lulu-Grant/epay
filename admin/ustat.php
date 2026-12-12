@@ -10,7 +10,7 @@ if($islogin==1){}else exit("<script language='javascript'>window.location.href='
 ?>
   <div class="container">
     <div class="col-xs-12">
-<form method="GET" class="form-inline" id="searchToolbar">
+<form method="GET" class="form-inline list-toolbar" id="searchToolbar">
   <div class="input-group">
 	<label>查询日期:</label>
   </div>

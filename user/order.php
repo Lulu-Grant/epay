@@ -29,7 +29,8 @@ unset($rs);
 			<h3 class="panel-title">订单记录</h3>
 		</div>
 
-	    <form onsubmit="return searchSubmit()" method="GET" class="form-inline filter-toolbar" id="searchToolbar">
+		<div class="list-read-status" data-list-status="#listTable" role="status" aria-live="polite"><span>正在查询列表…</span> <button type="button" class="btn btn-default btn-sm">刷新</button></div>
+	    <form onsubmit="return searchSubmit()" method="GET" class="form-inline filter-toolbar list-toolbar" id="searchToolbar">
 		<input type="hidden" name="subchannel" value="">
 	      <div class="form-group">
 			<label class="filter-label" for="order-search-type">搜索字段</label>
@@ -82,7 +83,7 @@ unset($rs);
 <script src="../assets/js/bootstrap-table.min.js"></script>
 <script src="../assets/js/bootstrap-table-page-jump-to.min.js"></script>
 <script src="../assets/js/custom.js?v=c2"></script>
-<script src="../assets/js/list-read-ui.js?v=2"></script>
+<script src="../assets/js/list-read-ui.js?v=3"></script>
 <script>
 var is_user_refund = '<?php echo $conf['user_refund']?>';
 $(document).ready(function(){

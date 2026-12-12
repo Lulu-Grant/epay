@@ -18,7 +18,8 @@ include './head.php';
 		<div class="panel-heading">
 			<h3 class="panel-title">资金明细</h3>
 		</div>
-	    <form onsubmit="return searchSubmit()" method="GET" class="form-inline filter-toolbar" id="searchToolbar">
+		<div class="list-read-status" data-list-status="#listTable" role="status" aria-live="polite"><span>正在查询列表…</span> <button type="button" class="btn btn-default btn-sm">刷新</button></div>
+	    <form onsubmit="return searchSubmit()" method="GET" class="form-inline filter-toolbar list-toolbar" id="searchToolbar">
 	      <div class="form-group">
 			<label class="filter-label" for="record-search-type">搜索字段</label>
 			<select id="record-search-type" class="form-control" name="type">
@@ -47,7 +48,7 @@ include './head.php';
 <script src="../assets/js/bootstrap-table.min.js"></script>
 <script src="../assets/js/bootstrap-table-page-jump-to.min.js"></script>
 <script src="../assets/js/custom.js?v=c2"></script>
-<script src="../assets/js/list-read-ui.js?v=2"></script>
+<script src="../assets/js/list-read-ui.js?v=3"></script>
 <script>
 $(document).ready(function(){
 	updateToolbar();

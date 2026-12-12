@@ -17,7 +17,8 @@ $csrf_token = $_SESSION['shop_csrf_token'];
 <div class="container-fluid">
   <div class="col-md-12 center-block">
     <div class="alert alert-info shop-summary" id="shop-summary">正在加载商城订单概况...</div>
-    <div id="toolbar" class="shop-order-toolbar">
+    <div class="list-read-status" data-list-status="#ordersTable" role="status" aria-live="polite"><span>正在查询列表…</span> <button type="button" class="btn btn-default btn-sm">刷新</button></div>
+    <div id="toolbar" class="shop-order-toolbar list-toolbar">
       <form class="form-inline" onsubmit="return searchOrders()">
         <div class="form-group">
           <label class="sr-only" for="shop-search-field">搜索字段</label>
@@ -111,7 +112,7 @@ $csrf_token = $_SESSION['shop_csrf_token'];
 <script src="<?php echo $cdnpublic?>layer/3.1.1/layer.min.js"></script>
 <script src="../assets/js/bootstrap-table.min.js"></script>
 <script src="../assets/js/bootstrap-table-page-jump-to.min.js"></script>
-<script src="../assets/js/list-read-ui.js?v=2"></script>
+<script src="../assets/js/list-read-ui.js?v=3"></script>
 <script>
 var shopCsrfToken = <?php echo json_encode($csrf_token);?>;
 function escapeHtml(str){

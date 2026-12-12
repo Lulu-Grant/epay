@@ -13,8 +13,9 @@ $lpLogin = isset($islogin) && $islogin==1;
   <meta name="color-scheme" content="dark">
   <title><?php echo $title ?></title>
   <link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c2">
-  <link rel="stylesheet" href="<?php echo $cdnpublic?>font-awesome/4.7.0/css/font-awesome.min.css">
-  <link rel="stylesheet" href="/assets/css/console.css?v=c2" id="layuicss-layer">
+  <link rel="preload" href="/assets/fonts/lp-icons.woff2?v=4fea6a3b" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/lp-icons.css?v=4fea6a3b">
+  <link rel="stylesheet" href="/assets/css/console.css?v=c3" id="layuicss-layer">
   <script src="<?php echo $cdnpublic?>jquery/3.7.1/jquery.min.js"></script>
   <script>window.jQuery || document.write('<script src="/assets/cdn/jquery/3.7.1/jquery.min.js"><\/script>')</script>
   <script src="<?php echo $cdnpublic?>twitter-bootstrap/3.4.1/js/bootstrap.min.js"></script>

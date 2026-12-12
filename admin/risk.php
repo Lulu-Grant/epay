@@ -9,7 +9,7 @@ if($islogin==1){}else exit("<script language='javascript'>window.location.href='
 ?>
   <div class="container">
     <div class="col-xs-12">
-<form onsubmit="return searchSubmit()" method="GET" class="form-inline" id="searchToolbar">
+<form onsubmit="return searchSubmit()" method="GET" class="form-inline list-toolbar" id="searchToolbar">
   <div class="form-group">
     <label>搜索</label>
 	<select name="column" class="form-control"><option value="uid">商户号</option><option value="url">风控网址</option><option value="content">风控内容</option></select>

@@ -8,6 +8,17 @@
     function note(selector) {
         var s = state(selector);
         if (!s.note) {
+            // 页面里预先放好的状态行（data-list-status 对应表格选择器），加载时不再插入新元素推动页面
+            var placed = $('.list-read-status').filter(function () {
+                return this.getAttribute('data-list-status') === selector;
+            });
+            if (placed.length) {
+                s.note = placed.first();
+                s.note.find('button').on('click', function () {
+                    window.ListReadUI.refresh(selector);
+                });
+                return s.note;
+            }
             var table = $(selector);
             s.note = $('<div class="list-read-status" role="status" aria-live="polite"><span></span> </div>');
             $('<button type="button" class="btn btn-default btn-sm">刷新</button>').on('click', function () {
@@ -23,14 +34,16 @@
         target.toggleClass('text-danger', !!failed).find('span').text(text);
         target.find('button').text(failed ? '重试' : '刷新');
     }
-    function timeText(value) {
-        var time = new Date(value);
-        return isNaN(time.getTime()) ? '刚刚' : time.toLocaleTimeString('zh-CN', { hour12: false });
-    }
     function pad(n, w) {
         var s = String(n);
         while (s.length < w) s = '0' + s;
         return s;
+    }
+    // 与 toLocaleTimeString('zh-CN', { hour12: false }) 输出相同（HH:MM:SS），但不必初始化国际化格式器，手机上快得多
+    function timeText(value) {
+        var time = new Date(value);
+        if (isNaN(time.getTime())) return '刚刚';
+        return pad(time.getHours(), 2) + ':' + pad(time.getMinutes(), 2) + ':' + pad(time.getSeconds(), 2);
     }
     function requestMeta(date) {
         var d = date || new Date();

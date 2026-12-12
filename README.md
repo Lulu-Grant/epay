@@ -77,6 +77,7 @@ gmp bcmath intl zip xml
 - 关闭站点防跨站限制，或确保 `open_basedir` 不阻断本项目读写缓存、插件、上传和日志路径。
 - 支付回调、异步通知和计划任务必须使用 HTTPS 可访问域名。
 - Nginx 伪静态参考 `nginx.txt`，Apache 参考 `.htaccess`。
+- 静态资源缓存（可选，手机上二次打开更快）参考 `deploy/nginx/static-cache.conf`。
 
 ## 安装部署
 
@@ -174,6 +175,14 @@ php scripts/order-number-regression.php
 php scripts/complaint-sync-regression.php
 php scripts/complaint-risk-sync-regression.php
 php scripts/merchant-complaint-readonly-regression.php
+```
+
+管理后台和商户中心使用 Font Awesome 4.7 的子集（`assets/css/lp-icons.css`、`assets/fonts/lp-icons.woff2`），只含页面实际用到的图标。新增图标后需重新生成，`scripts/check-icon-subset.php` 会检查是否有遗漏：
+
+```bash
+pip install fonttools brotli
+python3 tools/icons/build.py
+php scripts/check-icon-subset.php
 ```
 
 资金流程回归（支付入账、并发回调、冻结解冻、退款、提现扣款）。脚本会写数据库，只能让 `config.php` 指向测试库后运行：

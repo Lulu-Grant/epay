@@ -39,7 +39,7 @@ foreach($types ?: [] as $row){
       <div class="alert alert-info">此页面仅展示本商户投诉和关联订单信息。退款、回复及投诉状态处理请联系平台管理员。</div>
       <div class="panel panel-default">
         <div class="panel-heading">投诉订单记录</div>
-        <form onsubmit="return searchSubmit()" method="GET" class="form-inline" id="searchToolbar">
+        <form onsubmit="return searchSubmit()" method="GET" class="form-inline list-toolbar" id="searchToolbar">
           <div class="form-group">
             <select name="type" class="form-control">
               <option value="1">系统订单号</option>

@@ -18,7 +18,8 @@ $orderRecent = \lib\ListQueryFilter::recentWindow();
   <div class="container-fluid">
     <div class="col-xs-12">
 
-<form onsubmit="return searchSubmit()" method="GET" class="form-inline" id="searchToolbar">
+<div class="list-read-status" data-list-status="#listTable" role="status" aria-live="polite"><span>正在查询列表…</span> <button type="button" class="btn btn-default btn-sm">刷新</button></div>
+<form onsubmit="return searchSubmit()" method="GET" class="form-inline list-toolbar" id="searchToolbar">
   <input type="hidden" name="subchannel" value="">
   <div class="form-group">
     <label>搜索</label>
@@ -79,7 +80,7 @@ function searchClear(){
 	$('#listTable').bootstrapTable('refresh');
 }
 </script>
-<script src="../assets/js/list-read-ui.js?v=2"></script>
+<script src="../assets/js/list-read-ui.js?v=3"></script>
 <script>
 var ORDER_DATE_DEFAULT = <?php echo json_encode(['start'=>$orderRecent['start'], 'end'=>$orderRecent['end']], JSON_UNESCAPED_UNICODE); ?>;
 var orderDateLock = false;

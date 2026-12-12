@@ -28,6 +28,8 @@ jobs:
           php tools/php84/check-download-safety.php
           php tools/php84/check-rewrite-rules.php
           php tools/php84/check-plugin-metadata.php
+      - name: 图标子集
+        run: php scripts/check-icon-subset.php
       - name: 回归脚本
         run: |
           php scripts/order-number-regression.php
