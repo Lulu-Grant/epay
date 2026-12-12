@@ -161,17 +161,28 @@ PHP 语法检查：
 bash tools/php84/lint-all.sh
 ```
 
-PHP 7.4 下限静态检查：
-
-```bash
-php tools/php84/check-php74-floor.php
-```
-
 弃用模式扫描：
 
 ```bash
 bash tools/php84/check-deprecated-patterns.sh
 ```
+
+回归脚本（不需要数据库）：
+
+```bash
+php scripts/order-number-regression.php
+php scripts/complaint-sync-regression.php
+php scripts/complaint-risk-sync-regression.php
+php scripts/merchant-complaint-readonly-regression.php
+```
+
+资金流程回归（支付入账、并发回调、冻结解冻、退款、提现扣款）。脚本会写数据库，只能让 `config.php` 指向测试库后运行：
+
+```bash
+EPAY_LEDGER_TEST=1 php scripts/ledger-regression.php
+```
+
+推送到 GitHub 后，`.github/workflows/ci.yml` 会在 PHP 8.4 下自动运行上面的语法检查、静态检查和回归脚本，资金流程回归使用临时 MariaDB 测试库。
 
 本地临时安装 HTTP 冒烟测试：
 

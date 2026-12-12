@@ -27,7 +27,7 @@ $callSites = [
     'user/ajax2.php' => 2,
     'paypage/ajax.php' => 1,
     'includes/lib/Shop/OrderService.php' => 1,
-    'includes/lib/api/Pay.php' => 2,
+    'includes/lib/api/Pay.php' => 1, // submit 与 create 共用 loadOrCreateOrder()
 ];
 
 foreach ($callSites as $relativePath => $minimumCalls) {
@@ -38,6 +38,12 @@ foreach ($callSites as $relativePath => $minimumCalls) {
         "{$relativePath} bypasses the shared P5 order number generator"
     );
 }
+
+$apiPay = file_get_contents(dirname(__DIR__).'/includes/lib/api/Pay.php');
+order_number_assert(
+    substr_count($apiPay, 'self::loadOrCreateOrder(') >= 2,
+    'includes/lib/api/Pay.php submit/create must create orders through loadOrCreateOrder()'
+);
 
 $pluginLoader = file_get_contents(dirname(__DIR__).'/includes/lib/Plugin.php');
 order_number_assert($pluginLoader !== false, 'cannot read includes/lib/Plugin.php');
