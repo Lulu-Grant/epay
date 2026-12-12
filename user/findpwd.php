@@ -14,9 +14,9 @@ $_SESSION['csrf_token'] = $csrf_token;
 <title>找回密码 | <?php echo $conf['sitename']?></title>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="color-scheme" content="dark">
-<link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c1">
+<link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c2">
 <link rel="stylesheet" href="<?php echo $cdnpublic?>font-awesome/4.7.0/css/font-awesome.min.css">
-<link rel="stylesheet" href="/assets/css/console.css?v=c1" id="layuicss-layer">
+<link rel="stylesheet" href="/assets/css/console.css?v=c2" id="layuicss-layer">
 </head>
 <body>
 <main class="lp-auth">

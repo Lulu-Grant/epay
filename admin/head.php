@@ -12,9 +12,9 @@ $lpLogin = isset($islogin) && $islogin==1;
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <title><?php echo $title ?></title>
-  <link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c1">
+  <link rel="stylesheet" href="/assets/css/lp-dark/tokens.css?v=c2">
   <link rel="stylesheet" href="<?php echo $cdnpublic?>font-awesome/4.7.0/css/font-awesome.min.css">
-  <link rel="stylesheet" href="/assets/css/console.css?v=c1" id="layuicss-layer">
+  <link rel="stylesheet" href="/assets/css/console.css?v=c2" id="layuicss-layer">
   <script src="<?php echo $cdnpublic?>jquery/2.1.4/jquery.min.js"></script>
   <script>window.jQuery || document.write('<script src="/assets/cdn/jquery/2.1.4/jquery.min.js"><\/script>')</script>
   <script src="<?php echo $cdnpublic?>twitter-bootstrap/3.4.1/js/bootstrap.min.js"></script>

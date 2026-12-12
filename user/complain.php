@@ -77,7 +77,7 @@ foreach($types ?: [] as $row){
 <script src="<?php echo merchant_complain_h($cdnpublic);?>bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.zh-CN.min.js"></script>
 <script src="../assets/js/bootstrap-table.min.js"></script>
 <script src="../assets/js/bootstrap-table-page-jump-to.min.js"></script>
-<script src="../assets/js/custom.js"></script>
+<script src="../assets/js/custom.js?v=c2"></script>
 <script>
 function complaintEscape(value){
   var element=document.createElement('div');

@@ -81,7 +81,7 @@ unset($rs);
 <script src="<?php echo $cdnpublic?>bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.zh-CN.min.js"></script>
 <script src="../assets/js/bootstrap-table.min.js"></script>
 <script src="../assets/js/bootstrap-table-page-jump-to.min.js"></script>
-<script src="../assets/js/custom.js"></script>
+<script src="../assets/js/custom.js?v=c2"></script>
 <script src="../assets/js/list-read-ui.js?v=2"></script>
 <script>
 var is_user_refund = '<?php echo $conf['user_refund']?>';
