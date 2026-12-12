@@ -253,6 +253,42 @@ function daddslashes($string) {
 	return $string;
 }
 
+/**
+ * 管理员密码：数据库里存 password_hash 的结果；兼容旧版明文，登录成功后自动升级为哈希。
+ */
+function adminPasswordIsHashed($stored){
+	return !empty(password_get_info((string)$stored)['algo']);
+}
+function adminPasswordVerify($password, $stored){
+	$password = (string)$password;
+	$stored = (string)$stored;
+	if($stored === '' || $password === '') return false;
+	if(adminPasswordIsHashed($stored)) return password_verify($password, $stored);
+	return hash_equals($stored, $password);
+}
+/**
+ * 弱密码检查只能在拿到明文时做（登录、改密码），结果存成 admin_pwd_weak：
+ * 'default' 默认密码，'weak' 过于简单，'' 正常。
+ */
+function adminPasswordWeakness($password, $conf){
+	$password = (string)$password;
+	if($password === '123456') return 'default';
+	if(strlen($password) < 6 || is_numeric($password) && strlen($password) <= 10
+		|| $password === (string)($conf['kfqq'] ?? '') || $password === (string)($conf['admin_user'] ?? '')) return 'weak';
+	return '';
+}
+
+/**
+ * 列表"按字段搜索"的 SQL 条件：字段只认白名单（页面下拉框里的选项），值走参数绑定。
+ * 字段不在白名单时返回恒假条件，请求参数不会被拼进 SQL。
+ */
+function listSearchCondition($column, $value, array $allowed, array &$params, $prefix = '', $like = false){
+	if(!is_string($column) || !in_array($column, $allowed, true)) return ' AND 1=0';
+	$value = is_scalar($value) ? (string)$value : '';
+	$params[':search_value'] = $like ? '%'.$value.'%' : $value;
+	return ' AND '.$prefix.'`'.$column.'`'.($like ? ' LIKE ' : '=').':search_value';
+}
+
 function strexists($string, $find) {
 	return !(strpos($string, $find) === FALSE);
 }
@@ -334,13 +370,13 @@ function authcode($string, $operation = 'DECODE', $key = '', $expiry = 0) {
 	}
 }
 
+// 随机字符串（商户密钥、CSRF 令牌、签名随机数等），使用密码学安全的 random_int
 function random($length, $numeric = 0) {
-	$seed = base_convert(md5(microtime().$_SERVER['DOCUMENT_ROOT']), 16, $numeric ? 10 : 35);
-	$seed = $numeric ? (str_replace('0', '', $seed).'012340567890') : ($seed.'zZ'.strtoupper($seed));
+	$chars = $numeric ? '0123456789' : 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+	$max = strlen($chars) - 1;
 	$hash = '';
-	$max = strlen($seed) - 1;
 	for($i = 0; $i < $length; $i++) {
-		$hash .= $seed[mt_rand(0, $max)];
+		$hash .= $chars[random_int(0, $max)];
 	}
 	return $hash;
 }

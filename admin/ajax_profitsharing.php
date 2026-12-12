@@ -19,13 +19,14 @@ case 'orderList':
 		$dstatus = intval($_POST['dstatus']);
 		$sql.=" AND `status`={$dstatus}";
 	}
+	$searchParams = [];
 	if(isset($_POST['value']) && !empty($_POST['value'])) {
-		$sql.=" AND `{$_POST['column']}`='{$_POST['value']}'";
+		$sql.=listSearchCondition($_POST['column'] ?? null, $_POST['value'], ['trade_no','api_trade_no','money'], $searchParams);
 	}
 	$offset = intval($_POST['offset']);
 	$limit = intval($_POST['limit']);
-	$total = $DB->getColumn("SELECT count(*) from pre_psorder WHERE{$sql}");
-	$list = $DB->getAll("SELECT * FROM pre_psorder WHERE{$sql} order by id desc limit $offset,$limit");
+	$total = $DB->getColumn("SELECT count(*) from pre_psorder WHERE{$sql}", $searchParams);
+	$list = $DB->getAll("SELECT * FROM pre_psorder WHERE{$sql} order by id desc limit $offset,$limit", $searchParams);
 
 	exit(json_encode(['total'=>$total, 'rows'=>$list]));
 break;

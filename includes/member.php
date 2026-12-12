@@ -9,7 +9,7 @@ if(isset($_COOKIE["admin_token"]))
 	if(count($parts) === 3){
 		list($user, $sid, $expiretime) = $parts;
 		$session=md5($conf['admin_user'].$conf['admin_pwd'].$password_hash);
-		if($session==$sid && $expiretime>time()) {
+		if(hash_equals($session, (string)$sid) && $expiretime>time()) {
 			$islogin=1;
 			$admin_expiretime=(int)$expiretime;
 		}
@@ -40,7 +40,7 @@ if(empty($islogin2) && isset($_COOKIE["user_token"]))
 		$uid = intval($uid);
 		$userrow=$DB->getRow("SELECT * FROM pre_user WHERE uid=:uid limit 1", [':uid'=>$uid]);
 		$session=$userrow ? md5($userrow['uid'].$userrow['key'].$password_hash) : '';
-		if($userrow && $session==$sid && $expiretime>time()) {
+		if($userrow && hash_equals($session, (string)$sid) && $expiretime>time()) {
 			$islogin2=1;
 		}
 	}

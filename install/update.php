@@ -42,7 +42,7 @@ if($version>=2038 && $version<2039){
 	$sqls=explode(';', $sqls);
 	$sqls[]="INSERT INTO `pay_config` VALUES ('syskey', '".random(32)."')";
 	$sqls[]="INSERT INTO `pay_config` VALUES ('build', '".$date."')";
-	$sqls[]="INSERT INTO `pay_config` VALUES ('cronkey', '".rand(111111,999999)."')";
+	$sqls[]="INSERT INTO `pay_config` VALUES ('cronkey', '".bin2hex(random_bytes(8))."')";
 }else{
 	exit('你的网站已经升级到最新版本了');
 }

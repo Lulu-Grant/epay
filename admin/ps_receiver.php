@@ -19,10 +19,10 @@ foreach($channels as $row){
 
 $link = '';
 $sql = " 1";
+$searchParams = [];
 if(isset($_GET['value']) && !empty($_GET['value'])) {
-	$value=daddslashes($_GET['value']);
-	$sql .= " AND A.`{$_GET['column']}`='{$value}'";
-	$link .= '&column='.$_GET['column'].'&value='.urlencode($_GET['value']);
+	$sql .= listSearchCondition($_GET['column'] ?? null, $_GET['value'], ['channel','uid','account','name'], $searchParams, 'A.');
+	$link .= '&column='.urlencode((string)$_GET['column']).'&value='.urlencode((string)$_GET['value']);
 }
 ?>
 <div class="modal" id="modal-store" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" data-backdrop="static">
@@ -95,8 +95,8 @@ if(isset($_GET['value']) && !empty($_GET['value'])) {
 <form action="./ps_receiver.php" method="GET" class="form-inline">
   <div class="form-group">
     <label><b>搜索</b></label>
-	<select name="column" class="form-control" default="<?php echo @$_GET['column']?>"><option value="channel">通道ID</option><option value="uid">商户ID</option><option value="account">接收方账号</option><option value="name">接收方姓名</option></select>
-    <input type="text" class="form-control" name="value" placeholder="输入搜索内容" value="<?php echo @$_GET['value']?>">
+	<select name="column" class="form-control" default="<?php echo htmlspecialchars((string)($_GET['column'] ?? ''))?>"><option value="channel">通道ID</option><option value="uid">商户ID</option><option value="account">接收方账号</option><option value="name">接收方姓名</option></select>
+    <input type="text" class="form-control" name="value" placeholder="输入搜索内容" value="<?php echo htmlspecialchars((string)($_GET['value'] ?? ''))?>">
 	<button type="submit" class="btn btn-primary"><i class="fa fa-search"></i>&nbsp;搜索</button>
 	<a href="javascript:addframe()" class="btn btn-success"><i class="fa fa-plus"></i>&nbsp;新增</a>
 	<a href="?" class="btn btn-default" title="刷新列表"><i class="fa fa-refresh"></i></a>
@@ -108,13 +108,13 @@ if(isset($_GET['value']) && !empty($_GET['value'])) {
           <thead><tr><th>ID</th><th>支付通道</th><th>商户ID</th><th>接收方账号/姓名</th><th>分账比例</th><th>状态</th><th>操作</th></tr></thead>
           <tbody>
 <?php
-$numrows=$DB->getColumn("SELECT count(*) from pre_psreceiver A WHERE{$sql}");
+$numrows=$DB->getColumn("SELECT count(*) from pre_psreceiver A WHERE{$sql}", $searchParams);
 $pagesize=15;
 $pages=ceil($numrows/$pagesize);
 $page=isset($_GET['page'])?intval($_GET['page']):1;
 $offset=$pagesize*($page - 1);
 
-$rs=$DB->query("SELECT A.*,B.name channelname FROM pre_psreceiver A LEFT JOIN pre_channel B ON A.channel=B.id WHERE{$sql} order by A.id desc limit $offset,$pagesize");
+$rs=$DB->query("SELECT A.*,B.name channelname FROM pre_psreceiver A LEFT JOIN pre_channel B ON A.channel=B.id WHERE{$sql} order by A.id desc limit $offset,$pagesize", $searchParams);
 while($res = $rs->fetch())
 {
 echo '<tr><td><b>'.$res['id'].'</b></td><td>'.$res['channel'].'__'.$res['channelname'].'</td><td><a href="./ulist.php?my=search&column=uid&value='.$res['uid'].'" target="_blank">'.$res['uid'].'</a></td><td>'.$res['account'].($res['name']?'／'.$res['name']:'').'</td><td>'.$res['rate'].'</td><td>'.($res['status']==1?'<a class="btn btn-xs btn-success" onclick="setStatus('.$res['id'].',0)">已开启</a>':'<a class="btn btn-xs btn-warning" onclick="setStatus('.$res['id'].',1)">已关闭</a>').'</td><td><a class="btn btn-xs btn-info" onclick="editframe('.$res['id'].')">编辑</a>&nbsp;<a class="btn btn-xs btn-danger" onclick="delItem('.$res['id'].')">删除</a>&nbsp;<a href="./ps_order.php?rid='.$res['id'].'" target="_blank" class="btn btn-xs btn-default">订单</a></td></tr>';

@@ -64,17 +64,15 @@ case 'list':
 			$sql.=" AND A.addtime<='{$endtime} 23:59:59'";
 		}
 	}
+	$searchParams = [];
 	if(isset($_POST['value']) && !empty($_POST['value'])) {
-		if($_POST['column']=='title' || $_POST['column']=='content'){
-			$sql.=" AND A.`{$_POST['column']}` like '%{$_POST['value']}%'";
-		}else{
-			$sql.=" AND A.`{$_POST['column']}`='{$_POST['value']}'";
-		}
+		$column = $_POST['column'] ?? null;
+		$sql.=listSearchCondition($column, $_POST['value'], ['trade_no','thirdid','type','title','content','phone'], $searchParams, 'A.', $column==='title' || $column==='content');
 	}
 	$offset = intval($_POST['offset']);
 	$limit = intval($_POST['limit']);
-	$total = $DB->getColumn("SELECT count(*) from pre_complain A WHERE{$sql}");
-	$list = $DB->getAll("SELECT A.*,B.money,B.name ordername FROM pre_complain A left join pre_order B on A.trade_no=B.trade_no WHERE{$sql} order by A.addtime desc limit $offset,$limit");
+	$total = $DB->getColumn("SELECT count(*) from pre_complain A WHERE{$sql}", $searchParams);
+	$list = $DB->getAll("SELECT A.*,B.money,B.name ordername FROM pre_complain A left join pre_order B on A.trade_no=B.trade_no WHERE{$sql} order by A.addtime desc limit $offset,$limit", $searchParams);
 	$list2 = [];
 	$channelids = [];
 	foreach($list as $row){

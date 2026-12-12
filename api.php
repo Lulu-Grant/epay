@@ -16,7 +16,7 @@ if($act=='query')
 	$key=daddslashes($_GET['key']);
 	$userrow=$DB->getRow("SELECT * FROM pre_user WHERE uid='{$pid}' limit 1");
 	if(!$userrow) exit(json_encode(['code'=>-3, 'msg'=>'商户ID不存在']));
-	if($key!==$userrow['key']) exit(json_encode(['code'=>-3, 'msg'=>'商户密钥错误']));
+	if(!is_string($key) || !hash_equals((string)$userrow['key'], $key)) exit(json_encode(['code'=>-3, 'msg'=>'商户密钥错误']));
 	if($userrow['keytype'] == 1) exit(json_encode(['code'=>-3, 'msg'=>'该商户只能使用RSA签名类型']));
 
 	$orders=$DB->getColumn("SELECT count(*) from pre_order WHERE uid={$pid}");
@@ -37,7 +37,7 @@ elseif($act=='settle')
 	if($limit>50)$limit=50;
 	$userrow=$DB->getRow("SELECT * FROM pre_user WHERE uid='{$pid}' limit 1");
 	if(!$userrow) exit(json_encode(['code'=>-3, 'msg'=>'商户ID不存在']));
-	if($key!==$userrow['key']) exit(json_encode(['code'=>-3, 'msg'=>'商户密钥错误']));
+	if(!is_string($key) || !hash_equals((string)$userrow['key'], $key)) exit(json_encode(['code'=>-3, 'msg'=>'商户密钥错误']));
 	if($userrow['keytype'] == 1) exit(json_encode(['code'=>-3, 'msg'=>'该商户只能使用RSA签名类型']));
 
 	$rs=$DB->query("SELECT * FROM pre_settle WHERE uid='{$pid}' order by id desc limit {$offset},{$limit}");
@@ -62,7 +62,7 @@ elseif($act=='order')
 		$key=daddslashes($_GET['key']);
 		$userrow=$DB->getRow("SELECT * FROM pre_user WHERE uid='{$pid}' limit 1");
 		if(!$userrow) exit(json_encode(['code'=>-3, 'msg'=>'商户ID不存在']));
-		if($key!==$userrow['key']) exit(json_encode(['code'=>-3, 'msg'=>'商户密钥错误']));
+		if(!is_string($key) || !hash_equals((string)$userrow['key'], $key)) exit(json_encode(['code'=>-3, 'msg'=>'商户密钥错误']));
 		if($userrow['keytype'] == 1) exit(json_encode(['code'=>-3, 'msg'=>'该商户只能使用RSA签名类型']));
 
 		if(!empty($_GET['trade_no'])){
@@ -93,7 +93,7 @@ elseif($act=='orders')
 	if($limit>50)$limit=50;
 	$userrow=$DB->getRow("SELECT * FROM pre_user WHERE uid='{$pid}' limit 1");
 	if(!$userrow) exit(json_encode(['code'=>-3, 'msg'=>'商户ID不存在']));
-	if($key!==$userrow['key']) exit(json_encode(['code'=>-3, 'msg'=>'商户密钥错误']));
+	if(!is_string($key) || !hash_equals((string)$userrow['key'], $key)) exit(json_encode(['code'=>-3, 'msg'=>'商户密钥错误']));
 	if($userrow['keytype'] == 1) exit(json_encode(['code'=>-3, 'msg'=>'该商户只能使用RSA签名类型']));
 
 	$sql = " uid='{$pid}'";
@@ -120,7 +120,7 @@ elseif($act=='refund')
 	$key=daddslashes($_POST['key']);
 	$userrow=$DB->getRow("SELECT * FROM pre_user WHERE uid='{$pid}' limit 1");
 	if(!$userrow) exit(json_encode(['code'=>-3, 'msg'=>'商户ID不存在']));
-	if($key!==$userrow['key']) exit(json_encode(['code'=>-3, 'msg'=>'商户密钥错误']));
+	if(!is_string($key) || !hash_equals((string)$userrow['key'], $key)) exit(json_encode(['code'=>-3, 'msg'=>'商户密钥错误']));
 	if($userrow['keytype'] == 1) exit(json_encode(['code'=>-3, 'msg'=>'该商户只能使用RSA签名类型']));
 	if($userrow['refund'] == 0) exit(json_encode(['code'=>-2, 'msg'=>'商户未开启订单退款API接口']));
 

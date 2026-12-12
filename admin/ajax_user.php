@@ -30,8 +30,10 @@ case 'userList':
 
 	$sql=" 1=1";
 	if(isset($_POST['dstatus']) && !empty($_POST['dstatus'])) {
-		$dstatus = explode('_',$_POST['dstatus']);
-		$sql.=" AND `{$dstatus[0]}`='{$dstatus[1]}'";
+		$dstatus = explode('_', (string)$_POST['dstatus'], 2);
+		if(count($dstatus) == 2 && in_array($dstatus[0], ['pay','status','settle'], true)){
+			$sql.=" AND `{$dstatus[0]}`=".intval($dstatus[1]);
+		}
 	}
 	if(isset($_POST['gid']) && $_POST['gid']!=='') {
 		$gid = intval($_POST['gid']);
@@ -41,13 +43,14 @@ case 'userList':
 		$upid = intval($_POST['upid']);
 		$sql.=" AND `upid`='$upid'";
 	}
+	$searchParams = [];
 	if(isset($_POST['value']) && !empty($_POST['value'])) {
-		$sql.=" AND `{$_POST['column']}`='{$_POST['value']}'";
+		$sql.=listSearchCondition($_POST['column'] ?? null, $_POST['value'], ['uid','key','account','username','url','qq','phone','email'], $searchParams);
 	}
 	$offset = intval($_POST['offset']);
 	$limit = intval($_POST['limit']);
-	$total = $DB->getColumn("SELECT count(*) from pre_user WHERE{$sql}");
-	$list = $DB->getAll("SELECT * FROM pre_user WHERE{$sql} order by uid desc limit $offset,$limit");
+	$total = $DB->getColumn("SELECT count(*) from pre_user WHERE{$sql}", $searchParams);
+	$list = $DB->getAll("SELECT * FROM pre_user WHERE{$sql} order by uid desc limit $offset,$limit", $searchParams);
 	$list2 = [];
 	foreach($list as $row){
 		if($row['endtime']!=null && strtotime($row['endtime'])<time()){
@@ -65,13 +68,14 @@ break;
 
 case 'recordList':
 	$sql=" 1=1";
+	$searchParams = [];
 	if(isset($_POST['value']) && !empty($_POST['value'])) {
-		$sql.=" AND `{$_POST['column']}`='{$_POST['value']}'";
+		$sql.=listSearchCondition($_POST['column'] ?? null, $_POST['value'], ['uid','type','money','trade_no'], $searchParams);
 	}
 	$offset = intval($_POST['offset']);
 	$limit = intval($_POST['limit']);
-	$total = $DB->getColumn("SELECT count(*) from pre_record WHERE{$sql}");
-	$list = $DB->getAll("SELECT * FROM pre_record WHERE{$sql} order by id desc limit $offset,$limit");
+	$total = $DB->getColumn("SELECT count(*) from pre_record WHERE{$sql}", $searchParams);
+	$list = $DB->getAll("SELECT * FROM pre_record WHERE{$sql} order by id desc limit $offset,$limit", $searchParams);
 
 	exit(json_encode(['total'=>$total, 'rows'=>$list]));
 break;
@@ -211,13 +215,14 @@ break;
 
 case 'logList':
 	$sql=" 1=1";
+	$searchParams = [];
 	if(isset($_POST['value']) && $_POST['value']!=='') {
-		$sql.=" AND `{$_POST['column']}`='{$_POST['value']}'";
+		$sql.=listSearchCondition($_POST['column'] ?? null, $_POST['value'], ['uid','ip'], $searchParams);
 	}
 	$offset = intval($_POST['offset']);
 	$limit = intval($_POST['limit']);
-	$total = $DB->getColumn("SELECT count(*) from pre_log WHERE{$sql}");
-	$list = $DB->getAll("SELECT * FROM pre_log WHERE{$sql} order by id desc limit $offset,$limit");
+	$total = $DB->getColumn("SELECT count(*) from pre_log WHERE{$sql}", $searchParams);
+	$list = $DB->getAll("SELECT * FROM pre_log WHERE{$sql} order by id desc limit $offset,$limit", $searchParams);
 
 	exit(json_encode(['total'=>$total, 'rows'=>$list]));
 break;
@@ -228,8 +233,10 @@ case 'domainList':
 		$uid = intval($_POST['uid']);
 		$sql.=" AND `uid`='$uid'";
 	}
+	$searchParams = [];
 	if(isset($_POST['kw']) && !empty($_POST['kw'])) {
-		$sql.=" AND `domain`='{$_POST['kw']}'";
+		$sql.=" AND `domain`=:kw";
+		$searchParams[':kw'] = (string)$_POST['kw'];
 	}
 	if(isset($_POST['dstatus']) && $_POST['dstatus']>-1) {
 		$dstatus = intval($_POST['dstatus']);
@@ -237,16 +244,18 @@ case 'domainList':
 	}
 	$offset = intval($_POST['offset']);
 	$limit = intval($_POST['limit']);
-	$total = $DB->getColumn("SELECT count(*) from pre_domain WHERE{$sql}");
-	$list = $DB->getAll("SELECT * FROM pre_domain WHERE{$sql} order by id desc limit $offset,$limit");
+	$total = $DB->getColumn("SELECT count(*) from pre_domain WHERE{$sql}", $searchParams);
+	$list = $DB->getAll("SELECT * FROM pre_domain WHERE{$sql} order by id desc limit $offset,$limit", $searchParams);
 
 	exit(json_encode(['total'=>$total, 'rows'=>$list]));
 break;
 
 case 'blackList':
 	$sql=" 1=1";
+	$searchParams = [];
 	if(isset($_POST['kw']) && !empty($_POST['kw'])) {
-		$sql.=" AND `content`='{$_POST['kw']}'";
+		$sql.=" AND `content`=:kw";
+		$searchParams[':kw'] = (string)$_POST['kw'];
 	}
 	if(isset($_POST['type']) && $_POST['type']>-1) {
 		$type = intval($_POST['type']);
@@ -254,8 +263,8 @@ case 'blackList':
 	}
 	$offset = intval($_POST['offset']);
 	$limit = intval($_POST['limit']);
-	$total = $DB->getColumn("SELECT count(*) from pre_blacklist WHERE{$sql}");
-	$list = $DB->getAll("SELECT * FROM pre_blacklist WHERE{$sql} order by id desc limit $offset,$limit");
+	$total = $DB->getColumn("SELECT count(*) from pre_blacklist WHERE{$sql}", $searchParams);
+	$list = $DB->getAll("SELECT * FROM pre_blacklist WHERE{$sql} order by id desc limit $offset,$limit", $searchParams);
 
 	exit(json_encode(['total'=>$total, 'rows'=>$list]));
 break;

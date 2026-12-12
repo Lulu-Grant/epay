@@ -118,10 +118,12 @@ echo '<form action="invitecode.php" method="GET" class="form-inline">
 </form>';
 
 if(isset($_GET['kw'])) {
-	$sql=" `code`='{$_GET['kw']}'";
-	$numrows=$DB->getColumn("SELECT count(*) from pre_invitecode WHERE{$sql}");
-	$con='包含 '.$_GET['kw'].' 的共有 <b>'.$numrows.'</b> 个邀请码';
+	$sql=" `code`=:kw";
+	$searchParams=[':kw'=>(string)$_GET['kw']];
+	$numrows=$DB->getColumn("SELECT count(*) from pre_invitecode WHERE{$sql}", $searchParams);
+	$con='包含 '.htmlspecialchars((string)$_GET['kw']).' 的共有 <b>'.$numrows.'</b> 个邀请码';
 }else{
+	$searchParams=[];
 	$numrows=$DB->getColumn("SELECT count(*) from pre_invitecode WHERE 1");
 	$sql=" 1";
 	$con='系统共有 <b>'.$numrows.'</b> 个邀请码';
@@ -138,7 +140,7 @@ $pages=ceil($numrows/$pagesize);
 $page=isset($_GET['page'])?intval($_GET['page']):1;
 $offset=$pagesize*($page - 1);
 
-$rs=$DB->query("SELECT * FROM pre_invitecode WHERE{$sql} order by id desc limit $offset,$pagesize");
+$rs=$DB->query("SELECT * FROM pre_invitecode WHERE{$sql} order by id desc limit $offset,$pagesize", $searchParams);
 while($res = $rs->fetch())
 {
 echo '<tr><td><b>'.$res['code'].'</b></td><td>'.($res['status']==1?'<font color="red">已使用</font>':'<font color="green">未使用</font>').'</td><td>'.$res['addtime'].'</td><td>'.$res['usetime'].'</td><td><a href="./ulist.php?column=uid&value='.$res['uid'].'" target="_blank">'.$res['uid'].'</a></td><td><a href="./invitecode.php?my=del&id='.$res['id'].'" class="btn btn-xs btn-danger" onclick="return confirm(\'你确实要删除此邀请码吗？\');">删除</a></td></tr>';

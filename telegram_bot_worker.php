@@ -17,7 +17,7 @@ if(PHP_SAPI === 'cli'){
 }else{
     @header('Content-Type: text/plain; charset=UTF-8');
     if(empty($conf['cronkey'])) exit("请先设置好监控密钥\n");
-    if(!isset($_GET['key']) || $conf['cronkey'] != $_GET['key']) exit("监控密钥不正确\n");
+    if(!is_string($_GET['key'] ?? null) || !hash_equals((string)$conf['cronkey'], $_GET['key'])) exit("监控密钥不正确\n");
     $options['once'] = true;
 }
 

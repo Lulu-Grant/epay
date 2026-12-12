@@ -77,7 +77,7 @@ class Payment {
             return $result === 1;
         }else{
             $sign = self::makeSign($data, $md5key);
-            return $sign === $data['sign'];
+            return is_string($sign) && is_string($data['sign']) && hash_equals($sign, $data['sign']);
         }
     }
 

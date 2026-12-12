@@ -209,11 +209,14 @@ $("select[name='homepage']").change(function(){
 	$newpwd=$_POST['newpwd'];
 	$newpwd2=$_POST['newpwd2'];
 	if($user==null)showmsg('用户名不能为空！',3);
+	if(!empty($newpwd) && !empty($newpwd2)){
+		if(!adminPasswordVerify($oldpwd, $conf['admin_pwd']))showmsg('旧密码不正确！',3);
+		if($newpwd!==$newpwd2)showmsg('两次输入的密码不一致！',3);
+	}
 	saveSetting('admin_user',$user);
 	if(!empty($newpwd) && !empty($newpwd2)){
-		if($oldpwd!=$conf['admin_pwd'])showmsg('旧密码不正确！',3);
-		if($newpwd!=$newpwd2)showmsg('两次输入的密码不一致！',3);
-		saveSetting('admin_pwd',$newpwd);
+		saveSetting('admin_pwd', password_hash($newpwd, PASSWORD_DEFAULT));
+		saveSetting('admin_pwd_weak', adminPasswordWeakness($newpwd, array_merge($conf, ['admin_user'=>$user])));
 	}
 	$ad=$CACHE->clear();
 	if($ad)showmsg('修改成功！请重新登录',1);
