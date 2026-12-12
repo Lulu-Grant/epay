@@ -671,8 +671,21 @@ case 'groupbuy':
 	}
 	if($typeid==0){
 		if($money>$userrow['money'])exit('{"code":-1,"msg":"余额不足，请选择其他方式支付"}');
-		changeUserMoney($uid, $money, false, '购买会员');
-		changeUserGroup($uid, $gid, $endtime);
+		// 扣余额和变更会员等级在一个事务里，锁定余额后再校验一次
+		if(!$DB->beginTransaction())exit('{"code":-1,"msg":"购买失败，请稍后重试"}');
+		try{
+			if(!changeUserMoney($uid, $money, false, '购买会员', null, 0)){
+				$DB->rollBack();
+				exit('{"code":-1,"msg":"余额不足，请选择其他方式支付"}');
+			}
+			if(changeUserGroup($uid, $gid, $endtime) === false) throw new \RuntimeException('会员等级变更失败');
+			if(!$DB->commit()) throw new \RuntimeException('事务提交失败');
+		}catch(\Throwable $e){
+			try{ $DB->rollBack(); }catch(\Throwable $ignored){}
+			error_log('buy_group_failed uid='.$uid.' '.$e->getMessage());
+			exit('{"code":-1,"msg":"购买失败，请稍后重试"}');
+		}
+		invalidateListReadCache('ledger', $uid);
 		unset($_SESSION['csrf_token']);
 		$result = ['code'=>1, 'msg'=>'购买会员成功！'];
 		exit(json_encode($result));

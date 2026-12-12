@@ -75,12 +75,19 @@ if(isset($_POST['submit'])){
 	$channel = \lib\Channel::get($channelid, $userrow['channelinfo']);
 	if(!$channel)showmsg('当前支付通道信息不存在',4);
 	
-	$result = \lib\Transfer::submit($app, $channel, $out_biz_no, $payee_account, $payee_real_name, $money, $desc);
+	// 先在锁定余额的情况下扣款，再调用通道转账；转账失败把钱退回。防止并发请求重复使用同一笔余额
+	if(!changeUserMoney($uid, $need_money, false, '代付', null, $conf['settle_type']==1 ? $order_today : 0))showmsg('需支付金额大于可转账余额',3);
+	try{
+		$result = \lib\Transfer::submit($app, $channel, $out_biz_no, $payee_account, $payee_real_name, $money, $desc);
+	}catch(\Throwable $e){
+		changeUserMoney($uid, $need_money, true, '代付退回');
+		throw $e;
+	}
 
 	if($result['code']==0){
 		$data = ['biz_no'=>$out_biz_no, 'uid'=>$uid, 'type'=>$app, 'channel'=>$channelid, 'account'=>$payee_account, 'username'=>$payee_real_name, 'money'=>$money, 'costmoney'=>$need_money, 'paytime'=>'NOW()', 'pay_order_no'=>$result['orderid'], 'status'=>$result['status'], 'desc'=>$desc];
-		if($DB->insert('transfer', $data)!==false){
-			changeUserMoney($uid, $need_money, false, '代付');
+		if($DB->insert('transfer', $data)===false){
+			error_log('transfer_record_failed biz_no='.$out_biz_no.' uid='.$uid.' '.$DB->error());
 		}
 		if($result['status'] == 1){
 			$result='转账成功！转账单据号:'.$result['orderid'].' 支付时间:'.$result['paydate'];
@@ -90,6 +97,7 @@ if(isset($_POST['submit'])){
 		$_SESSION['transfer_desc'] = $desc;
 		showmsg($result,1,'./transfer.php');
 	}else{
+		changeUserMoney($uid, $need_money, true, '代付退回');
 		$result='转账失败，接口返回错误信息：'.$result['msg'];
 		showmsg($result,4);
 	}

@@ -44,8 +44,13 @@ if($_GET['do']=='settle'){
 			$realmoney=$row['money'];
 		}
 		$data = ['uid'=>$row['uid'], 'type'=>$row['settle_id'], 'account'=>$row['account'], 'username'=>$row['username'], 'money'=>$row['money'], 'realmoney'=>$realmoney, 'addtime'=>'NOW()', 'status'=>0];
-		if($DB->insert('settle', $data)){
-			changeUserMoney($row['uid'], $row['money'], false, '自动结算');
+		// 扣余额和写结算单在一个事务里；余额已被别的任务结算走时跳过，重复触发计划任务不会重复结算
+		try{
+			$settleid = deductUserMoneyAndInsert($row['uid'], $row['money'], '自动结算', 0, 'settle', $data);
+		}catch(\Throwable $e){
+			$settleid = false;
+		}
+		if($settleid){
 			$allmoney+=$realmoney;
 		}
 	}

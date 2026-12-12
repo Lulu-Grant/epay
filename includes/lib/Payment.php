@@ -239,21 +239,15 @@ class Payment {
         global $DB,$conf,$siteurl;
         if(class_exists('\\lib\\Defense\\Runtime'))\lib\Defense\Runtime::paid($order);
         if($order['status']==0 || $order['status']==4){
-            $statusStmt = $DB->query('UPDATE pre_order SET status=1 WHERE trade_no=:trade_no AND status IN (0,4)', [':trade_no'=>$order['trade_no']]);
-            if($statusStmt !== false && $statusStmt->rowCount() === 1){
-                invalidateListReadCache('payment', $order['uid']);
+            $data = ['endtime'=>'NOW()', 'date'=>'CURDATE()'];
+            if(!empty($api_trade_no)) $data['api_trade_no'] = $api_trade_no;
+            if(!empty($buyer)) $data['buyer'] = $buyer;
+            if($order['settle']>0) $data['settle'] = $order['settle'];
+            $order['api_trade_no'] = $api_trade_no;
 
-                $data = ['endtime'=>'NOW()', 'date'=>'CURDATE()'];
-                if(!empty($api_trade_no)) $data['api_trade_no'] = $api_trade_no;
-                if(!empty($buyer)) $data['buyer'] = $buyer;
-                if($order['settle']>0) $data['settle'] = $order['settle'];
-                $DB->update('order', $data, ['trade_no'=>$order['trade_no']]);
-                invalidateListReadCache('payment', $order['uid']);
-                $order['api_trade_no'] = $api_trade_no;
-
-                // 同步返回先到达时，商户通知失败也必须进入重试队列。
-                processOrder($order, true);
-            }
+            // 改状态和入账在同一事务里；入账失败时抛异常、订单保持未支付，等支付平台重发回调。
+            // 同步返回先到达时，商户通知失败也必须进入重试队列，所以这里固定传 true。
+            markOrderPaid($order, $data, true);
         }elseif(empty($order['api_trade_no']) && !empty($api_trade_no)){
             $data = ['api_trade_no'=>$api_trade_no];
             if(!empty($buyer)) $data['buyer'] = $buyer;

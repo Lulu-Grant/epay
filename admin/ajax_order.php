@@ -44,7 +44,7 @@ case 'riskList':
 break;
 
 case 'setStatus': //改变订单状态
-	$trade_no=trim($_GET['trade_no']);
+	$trade_no=daddslashes(trim((string)$_GET['trade_no']));
 	$status=is_numeric($_GET['status'])?intval($_GET['status']):exit('{"code":200}');
 	if($status==5){
 		if($DB->exec("DELETE FROM pre_order WHERE trade_no='$trade_no'")){
@@ -63,7 +63,7 @@ case 'setStatus': //改变订单状态
 	}
 break;
 case 'order': //订单详情
-	$trade_no=trim($_GET['trade_no']);
+	$trade_no=daddslashes(trim((string)$_GET['trade_no']));
 	$row=$DB->getRow("select A.*,B.showname typename,C.name channelname from pre_order A,pre_type B,pre_channel C where trade_no='$trade_no' and A.type=B.id and A.channel=C.id limit 1");
 	if(!$row)
 		exit('{"code":-1,"msg":"当前订单不存在或未成功选择支付通道！"}');
@@ -91,13 +91,13 @@ case 'operation': //批量操作订单
 break;
 case 'getmoney': //退款查询
 	if(!$conf['admin_paypwd'])exit('{"code":-1,"msg":"你还未设置支付密码"}');
-	$trade_no=trim($_POST['trade_no']);
+	$trade_no=daddslashes(trim((string)$_POST['trade_no']));
 	$api=isset($_POST['api'])?intval($_POST['api']):0;
 	$result = \lib\Order::refund_info($trade_no, $api);
 	exit(json_encode($result));
 break;
 case 'refund': //退款操作
-	$trade_no=trim($_POST['trade_no']);
+	$trade_no=daddslashes(trim((string)$_POST['trade_no']));
 	$money = trim($_POST['money']);
 	if(!is_numeric($money) || !preg_match('/^[0-9.]+$/', $money))exit('{"code":-1,"msg":"金额输入错误"}');
 
@@ -109,11 +109,11 @@ case 'refund': //退款操作
 	exit(json_encode($result));
 break;
 case 'apirefund': //API退款操作
-	$trade_no=trim($_POST['trade_no']);
+	$trade_no=daddslashes(trim((string)$_POST['trade_no']));
 	$paypwd=trim($_POST['paypwd']);
 	$money = trim($_POST['money']);
 	if(!is_numeric($money) || !preg_match('/^[0-9.]+$/', $money))exit('{"code":-1,"msg":"金额输入错误"}');
-	if($paypwd!=$conf['admin_paypwd'])
+	if(!hash_equals((string)$conf['admin_paypwd'], $paypwd))
 		exit('{"code":-1,"msg":"支付密码输入错误！"}');
 
 	$refund_no = date("YmdHis").rand(11111,99999);
@@ -127,17 +127,17 @@ case 'apirefund': //API退款操作
 	exit(json_encode($result));
 break;
 case 'freeze': //冻结订单
-	$trade_no=trim($_POST['trade_no']);
+	$trade_no=daddslashes(trim((string)$_POST['trade_no']));
 	$result = \lib\Order::freeze($trade_no);
 	exit(json_encode($result));
 break;
 case 'unfreeze': //解冻订单
-	$trade_no=trim($_POST['trade_no']);
+	$trade_no=daddslashes(trim((string)$_POST['trade_no']));
 	$result = \lib\Order::unfreeze($trade_no);
 	exit(json_encode($result));
 break;
 case 'notify': //获取回调地址
-	$trade_no=trim($_POST['trade_no']);
+	$trade_no=daddslashes(trim((string)$_POST['trade_no']));
 	$row=$DB->getRow("select * from pre_order where trade_no='$trade_no' limit 1");
 	if(!$row)
 		exit('{"code":-1,"msg":"当前订单不存在！"}');
@@ -149,21 +149,22 @@ case 'notify': //获取回调地址
 	exit('{"code":0,"url":"'.($_POST['isreturn']==1?$url['return']:$url['notify']).'"}');
 break;
 case 'fillorder': //手动补单
-	$trade_no=trim($_POST['trade_no']);
+	$trade_no=trim((string)$_POST['trade_no']);
 	$row=$DB->getRow("SELECT A.*,B.name typename,B.showname typeshowname FROM pre_order A left join pre_type B on A.type=B.id WHERE trade_no=:trade_no limit 1", [':trade_no'=>$trade_no]);
 	if(!$row)
 		exit('{"code":-1,"msg":"当前订单不存在！"}');
 	if($row['status']>0)exit('{"code":-1,"msg":"当前订单不是未完成状态！"}');
-	if($DB->exec("update `pre_order` set `status` ='1' where `trade_no`='$trade_no'")){
-		invalidateListReadCache('payment', $row['uid']);
-		$DB->exec("update `pre_order` set `endtime` =NOW(),`date` =NOW() where `trade_no`='$trade_no'");
-		$channel=\lib\Channel::get($row['channel']);
-		processOrder($row);
+	$channel=\lib\Channel::get($row['channel']);
+	try{
+		$paid = markOrderPaid($row, ['endtime'=>'NOW()', 'date'=>'CURDATE()']);
+	}catch(\Throwable $e){
+		exit(json_encode(['code'=>-1, 'msg'=>'补单失败：'.$e->getMessage()]));
 	}
+	if(!$paid)exit('{"code":-1,"msg":"当前订单不是未完成状态！"}');
 	exit('{"code":0,"msg":"补单成功"}');
 break;
 case 'alipaydSettle': //支付宝直付通确认结算
-	$trade_no=trim($_POST['trade_no']);
+	$trade_no=daddslashes(trim((string)$_POST['trade_no']));
 	$row=$DB->getRow("select * from pre_order where trade_no='$trade_no' limit 1");
 	if(!$row)
 		exit('{"code":-1,"msg":"当前订单不存在！"}');
@@ -193,7 +194,7 @@ case 'alipaydSettle': //支付宝直付通确认结算
 	}
 break;
 case 'alipayPreAuthPay': //支付宝授权资金支付
-	$trade_no=trim($_POST['trade_no']);
+	$trade_no=daddslashes(trim((string)$_POST['trade_no']));
 	$order=$DB->getRow("select * from pre_order where trade_no='$trade_no' limit 1");
 	if(!$order)
 		exit('{"code":-1,"msg":"当前订单不存在！"}');
@@ -216,7 +217,7 @@ case 'alipayPreAuthPay': //支付宝授权资金支付
 	}
 break;
 case 'alipayUnfreeze': //支付宝授权资金解冻
-	$trade_no=trim($_POST['trade_no']);
+	$trade_no=daddslashes(trim((string)$_POST['trade_no']));
 	$order=$DB->getRow("select * from pre_order where trade_no='$trade_no' limit 1");
 	if(!$order)
 		exit('{"code":-1,"msg":"当前订单不存在！"}');
@@ -235,7 +236,7 @@ case 'alipayUnfreeze': //支付宝授权资金解冻
 	}
 break;
 case 'alipayRedPacketTansfer': //支付宝红包转账重试
-	$trade_no=trim($_POST['trade_no']);
+	$trade_no=daddslashes(trim((string)$_POST['trade_no']));
 	$order=$DB->getRow("select * from pre_order where trade_no='$trade_no' limit 1");
 	if(!$order)
 		exit('{"code":-1,"msg":"当前订单不存在！"}');

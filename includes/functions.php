@@ -939,8 +939,43 @@ function completePaidRegistration($srow){
 	return $uid;
 }
 
-function processOrder($srow,$notify=true){
-	global $DB,$CACHE,$conf,$channel;
+/**
+ * 订单支付成功：把订单改成已支付并入账，两件事在同一个事务里完成。
+ * 只有真正把订单从未支付改成已支付的那次调用会入账，并发回调、重复补单返回 false。
+ * 入账任何一步失败都会回滚订单状态并抛出异常，支付平台重发回调时可以重新处理。
+ * 商户通知、消息推送、注册开户等事务外的操作在提交之后执行。
+ */
+function markOrderPaid($order, array $data = [], $notify = true){
+	global $DB;
+	if(!$DB->beginTransaction()) throw new \RuntimeException('无法开始订单入账事务');
+	try{
+		$stmt = $DB->query('UPDATE pre_order SET status=1 WHERE trade_no=:trade_no AND status IN (0,4)', [':trade_no'=>$order['trade_no']]);
+		if($stmt === false) throw new \RuntimeException('订单状态更新失败');
+		if($stmt->rowCount() !== 1){
+			$DB->rollBack();
+			return false;
+		}
+		if($data && $DB->update('order', $data, ['trade_no'=>$order['trade_no']]) === false) throw new \RuntimeException('订单信息更新失败');
+		$uids = processOrderLedger($order);
+		if(!$DB->commit()) throw new \RuntimeException('订单入账事务提交失败');
+	}catch(\Throwable $e){
+		try{ $DB->rollBack(); }catch(\Throwable $ignored){}
+		error_log('order_paid_failed trade_no='.$order['trade_no'].' '.$e->getMessage());
+		throw $e;
+	}
+	invalidateListReadCache('payment', $order['uid']);
+	foreach(array_unique($uids) as $uid) invalidateListReadCache('ledger', $uid);
+	processOrderAfterPaid($order, $notify);
+	return true;
+}
+
+/**
+ * 订单入账：利润、商户余额、用户组、邀请返现、分账记录。
+ * 只在 markOrderPaid 的事务里调用，任何一步失败都抛异常。返回余额有变动的商户ID。
+ */
+function processOrderLedger($srow){
+	global $DB,$conf,$channel;
+	$tid = (int)$srow['tid'];
 	$addmoney = $srow['getmoney'];
 	$reducemoney = round($srow['realmoney']-$srow['getmoney'], 2);
 	if($reducemoney<0)$reducemoney=0;
@@ -949,105 +984,171 @@ function processOrder($srow,$notify=true){
 	if(!empty($channel['costrate']) && $channel['costrate'] > 0){
 		$profitmoney = round($profitmoney - $srow['realmoney'] * $channel['costrate'] / 100, 2);
 	}
-	$DB->update('order', ['profitmoney'=>$profitmoney], ['trade_no'=>$srow['trade_no']]);
-	invalidateListReadCache('payment', $srow['uid']);
+	if($DB->update('order', ['profitmoney'=>$profitmoney], ['trade_no'=>$srow['trade_no']]) === false) throw new \RuntimeException('订单利润写入失败');
 
-	if($srow['tid']==1){ //商户注册
-		completePaidRegistration($srow);
-	}else if($srow['tid']==2){ //充值余额
+	$uids = [];
+	if($tid==2){ //充值余额
 		changeUserMoney($srow['uid'], $addmoney, true, '余额充值', $srow['trade_no']);
-	}else if($srow['tid']==3){ //聚合收款码
-		if($channel['mode']==1){
-			if($reducemoney>0)
-				changeUserMoney($srow['uid'], $reducemoney, false, '在线收款服务费', $srow['trade_no']);
-		}else{
-			changeUserMoney($srow['uid'], $addmoney, true, '在线收款', $srow['trade_no']);
-		}
-	}else if($srow['tid']==4){ //购买用户组
+		$uids[] = $srow['uid'];
+	}elseif($tid==4){ //购买用户组
 		$param = json_decode($srow['param'], true);
-		changeUserGroup($srow['uid'], $param['gid'], $param['endtime']);
-	}else{
+		if(changeUserGroup($srow['uid'], $param['gid'], $param['endtime']) === false) throw new \RuntimeException('用户组变更失败');
+	}elseif($tid!=1){ //普通订单、聚合收款码（商户注册在事务提交后单独处理）
 		if($channel['mode']==1){
-			if($reducemoney>0)
-				changeUserMoney($srow['uid'], $reducemoney, false, '订单服务费', $srow['trade_no']);
+			changeUserMoney($srow['uid'], $reducemoney, false, $tid==3 ? '在线收款服务费' : '订单服务费', $srow['trade_no']);
 		}else{
-			changeUserMoney($srow['uid'], $addmoney, true, '订单收入', $srow['trade_no']);
+			changeUserMoney($srow['uid'], $addmoney, true, $tid==3 ? '在线收款' : '订单收入', $srow['trade_no']);
 		}
-			if(\lib\Shop\OrderService::isShopPaymentOrder($srow) || \lib\Shop\ConfigService::shouldRecordMerchant($srow['uid'])){
-				try{
-					\lib\Shop\OrderService::reconcilePaymentOrder($srow['trade_no']);
-				}catch(Exception $e){
-					error_log('商城订单状态同步失败 trade_no='.$srow['trade_no'].' '.$e->getMessage());
-				}
-			}
-				$url=creat_callback($srow);
-				if($notify==true && !scheduleMerchantNotifyRetry($srow, 1)){
-					logPaymentCallbackEvent('merchant_notify_schedule_failed', $srow['trade_no'], $srow['channel'], 'initial retry could not be scheduled');
-				}
-				if(do_notify($url['notify'], $srow['uid'])){
-					$DB->update('order', ['notify'=>0, 'notifytime'=>null], ['trade_no'=>$srow['trade_no']]);
-					invalidateListReadCache('payment', $srow['uid']);
-				}
+		$uids[] = $srow['uid'];
 	}
-	if($srow['tid']==0 || $srow['tid']==3){
-		//发送订单通知
-		\lib\MsgNotice::send('order', $srow['uid'], ['trade_no'=>$srow['trade_no'], 'out_trade_no'=>$srow['out_trade_no'], 'name'=>$srow['name'], 'money'=>$srow['money'], 'type'=>$srow['typeshowname'], 'time'=>date('Y-m-d H:i:s')]);
 
-		//邀请返现
+	if($tid==0 || $tid==3){ //邀请返现，按邀请人所在用户组的配置
 		$upid = $DB->findColumn('user', 'upid', ['uid'=>$srow['uid']]);
 		if($upid > 0){
-			$upgid = $DB->findColumn('user', 'gid', ['uid'=>$upid]);
-			$groupconfig = getGroupConfig($upgid);
-			$conf = array_merge($conf, $groupconfig);
-			if($conf['invite_open'] == 1 && !empty($conf['invite_rate'])){
-				$invite_money = round($srow['money'] * $conf['invite_rate'] / 100, 2);
+			$inviteConf = array_merge($conf, getGroupConfig($DB->findColumn('user', 'gid', ['uid'=>$upid])));
+			if($inviteConf['invite_open'] == 1 && !empty($inviteConf['invite_rate'])){
+				$invite_money = round($srow['money'] * $inviteConf['invite_rate'] / 100, 2);
 				if($invite_money > $reducemoney) $invite_money = $reducemoney;
 				if($invite_money > 0){
 					changeUserMoney($upid, $invite_money, true, '邀请返现', $srow['trade_no']);
+					$uids[] = $upid;
 				}
 			}
 		}
 	}
-	if($channel['daytop']>0){
-		$cachekey = 'daytop'.$channel['id'].date("Ymd");
-		$nowmoney = $CACHE->read($cachekey);
-		if(!$nowmoney)$nowmoney=0;
-		$nowmoney=round($nowmoney+$srow['realmoney'], 2);
-		$CACHE->save($cachekey, $nowmoney, 86400);
-		if($nowmoney>=$channel['daytop']){
-			$DB->exec("UPDATE pre_channel SET daystatus=1 WHERE id='{$channel['id']}'");
-		}
-	}
+
 	if($srow['profits']>0){ //订单分账处理
 		$psreceiver = $DB->find('psreceiver', '*', ['id'=>$srow['profits']]);
 		if($psreceiver){
 			$psmoney = round(floor($srow['realmoney'] * $psreceiver['rate']) / 100, 2);
-			$DB->insert('psorder', ['rid'=>$psreceiver['id'], 'trade_no'=>$srow['trade_no'], 'api_trade_no'=>$srow['api_trade_no'], 'money'=>$psmoney, 'status'=>0, 'addtime'=>'NOW()']);
+			if($DB->insert('psorder', ['rid'=>$psreceiver['id'], 'trade_no'=>$srow['trade_no'], 'api_trade_no'=>$srow['api_trade_no'], 'money'=>$psmoney, 'status'=>0, 'addtime'=>'NOW()']) === false){
+				throw new \RuntimeException('分账记录写入失败');
+			}
 		}
+	}
+	return $uids;
+}
+
+/**
+ * 入账提交之后的操作：通道单日限额、商城订单同步、商户异步通知、订单消息、付费注册开户。
+ * 前几项失败只记日志；付费注册失败会抛异常，回调重发时 Payment::processOrder 会再次尝试开户。
+ */
+function processOrderAfterPaid($srow, $notify=true){
+	global $DB,$channel;
+	$tid = (int)$srow['tid'];
+	try{
+		addChannelDayMoney($channel, $srow['realmoney']);
+	}catch(\Throwable $e){
+		error_log('通道单日限额统计失败 trade_no='.$srow['trade_no'].' '.$e->getMessage());
+	}
+
+	if(!in_array($tid, [1,2,3,4], true)){
+		if(\lib\Shop\OrderService::isShopPaymentOrder($srow) || \lib\Shop\ConfigService::shouldRecordMerchant($srow['uid'])){
+			try{
+				\lib\Shop\OrderService::reconcilePaymentOrder($srow['trade_no']);
+			}catch(\Throwable $e){
+				error_log('商城订单状态同步失败 trade_no='.$srow['trade_no'].' '.$e->getMessage());
+			}
+		}
+		$url=creat_callback($srow);
+		if($notify==true && !scheduleMerchantNotifyRetry($srow, 1)){
+			logPaymentCallbackEvent('merchant_notify_schedule_failed', $srow['trade_no'], $srow['channel'], 'initial retry could not be scheduled');
+		}
+		if(do_notify($url['notify'], $srow['uid'])){
+			$DB->update('order', ['notify'=>0, 'notifytime'=>null], ['trade_no'=>$srow['trade_no']]);
+			invalidateListReadCache('payment', $srow['uid']);
+		}
+	}
+
+	if($tid==0 || $tid==3){
+		try{
+			\lib\MsgNotice::send('order', $srow['uid'], ['trade_no'=>$srow['trade_no'], 'out_trade_no'=>$srow['out_trade_no'], 'name'=>$srow['name'], 'money'=>$srow['money'], 'type'=>$srow['typeshowname'], 'time'=>date('Y-m-d H:i:s')]);
+		}catch(\Throwable $e){
+			error_log('订单消息通知失败 trade_no='.$srow['trade_no'].' '.$e->getMessage());
+		}
+	}
+
+	if($tid==1){ //商户注册：自带事务和完成记录，可以安全重试
+		completePaidRegistration($srow);
 	}
 }
 
-function changeUserMoney($uid, $money, $add=true, $type=null, $orderid=null){
+/**
+ * 通道单日收款累计（原子累加），达到限额后暂停该通道。
+ */
+function addChannelDayMoney($channel, $money){
 	global $DB;
-	if($money<=0)return;
-	if($type=='订单退款'){
-		$isrefund = $DB->getColumn("SELECT id FROM pre_record WHERE type='订单退款' AND trade_no=:orderid LIMIT 1", [':orderid'=>$orderid]);
-		if($isrefund)return;
+	if(empty($channel['daytop']) || $channel['daytop'] <= 0) return;
+	$key = 'daytop'.$channel['id'].date('Ymd');
+	$money = round((float)$money, 2);
+	$DB->exec('INSERT INTO pre_cache (k,v,expire) VALUES (:k,:v,:expire) ON DUPLICATE KEY UPDATE v=ROUND(v+:add,2)', [':k'=>$key, ':v'=>$money, ':expire'=>time()+86400, ':add'=>$money]);
+	$nowmoney = (float)$DB->getColumn('SELECT v FROM pre_cache WHERE k=:k LIMIT 1', [':k'=>$key]);
+	if($nowmoney >= $channel['daytop']){
+		$DB->exec('UPDATE pre_channel SET daystatus=1 WHERE id=:id', [':id'=>$channel['id']]);
 	}
-	$DB->beginTransaction();
-	$oldmoney = $DB->getColumn("SELECT money FROM pre_user WHERE uid=:uid LIMIT 1 FOR UPDATE", [':uid'=>$uid]);
-	if($add == true){
-		$action = 1;
-		$newmoney = round($oldmoney+$money, 2);
-	}else{
-		$action = 2;
-		$newmoney = round($oldmoney-$money, 2);
+}
+
+/**
+ * 变更商户余额并写资金明细，读余额时锁定商户行。
+ * $keep 不为 null 时是扣款后至少要留下的余额，不够则不扣并返回 false（用于提现、代付等先查后扣的场景）。
+ * 在外层事务里调用时并入该事务，数据库写入失败抛异常，由外层回滚；
+ * 单独调用时自己开事务，失败回滚、记日志并返回 false。成功返回 true。
+ */
+function changeUserMoney($uid, $money, $add=true, $type=null, $orderid=null, $keep=null){
+	global $DB;
+	$money = round((float)$money, 2);
+	if($money<=0) return true;
+	$ownTransaction = !$DB->inTransaction();
+	if($ownTransaction && !$DB->beginTransaction()){
+		error_log('change_user_money_failed uid='.$uid.' 无法开始事务');
+		return false;
 	}
-	$res = $DB->exec("UPDATE pre_user SET money=:money WHERE uid=:uid", [':money'=>$newmoney, ':uid'=>$uid]);
-	$DB->insert('record', ['uid'=>$uid, 'action'=>$action, 'money'=>$money, 'oldmoney'=>$oldmoney, 'newmoney'=>$newmoney, 'type'=>$type, 'trade_no'=>$orderid, 'date'=>'NOW()']);
-	$DB->commit();
+	try{
+		$oldmoney = $DB->getColumn("SELECT money FROM pre_user WHERE uid=:uid LIMIT 1 FOR UPDATE", [':uid'=>$uid]);
+		if($oldmoney === false || $oldmoney === null) throw new \RuntimeException('商户不存在');
+		$newmoney = $add ? round($oldmoney+$money, 2) : round($oldmoney-$money, 2);
+		if(!$add && $keep !== null && $newmoney < round((float)$keep, 2)){
+			if($ownTransaction) $DB->rollBack();
+			return false;
+		}
+		$stmt = $DB->query("UPDATE pre_user SET money=:money WHERE uid=:uid", [':money'=>$newmoney, ':uid'=>$uid]);
+		if($stmt === false) throw new \RuntimeException('余额更新失败');
+		if($DB->insert('record', ['uid'=>$uid, 'action'=>$add ? 1 : 2, 'money'=>$money, 'oldmoney'=>$oldmoney, 'newmoney'=>$newmoney, 'type'=>$type, 'trade_no'=>$orderid, 'date'=>'NOW()']) === false){
+			throw new \RuntimeException('资金明细写入失败');
+		}
+		if($ownTransaction && !$DB->commit()) throw new \RuntimeException('事务提交失败');
+	}catch(\Throwable $e){
+		if(!$ownTransaction) throw $e;
+		try{ $DB->rollBack(); }catch(\Throwable $ignored){}
+		error_log('change_user_money_failed uid='.$uid.' type='.$type.' '.$e->getMessage());
+		return false;
+	}
 	invalidateListReadCache('ledger', $uid);
-	return $res;
+	return true;
+}
+
+/**
+ * 扣商户余额并写一张业务单据（结算单等），两者在同一个事务里。
+ * 扣完后余额会低于 $keep 时什么都不做，返回 false；写单据失败整体回滚并抛异常。成功返回单据ID。
+ */
+function deductUserMoneyAndInsert($uid, $money, $type, $keep, $table, array $data){
+	global $DB;
+	if(!$DB->beginTransaction()) throw new \RuntimeException('无法开始扣款事务');
+	try{
+		if(!changeUserMoney($uid, $money, false, $type, null, $keep)){
+			$DB->rollBack();
+			return false;
+		}
+		$id = $DB->insert($table, $data);
+		if($id === false) throw new \RuntimeException($table.' 写入失败');
+		if(!$DB->commit()) throw new \RuntimeException('扣款事务提交失败');
+	}catch(\Throwable $e){
+		try{ $DB->rollBack(); }catch(\Throwable $ignored){}
+		error_log('deduct_user_money_failed uid='.$uid.' type='.$type.' '.$e->getMessage());
+		throw $e;
+	}
+	invalidateListReadCache('ledger', $uid);
+	return $id;
 }
 
 function changeUserGroup($uid, $gid, $endtime = null){

@@ -87,9 +87,16 @@ if(isset($_GET['act']) && $_GET['act']=='do'){
 			$realmoney=$money;
 		}
 		$data = ['uid'=>$uid, 'type'=>$userrow['settle_id'], 'account'=>$userrow['account'], 'username'=>$userrow['username'], 'money'=>$money, 'realmoney'=>$realmoney, 'addtime'=>'NOW()', 'status'=>0];
-		if($DB->insert('settle', $data)){
-			$settleid=$DB->lastInsertId();
-			changeUserMoney($uid, $money, false, '手动提现');
+		// 扣余额和写结算单在一个事务里，并在锁定余额后再校验一次，防止并发提现超额
+		try{
+			$settleid = deductUserMoneyAndInsert($uid, $money, '手动提现', $conf['settle_type']==1 ? $order_today : 0, 'settle', $data);
+		}catch(\Throwable $e){
+			exit("<script language='javascript'>alert('提现申请失败，请稍后重试');history.go(-1);</script>");
+		}
+		if($settleid === false){
+			exit("<script language='javascript'>alert('所输入的提现金额大于你所拥有的余额！');history.go(-1);</script>");
+		}
+		if($settleid){
 			if($conf['settle_transfer']==1 && $conf['settle_transfermax']>0 && $money>$conf['settle_transfermax']) $conf['settle_transfer']=0;
 			if($conf['settle_transfer']==1){
 				$out_biz_no = date("YmdHis").rand(11111,99999);
