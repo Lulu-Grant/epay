@@ -2168,6 +2168,28 @@ div.fixed-table-scroll-outer {
     white-space: nowrap;
   }
 }
+/* 电脑上列多的列表（订单、投诉）在 1280 宽的屏幕上也要完整显示到"操作"列：
+   单元格左右边距收窄；列定义里用 class 指定折行方式——
+   cell-wrap 商品名、域名等自由文本可在任意处折行，cell-nowrap 时间等不折行，
+   cell-fill（配合 .table-ellipsis）占用剩余宽度，放不下的部分显示省略号 */
+@media (min-width: 768px) {
+  .bootstrap-table .fixed-table-container .table td,
+  .bootstrap-table .fixed-table-container .table thead th .th-inner {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+  .bootstrap-table .table td.cell-wrap {
+    min-width: 6em;
+    overflow-wrap: anywhere;
+  }
+  .bootstrap-table .table td.cell-nowrap {
+    white-space: nowrap;
+  }
+  .bootstrap-table .table-ellipsis td.cell-fill {
+    width: 30%;
+    max-width: 0;
+  }
+}
 
 /* 11 bootstrap-datepicker（v1.9） ------------------------------------------ */
 .datepicker {
@@ -2297,7 +2319,7 @@ div.fixed-table-scroll-outer {
   word-break: break-all;
 }
 .table-ellipsis td {
-  max-width: 320px;
+  max-width: 240px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

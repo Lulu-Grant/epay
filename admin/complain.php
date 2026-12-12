@@ -221,6 +221,7 @@ $(document).ready(function(){
 			{
 				field: 'title',
 				title: '投诉原因<br/>投诉详情',
+				class: 'cell-fill',
 				formatter: function(value, row, index) {
 					return value+'<br/>'+row.content;
 				}

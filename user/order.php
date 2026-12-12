@@ -113,7 +113,8 @@ $(document).ready(function(){
 			},
 			{
 				field: 'name',
-				title: '商品名称'
+				title: '商品名称',
+				class: 'cell-wrap'
 			},
 			{
 				field: 'money',
@@ -132,6 +133,7 @@ $(document).ready(function(){
 			{
 				field: 'addtime',
 				title: '创建时间/完成时间',
+				class: 'cell-nowrap',
 				formatter: function(value, row, index) {
 					return value+'<br/>'+(row.endtime??'&nbsp;');
 				}

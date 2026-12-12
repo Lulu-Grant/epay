@@ -201,6 +201,7 @@ $(document).ready(function(){
 			{
 				field: 'uid',
 				title: '商户号<br/>网站域名',
+				class: 'cell-wrap',
 				formatter: function(value, row, index) {
 					return '<a href="./ulist.php?my=search&column=uid&value='+value+'" target="_blank">'+value+'</a><br/><a onclick="openlink(\'http://'+row.domain+'\')">'+row.domain+'</a>';
 				}
@@ -208,6 +209,7 @@ $(document).ready(function(){
 			{
 				field: 'name',
 				title: '商品名称<br/>订单金额',
+				class: 'cell-wrap',
 				formatter: function(value, row, index) {
 					return value+'<br/>￥<b>'+row.money+'</b>';
 				}
@@ -240,6 +242,7 @@ $(document).ready(function(){
 			{
 				field: 'addtime',
 				title: '创建时间<br/>完成时间',
+				class: 'cell-nowrap',
 				formatter: function(value, row, index) {
 					return value+'<br/>'+(row.endtime?row.endtime:'&nbsp;');
 				}
